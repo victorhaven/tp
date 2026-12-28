@@ -25,6 +25,8 @@ namespace UnityWorld.Bootstrap
             TransitionCoverView transitionCover,
             Camera fallbackCamera,
             AudioSource bgmAudioSource,
+            AudioSource sfxAudioSource,
+            AudioClip defaultButtonClickClip,
             AssetReferenceScene titleScene,
             string appVersion)
         {
@@ -43,6 +45,16 @@ namespace UnityWorld.Bootstrap
                 throw new ArgumentNullException(nameof(bgmAudioSource));
             }
 
+            if (sfxAudioSource == null)
+            {
+                throw new ArgumentNullException(nameof(sfxAudioSource));
+            }
+
+            if (defaultButtonClickClip == null)
+            {
+                throw new ArgumentNullException(nameof(defaultButtonClickClip));
+            }
+
             _transitionCover = transitionCover;
             _titleScene = titleScene ?? throw new ArgumentNullException(nameof(titleScene));
             if (appVersion == null)
@@ -52,7 +64,8 @@ namespace UnityWorld.Bootstrap
 
             _logger = new UnityLogger();
             var bgmPlayer = new BgmPlayer(bgmAudioSource);
-            _sessionServices = new SessionServices(appVersion, bgmPlayer);
+            var sfxPlayer = new SfxPlayer(sfxAudioSource);
+            _sessionServices = new SessionServices(appVersion, bgmPlayer, sfxPlayer, defaultButtonClickClip);
             _sceneTransitioner = new SceneTransitioner(_transitionCover, fallbackCamera);
         }
 

@@ -26,7 +26,7 @@ namespace UnityWorld.PlayModeTests
         }
 
         [UnityTest]
-        public IEnumerator BootScene_TransitionsToTitleScreenWithExpectedUiAndBgm()
+        public IEnumerator BootScene_TransitionsToTitleScreenWithExpectedUiBgmAndMenuClickSfx()
         {
             SceneManager.LoadScene("Boot", LoadSceneMode.Single);
 
@@ -99,6 +99,15 @@ namespace UnityWorld.PlayModeTests
             Assert.That(bgmAudioSource.clip, Is.Not.Null);
             Assert.That(bgmAudioSource.clip.name, Is.EqualTo("bgm_title"));
 
+            Transform sfxTransform = starter.transform.Find("SfxAudioSource");
+            Assert.That(sfxTransform, Is.Not.Null);
+
+            AudioSource sfxAudioSource = sfxTransform.GetComponent<AudioSource>();
+            Assert.That(sfxAudioSource, Is.Not.Null);
+            Assert.That(sfxAudioSource.loop, Is.False);
+            Assert.That(sfxAudioSource.spatialBlend, Is.EqualTo(0f));
+            Assert.That(sfxAudioSource.isPlaying, Is.False);
+
             Assert.That(menuButton.text, Is.Empty);
             Assert.That(menuButton.resolvedStyle.display, Is.Not.EqualTo(DisplayStyle.None));
             Assert.That(menuButton.resolvedStyle.visibility, Is.EqualTo(Visibility.Visible));
@@ -156,6 +165,49 @@ namespace UnityWorld.PlayModeTests
 
                 Assert.That(menuClickCount, Is.EqualTo(1));
                 Assert.That(startClickCount, Is.EqualTo(0));
+                Assert.That(sfxAudioSource.isPlaying, Is.True);
+
+                sfxAudioSource.Stop();
+                yield return null;
+                Assert.That(sfxAudioSource.isPlaying, Is.False);
+
+                using (ClickEvent primaryClickEvent = CreateClickEvent(button: 0))
+                {
+                    primaryClickEvent.target = menuButton;
+                    menuButton.SendEvent(primaryClickEvent);
+                }
+
+                yield return null;
+                Assert.That(sfxAudioSource.isPlaying, Is.True);
+
+                sfxAudioSource.Stop();
+                yield return null;
+
+                using (ClickEvent secondaryClickEvent = CreateClickEvent(button: 1))
+                {
+                    secondaryClickEvent.target = menuButton;
+                    menuButton.SendEvent(secondaryClickEvent);
+                }
+
+                yield return null;
+                Assert.That(sfxAudioSource.isPlaying, Is.False);
+
+                menuButton.SetEnabled(false);
+                try
+                {
+                    using (ClickEvent disabledClickEvent = CreateClickEvent(button: 0))
+                    {
+                        disabledClickEvent.target = menuButton;
+                        menuButton.SendEvent(disabledClickEvent);
+                    }
+
+                    yield return null;
+                    Assert.That(sfxAudioSource.isPlaying, Is.False);
+                }
+                finally
+                {
+                    menuButton.SetEnabled(true);
+                }
 
                 using (NavigationSubmitEvent submitEvent = NavigationSubmitEvent.GetPooled())
                 {
@@ -167,6 +219,17 @@ namespace UnityWorld.PlayModeTests
 
                 Assert.That(startClickCount, Is.EqualTo(1));
                 Assert.That(menuClickCount, Is.EqualTo(1));
+                Assert.That(sfxAudioSource.isPlaying, Is.False);
+
+                using (ClickEvent startClickEvent = CreateClickEvent(button: 0))
+                {
+                    startClickEvent.target = startButton;
+                    startButton.SendEvent(startClickEvent);
+                }
+
+                yield return null;
+
+                Assert.That(sfxAudioSource.isPlaying, Is.False);
                 Assert.That(versionLabel.text, Is.EqualTo($"v{Application.version}"));
             }
             finally
@@ -182,6 +245,25 @@ namespace UnityWorld.PlayModeTests
 
             Assert.That(bgmAudioSource.isPlaying, Is.False);
             Assert.That(bgmAudioSource.clip, Is.Null);
+
+            using (ClickEvent afterDisposeClickEvent = CreateClickEvent(button: 0))
+            {
+                afterDisposeClickEvent.target = menuButton;
+                menuButton.SendEvent(afterDisposeClickEvent);
+            }
+
+            yield return null;
+            Assert.That(sfxAudioSource.isPlaying, Is.False);
+        }
+
+        private static ClickEvent CreateClickEvent(int button)
+        {
+            var mouseUpEvent = new Event
+            {
+                type = EventType.MouseUp,
+                button = button
+            };
+            return ClickEvent.GetPooled(mouseUpEvent);
         }
     }
 }

@@ -21,6 +21,7 @@ namespace UnityWorld.Title
         private bool _isInitialized;
 
         public BgmPlayer BgmPlayer { private get; set; }
+        public VisualElement RootVisualElement => _uiDocument.rootVisualElement;
 
         public event Action StartButtonClicked;
         public event Action MenuButtonClicked;

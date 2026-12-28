@@ -3,6 +3,7 @@ using Core.Title;
 using UnityEngine;
 using UnityWorld.Bootstrap;
 using UnityWorld.Scenes;
+using UnityWorld.UI;
 
 namespace UnityWorld.Title
 {
@@ -11,6 +12,7 @@ namespace UnityWorld.Title
         [SerializeField] private TitleView _titleView;
 
         private TitlePresenter _presenter;
+        private UiSfxHandler _uiSfxHandler;
 
         public override void Initialize(SessionServices sessionServices)
         {
@@ -21,6 +23,10 @@ namespace UnityWorld.Title
 
             _titleView.BgmPlayer = sessionServices.BgmPlayer;
             _titleView.Initialize();
+            _uiSfxHandler = new UiSfxHandler(
+                _titleView.RootVisualElement,
+                sessionServices.SfxPlayer,
+                sessionServices.DefaultButtonClickClip);
 
             _presenter = new TitlePresenter(_titleView, sessionServices.AppVersion);
             _presenter.Enter();
@@ -29,6 +35,7 @@ namespace UnityWorld.Title
         private void OnDestroy()
         {
             _presenter?.Dispose();
+            _uiSfxHandler?.Dispose();
         }
     }
 }

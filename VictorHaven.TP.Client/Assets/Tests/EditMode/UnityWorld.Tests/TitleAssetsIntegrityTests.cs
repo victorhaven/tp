@@ -26,6 +26,7 @@ namespace UnityWorld.Tests
         private const string TitleScreenUxmlPath = "Assets/UI/Title/TitleScreen.uxml";
         private const string TitleUISpriteAtlasPath = "Assets/UI/Title/TitleUISpriteAtlas.spriteatlasv2";
         private const string TitleBgmClipPath = "Assets/Audio/Bgm/bgm_title.ogg";
+        private const string ButtonClickSfxClipPath = "Assets/Audio/Sfx/button_click.wav";
         private const string TitleSpriteFolder = "Assets/UI/Title/Sprites";
         private const string MenuButtonBackgroundSpriteName = "Button_02_White_Bg.png";
         private const string MenuButtonIconSpriteName = "Icon_Menu.png";
@@ -172,7 +173,26 @@ namespace UnityWorld.Tests
         }
 
         [Test]
-        public void BootScene_AssignsBgmAudioSourceAndHasNoAudioListener()
+        public void ButtonClickSfxClip_UsesDecompressOnLoadPcmStereoImportSettings()
+        {
+            AudioClip clip = AssetDatabase.LoadAssetAtPath<AudioClip>(ButtonClickSfxClipPath);
+            Assert.That(clip, Is.Not.Null);
+
+            AudioImporter importer = AssetImporter.GetAtPath(ButtonClickSfxClipPath) as AudioImporter;
+            Assert.That(importer, Is.Not.Null);
+            Assert.That(importer.forceToMono, Is.False);
+            Assert.That(importer.ambisonic, Is.False);
+            Assert.That(importer.loadInBackground, Is.False);
+
+            AudioImporterSampleSettings settings = importer.defaultSampleSettings;
+            Assert.That(settings.loadType, Is.EqualTo(AudioClipLoadType.DecompressOnLoad));
+            Assert.That(settings.compressionFormat, Is.EqualTo(AudioCompressionFormat.PCM));
+            Assert.That(settings.sampleRateSetting, Is.EqualTo(AudioSampleRateSetting.PreserveSampleRate));
+            Assert.That(settings.preloadAudioData, Is.True);
+        }
+
+        [Test]
+        public void BootScene_AssignsAudioSourcesDefaultClickSfxAndHasNoAudioListener()
         {
             WithLoadedScene(BootScenePath, openedScene =>
             {
@@ -189,6 +209,23 @@ namespace UnityWorld.Tests
                 Assert.That(bgmAudioSource.loop, Is.True);
                 Assert.That(bgmAudioSource.spatialBlend, Is.EqualTo(0f));
                 Assert.That(bgmAudioSource.clip, Is.Null);
+
+                SerializedProperty sfxSourceProperty = serializedStarter.FindProperty("_sfxAudioSource");
+                Assert.That(sfxSourceProperty, Is.Not.Null);
+
+                AudioSource sfxAudioSource = sfxSourceProperty.objectReferenceValue as AudioSource;
+                Assert.That(sfxAudioSource, Is.Not.Null);
+                Assert.That(sfxAudioSource.playOnAwake, Is.False);
+                Assert.That(sfxAudioSource.loop, Is.False);
+                Assert.That(sfxAudioSource.spatialBlend, Is.EqualTo(0f));
+                Assert.That(sfxAudioSource.clip, Is.Null);
+
+                SerializedProperty defaultClickSfxProperty = serializedStarter.FindProperty("_defaultButtonClickClip");
+                Assert.That(defaultClickSfxProperty, Is.Not.Null);
+
+                AudioClip defaultClickSfx = defaultClickSfxProperty.objectReferenceValue as AudioClip;
+                Assert.That(defaultClickSfx, Is.Not.Null);
+                Assert.That(AssetDatabase.GetAssetPath(defaultClickSfx), Is.EqualTo(ButtonClickSfxClipPath));
 
                 AudioListener listener = FindComponentInScene<AudioListener>(openedScene);
                 Assert.That(listener, Is.Null);
@@ -232,10 +269,12 @@ namespace UnityWorld.Tests
 
             Assert.That(startButton, Is.Not.Null);
             Assert.That(startButton.text, Is.Empty);
+            Assert.That(startButton.ClassListContains(UiSfxHandler.NoSfxClassName), Is.True);
             Assert.That(safeArea, Is.Not.Null);
             Assert.That(safeArea.pickingMode, Is.EqualTo(PickingMode.Ignore));
             Assert.That(menuButton, Is.Not.Null);
             Assert.That(menuButton.text, Is.Empty);
+            Assert.That(menuButton.ClassListContains(UiSfxHandler.NoSfxClassName), Is.False);
             Assert.That(menuButton.pickingMode, Is.EqualTo(PickingMode.Position));
             Assert.That(menuButtonIcon, Is.Not.Null);
             Assert.That(menuButtonIcon.pickingMode, Is.EqualTo(PickingMode.Ignore));
