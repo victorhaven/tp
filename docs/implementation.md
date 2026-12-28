@@ -31,6 +31,7 @@
 * **Official Standards & Analyzer Enforcement**: Follow official Microsoft C# coding conventions, .NET Framework Design Guidelines, and `VictorHaven.TP.Client/.editorconfig`.
 * **Self-Documenting Code**: Express intent, domain vocabulary, and full observable behavior through clear names, small single-responsibility methods, explicit types, and named arguments without hidden side effects.
 * **Consistent Domain Vocabulary**: Use one consistent term per domain concept across the codebase without mid-context abbreviations, and match every top-level type name 1:1 with its file name.
+* **Unified C# Assembly Layout (.NET Standard)**: Treat `Assets/Scripts/` as the single C# assembly root (`<AssemblyName>/` matching each `.asmdef` name and `rootNamespace`) and mirror each assembly's namespace hierarchy 1:1 with internal subfolders across production, editor, and test assemblies; apply Unity conventions only where engine constraints require them.
 * **Expected Failure vs. Upstream Invariants**: Return `bool` (`Try*`) or dedicated result types for expected lookup or validation failures without throwing exceptions, and do not re-validate invariants already guaranteed by a validated upstream store.
 * **Data Model Separation**: Keep persisted and external data records free of UI sorting or presentation policies.
 

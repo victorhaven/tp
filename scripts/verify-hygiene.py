@@ -16,7 +16,6 @@ PROJECT_ASSET_ROOTS = [
     ASSETS / "UI",
     ASSETS / "Scripts",
     ASSETS / "Settings",
-    ASSETS / "Tests",
 ]
 
 VENDOR_ROOTS = (
@@ -29,7 +28,6 @@ TEXT_SCAN_ROOTS = [
     ROOT / "scripts",
     ROOT / ".agents",
     ASSETS / "Scripts",
-    ASSETS / "Tests",
     ASSETS / "UI",
 ]
 TEXT_EXTENSIONS = {".cs", ".uxml", ".uss", ".md", ".asmdef", ".py"}
