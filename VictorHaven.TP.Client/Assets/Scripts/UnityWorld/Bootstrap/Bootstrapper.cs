@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Threading;
 using Core.Settings;
+using Unity.Localization;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.AddressableAssets.ResourceLocators;
@@ -81,6 +82,13 @@ namespace UnityWorld.Bootstrap
                 }
             }
 
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!LocalizationSettings.HasSettings)
+            {
+                throw new InvalidOperationException("LocalizationSettings is not configured.");
+            }
+
+            await LocalizationSettings.InitializeAsync();
             cancellationToken.ThrowIfCancellationRequested();
             await _sceneTransitioner.TransitionToAsync(_titleScene, _sessionContext, cancellationToken);
         }

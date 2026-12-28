@@ -1,13 +1,17 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
+using Unity.Localization;
+using Unity.Localization.Editor;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
+using UnityEditor.AddressableAssets.Build.AnalyzeRules;
 using UnityEditor.AddressableAssets.Settings;
 using UnityEditor.AddressableAssets.Settings.GroupSchemas;
 using UnityEditor.SceneManagement;
 using UnityEditor.U2D;
 using UnityEngine;
+using UnityEngine.Localization.Addressables;
 using UnityEngine.SceneManagement;
 using UnityEngine.U2D;
 using UnityEngine.UIElements;
@@ -26,6 +30,11 @@ namespace UnityWorld.Tests
         private const string AudioRoot = "Assets/Audio";
         private const string BgmAudioRoot = "Assets/Audio/Bgm";
         private const string SfxAudioRoot = "Assets/Audio/Sfx";
+        private const string EnglishLocaleCode = "en";
+        private const string KoreanLocaleCode = "ko";
+        private const string UiStringsTableName = "UI_Strings";
+        private const string UiAssetsTableName = "UI_Assets";
+        private const string ModuleTableAnalyzeRuleTypeName = "UnityEditor.Localization.Addressables.ModuleTableAnalyzeRule, Unity.Localization.Editor";
         private const int PortraitReferenceWidth = 1080;
         private const int PortraitReferenceHeight = 1920;
         private const float PortraitMatch = 0.5f;
@@ -36,7 +45,8 @@ namespace UnityWorld.Tests
             "Assets/Addressables",
             "Assets/Audio",
             "Assets/UI",
-            "Assets/Scripts"
+            "Assets/Scripts",
+            "Assets/Settings"
         };
 
         [Test]
@@ -241,6 +251,65 @@ namespace UnityWorld.Tests
                 violations,
                 Is.Empty,
                 $"Audio import hygiene violations found:\n{string.Join("\n", violations)}");
+        }
+
+        [Test]
+        public void LocalizationSettingsAndTables_UseAddressablesProviderAndExpectedLocalePolicy()
+        {
+            LocalizationSettings settings = LocalizationEditorSettings.ActiveSettings;
+            Assert.That(settings, Is.Not.Null, "Active LocalizationSettings must be configured.");
+            Assert.That(settings.ProjectLocale, Is.Not.Null);
+            Assert.That(settings.ProjectLocale.Code, Is.EqualTo(EnglishLocaleCode));
+
+            Locale englishLocale = settings.GetLocale(new LocaleIdentifier(EnglishLocaleCode));
+            Locale koreanLocale = settings.GetLocale(new LocaleIdentifier(KoreanLocaleCode));
+            Assert.That(englishLocale, Is.Not.Null);
+            Assert.That(koreanLocale, Is.Not.Null);
+            Assert.That(koreanLocale.FallbackCode, Is.EqualTo(EnglishLocaleCode));
+
+            Assert.That(settings.StartupSelectors.Count, Is.GreaterThanOrEqualTo(2));
+            Assert.That(settings.StartupSelectors[0], Is.InstanceOf<SystemLocaleSelector>());
+            Assert.That(settings.StartupSelectors[1], Is.InstanceOf<SpecificLocaleSelector>());
+            SpecificLocaleSelector fallbackSelector = (SpecificLocaleSelector)settings.StartupSelectors[1];
+            Assert.That(fallbackSelector.LocaleId.Code, Is.EqualTo(EnglishLocaleCode));
+
+            Assert.That(settings.Database.AssetProvider.Selected, Is.InstanceOf<AddressablesProvider>());
+            string expectedProviderId = typeof(AddressablesProvider).FullName;
+
+            string[] requiredCollections = { UiStringsTableName, UiAssetsTableName };
+            for (int i = 0; i < requiredCollections.Length; i++)
+            {
+                string collectionName = requiredCollections[i];
+                ResourceTableCollection collection = LocalizationEditorSettings.GetCollection(collectionName);
+                Assert.That(collection, Is.Not.Null, $"Missing ResourceTableCollection '{collectionName}'.");
+                Assert.That(collection.ProviderId, Is.EqualTo(expectedProviderId));
+                Assert.That(collection.GetTable(new LocaleIdentifier(EnglishLocaleCode)), Is.Not.Null);
+                Assert.That(collection.GetTable(new LocaleIdentifier(KoreanLocaleCode)), Is.Not.Null);
+            }
+
+            AddressableAssetSettings aaSettings = AddressableAssetSettingsDefaultObject.Settings;
+            Assert.That(aaSettings, Is.Not.Null);
+            Assert.That(aaSettings.DefaultGroup.entries.Count, Is.EqualTo(0));
+
+            Type analyzeRuleType = Type.GetType(ModuleTableAnalyzeRuleTypeName);
+            Assert.That(analyzeRuleType, Is.Not.Null, $"Could not resolve '{ModuleTableAnalyzeRuleTypeName}'.");
+            AnalyzeRule analyzeRule = (AnalyzeRule)Activator.CreateInstance(analyzeRuleType);
+            List<AnalyzeRule.AnalyzeResult> results = analyzeRule.RefreshAnalysis(aaSettings);
+
+            List<string> violations = new List<string>();
+            for (int i = 0; i < results.Count; i++)
+            {
+                AnalyzeRule.AnalyzeResult result = results[i];
+                if (result.severity == MessageType.Error || result.severity == MessageType.Warning)
+                {
+                    violations.Add($"[{result.severity}] {result.resultName}");
+                }
+            }
+
+            Assert.That(
+                violations,
+                Is.Empty,
+                $"Module Localization Addressables analyze violations found:\n{string.Join("\n", violations)}");
         }
 
         private static List<SpriteAtlas> CollectAndValidateSpriteAtlases(List<string> violations)

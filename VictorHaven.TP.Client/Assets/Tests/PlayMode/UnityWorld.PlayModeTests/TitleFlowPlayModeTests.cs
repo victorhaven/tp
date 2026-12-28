@@ -1,6 +1,7 @@
 using System.Collections;
 using System.IO;
 using NUnit.Framework;
+using Unity.Localization;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -78,6 +79,13 @@ namespace UnityWorld.PlayModeTests
             Assert.That(root.panel.Pick(root.worldBound.center), Is.SameAs(startButton));
 
             Assert.That(CountEnabledAudioListeners(), Is.EqualTo(1));
+
+            Assert.That(LocalizationSettings.HasSettings, Is.True);
+            Assert.That(LocalizationSettings.Instance.IsInitialized, Is.True);
+            Assert.That(LocalizationSettings.SelectedLocale, Is.Not.Null);
+            Assert.That(
+                LocalizationSettings.SelectedLocale.Code,
+                Is.EqualTo("en").Or.EqualTo("ko"));
 
             Assert.That(context.BgmAudioSource.isPlaying, Is.True);
             Assert.That(context.SfxAudioSource.isPlaying, Is.False);

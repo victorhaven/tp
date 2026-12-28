@@ -1,6 +1,6 @@
 # Localization Principles
 
-> **Status**: **Adopted Principles (Apply Upon Introduction)**. `com.unity.localization` is not yet installed in `VictorHaven.TP.Client`; update this document with active table names and locale settings once introduced.
+> **Status**: Unity 6.7 built-in `Unity.Localization` (`com.unity.modules.localizationruntime`, `com.unity.modules.smartstrings`) paired with `com.unity.localization` (`2.0.0`) Addressables content source is active. Active settings: `Assets/Settings/LocalizationSettings.asset` (`ProjectLocale`: `en`, `AvailableLocales`: `en` [English] and `ko` [Korean, fallback `en`], `StartupSelectors`: `SystemLocaleSelector` → `SpecificLocaleSelector("en")`, `PreferredLoading`: `Asynchronous`, `PreloadBehavior`: `PreloadSelectedLocale` preloading `UI_Assets` and `UI_Strings`). Active collections under `Assets/Addressables/Localization/`: `UI_Strings` and `UI_Assets`. UI text binding, localized font wiring, and `LanguageWindow` runtime switching remain deferred.
 
 ## 1. Official Unity 6 Localization Standard
 

@@ -15,6 +15,7 @@ PROJECT_ASSET_ROOTS = [
     ASSETS / "Audio",
     ASSETS / "UI",
     ASSETS / "Scripts",
+    ASSETS / "Settings",
     ASSETS / "Tests",
 ]
 
