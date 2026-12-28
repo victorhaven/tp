@@ -16,7 +16,12 @@ MonoBehaviour:
   m_TableCollectionNameGuid: fbd741278ac260b5c973ec4a2f6a4bbf
   m_KeyGenerator:
     rid: 797114682596131116
-  m_Entries: []
+  m_Entries:
+  - m_Id: 1350671089664
+    m_Key: PrimaryFont
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

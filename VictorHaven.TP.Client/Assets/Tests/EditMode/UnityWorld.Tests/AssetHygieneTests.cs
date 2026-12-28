@@ -13,6 +13,7 @@ using UnityEditor.U2D;
 using UnityEngine;
 using UnityEngine.Localization.Addressables;
 using UnityEngine.SceneManagement;
+using UnityEngine.TextCore.Text;
 using UnityEngine.U2D;
 using UnityEngine.UIElements;
 using UnityWorld.Bootstrap;
@@ -34,6 +35,8 @@ namespace UnityWorld.Tests
         private const string KoreanLocaleCode = "ko";
         private const string UiStringsTableName = "UI_Strings";
         private const string UiAssetsTableName = "UI_Assets";
+        private const string PrimaryFontKeyName = "PrimaryFont";
+        private const string SharedAssetsGroupName = "Localization-Assets-Shared";
         private const string ModuleTableAnalyzeRuleTypeName = "UnityEditor.Localization.Addressables.ModuleTableAnalyzeRule, Unity.Localization.Editor";
         private const int PortraitReferenceWidth = 1080;
         private const int PortraitReferenceHeight = 1920;
@@ -310,6 +313,56 @@ namespace UnityWorld.Tests
                 violations,
                 Is.Empty,
                 $"Module Localization Addressables analyze violations found:\n{string.Join("\n", violations)}");
+        }
+
+        [Test]
+        public void LocalizedPrimaryFonts_UseDynamicSdfIsolatedByLocaleAndUnreferencedByBootScene()
+        {
+            ResourceTableCollection uiAssets = LocalizationEditorSettings.GetCollection(UiAssetsTableName);
+            Assert.That(uiAssets, Is.Not.Null);
+
+            AddressableAssetSettings aaSettings = AddressableAssetSettingsDefaultObject.Settings;
+            Assert.That(aaSettings, Is.Not.Null);
+
+            string[] bootDependencies = AssetDatabase.GetDependencies(BootScenePath, recursive: true);
+            HashSet<string> bootDependencySet = new HashSet<string>(bootDependencies, StringComparer.OrdinalIgnoreCase);
+
+            string[] localeCodes = { EnglishLocaleCode, KoreanLocaleCode };
+            HashSet<AddressableAssetGroup> localeGroups = new HashSet<AddressableAssetGroup>();
+            HashSet<string> fontAssetPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            for (int i = 0; i < localeCodes.Length; i++)
+            {
+                string localeCode = localeCodes[i];
+                ResourceTable table = uiAssets.GetTable(new LocaleIdentifier(localeCode));
+                Assert.That(table, Is.Not.Null, $"Missing '{UiAssetsTableName}' table for '{localeCode}'.");
+
+                AddressablesAssetEntry fontEntry = table.GetEntry<AddressablesAssetEntry>(PrimaryFontKeyName);
+                Assert.That(fontEntry, Is.Not.Null, $"Missing Addressables '{PrimaryFontKeyName}' entry for '{localeCode}'.");
+                Assert.That(fontEntry.Default, Is.Not.Empty);
+
+                string fontAssetPath = AssetDatabase.GUIDToAssetPath(fontEntry.Default);
+                Assert.That(fontAssetPath, Is.Not.Empty, $"Unresolvable GUID for '{PrimaryFontKeyName}' ({localeCode}).");
+                Assert.That(fontAssetPaths.Add(fontAssetPath), Is.True, $"'{PrimaryFontKeyName}' must use distinct assets per locale.");
+
+                FontAsset fontAsset = AssetDatabase.LoadAssetAtPath<FontAsset>(fontAssetPath);
+                Assert.That(fontAsset, Is.Not.Null, $"Expected FontAsset at '{fontAssetPath}'.");
+                Assert.That(fontAsset.sourceFontFile, Is.Not.Null, $"{fontAssetPath}: Missing sourceFontFile.");
+                Assert.That(fontAsset.atlasTexture, Is.Not.Null, $"{fontAssetPath}: Missing atlasTexture sub-asset.");
+                Assert.That(fontAsset.material, Is.Not.Null, $"{fontAssetPath}: Missing material sub-asset.");
+                Assert.That(fontAsset.atlasPopulationMode, Is.EqualTo(AtlasPopulationMode.Dynamic));
+                Assert.That(fontAsset.isMultiAtlasTexturesEnabled, Is.True);
+
+                AddressableAssetEntry aaEntry = aaSettings.FindAssetEntry(fontEntry.Default);
+                Assert.That(aaEntry, Is.Not.Null, $"{fontAssetPath}: Must be marked Addressable.");
+                Assert.That(aaEntry.parentGroup, Is.Not.SameAs(aaSettings.DefaultGroup));
+                Assert.That(aaEntry.parentGroup.Name, Is.Not.EqualTo(SharedAssetsGroupName));
+                Assert.That(localeGroups.Add(aaEntry.parentGroup), Is.True, $"Locale '{localeCode}' font must live in its own Addressables group.");
+
+                string sourceFontPath = AssetDatabase.GetAssetPath(fontAsset.sourceFontFile);
+                Assert.That(bootDependencySet.Contains(fontAssetPath), Is.False, $"{BootScenePath} must not directly depend on '{fontAssetPath}'.");
+                Assert.That(bootDependencySet.Contains(sourceFontPath), Is.False, $"{BootScenePath} must not directly depend on '{sourceFontPath}'.");
+            }
         }
 
         private static List<SpriteAtlas> CollectAndValidateSpriteAtlases(List<string> violations)

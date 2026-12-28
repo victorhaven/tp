@@ -16,7 +16,15 @@ MonoBehaviour:
   m_SharedData: {fileID: 11400000, guid: 6c00194d5c1a840f6ba43f6224124cfd, type: 2}
   m_Metadata:
     m_Items: []
-  m_Entries: []
+  m_Entries:
+  - rid: 797114682596131118
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 797114682596131118
+      type: {class: AddressablesAssetEntry, ns: UnityEngine.Localization.Addressables, asm: Unity.Localization}
+      data:
+        m_KeyId: 1350671089664
+        m_Metadata:
+          m_Items: []
+        m_Default: ae8c2975fff2e7f4db42f55d64328840

@@ -1,6 +1,9 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:app="UnityWorld.UI" editor-extension-mode="False">
     <Style src="BlindCover.uss" />
     <ui:VisualElement name="blind-cover-root" class="blind-cover-root" picking-mode="Position">
+        <Bindings>
+            <app:LocalizedFontAsset property="style.unityFontDefinition" table="UI_Assets" entry="PrimaryFont" />
+        </Bindings>
         <ui:Label name="error-label" class="blind-cover-error-label" picking-mode="Ignore" />
         <app:SafeAreaContainer name="safe-area" class="blind-cover-safe-area" picking-mode="Ignore">
             <ui:VisualElement name="loading-indicator" class="blind-cover-loading-indicator" picking-mode="Ignore" />

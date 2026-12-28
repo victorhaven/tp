@@ -72,9 +72,11 @@ MonoBehaviour:
   m_overridePlayerVersion: '[UnityEditor.PlayerSettings.bundleVersion]'
   m_GroupAssets:
   - {fileID: 11400000, guid: 29b9396ea52e3e4e6be425791cb03883, type: 2}
+  - {fileID: 11400000, guid: 2a02c1f6adb20b1afb086901800572b5, type: 2}
   - {fileID: 11400000, guid: e58236b499a20a8599b4c2626b5ddfdc, type: 2}
   - {fileID: 11400000, guid: eb4e6bb92fecbd74898bc8cc86fbc80f, type: 2}
   - {fileID: 11400000, guid: 40a9914da1c62255a8d8c6e119d55e7c, type: 2}
+  - {fileID: 11400000, guid: c54a85068d59e367ba5ffe2cfcd37184, type: 2}
   - {fileID: 11400000, guid: 0cb50ecf2859971abbd078f3e71a15c9, type: 2}
   m_BuildSettings:
     m_LogResourceManagerExceptions: 1

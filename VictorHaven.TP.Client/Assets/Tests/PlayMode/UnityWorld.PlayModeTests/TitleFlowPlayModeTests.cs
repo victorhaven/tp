@@ -15,6 +15,11 @@ namespace UnityWorld.PlayModeTests
     public sealed class TitleFlowPlayModeTests
     {
         private const float LoadTimeoutSeconds = 10f;
+        private const float FontSwitchTimeoutSeconds = 15f;
+        private const string EnglishLocaleCode = "en";
+        private const string KoreanLocaleCode = "ko";
+        private const string EnglishFontAssetName = "NotoSans-Regular SDF";
+        private const string KoreanFontAssetName = "NotoSansKR-Regular SDF";
 
         private string _gameSettingsPath;
         private bool _hadExistingGameSettings;
@@ -364,6 +369,105 @@ namespace UnityWorld.PlayModeTests
             Assert.That(windowStackContainer.Q<VisualElement>("language-window-root"), Is.Null);
             Assert.That(windowStackContainer.Q<VisualElement>("menu-window-root"), Is.Null);
             Assert.That(dimBackdrop.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+        }
+
+        [UnityTest]
+        public IEnumerator LocalizedFontAsset_SwitchesBetweenEnglishAndKoreanFontsAtRuntime()
+        {
+            TitleSceneContext context = null;
+            yield return BootToTitle(result => context = result);
+
+            Locale originalLocale = LocalizationSettings.SelectedLocale;
+            Locale englishLocale = LocalizationSettings.Instance.GetLocale(new LocaleIdentifier(EnglishLocaleCode));
+            Locale koreanLocale = LocalizationSettings.Instance.GetLocale(new LocaleIdentifier(KoreanLocaleCode));
+            Assert.That(englishLocale, Is.Not.Null);
+            Assert.That(koreanLocale, Is.Not.Null);
+
+            try
+            {
+                Button menuButton = context.TitleView.GetComponent<UIDocument>().rootVisualElement.Q<Button>("menu-button");
+                SendPointerClick(menuButton, menuButton.worldBound.center);
+                yield return null;
+
+                VisualElement windowStackRoot = context.WindowStackDocument.rootVisualElement;
+                Button menuLanguageButton = windowStackRoot.Q<Button>("language-button");
+                Assert.That(menuLanguageButton, Is.Not.Null);
+                SendPointerClick(menuLanguageButton, menuLanguageButton.worldBound.center);
+                yield return null;
+
+                Label versionLabel = context.TitleView.GetComponent<UIDocument>().rootVisualElement.Q<Label>("version-label");
+                Label menuTitleLabel = windowStackRoot.Q<Label>("menu-window-title-label");
+                Label languageTitleLabel = windowStackRoot.Q<Label>("language-window-title-label");
+                TransitionCoverView transitionCover = Object.FindAnyObjectByType<TransitionCoverView>();
+                Assert.That(transitionCover, Is.Not.Null);
+                Label errorLabel = transitionCover.GetComponent<UIDocument>().rootVisualElement.Q<Label>("error-label");
+
+                Label[] targets = { versionLabel, menuTitleLabel, languageTitleLabel, errorLabel };
+                for (int i = 0; i < targets.Length; i++)
+                {
+                    Assert.That(targets[i], Is.Not.Null);
+                }
+
+                LocalizationSettings.SelectedLocale = englishLocale;
+                yield return WaitForFontAsset(targets, EnglishFontAssetName);
+
+                LocalizationSettings.SelectedLocale = koreanLocale;
+                yield return WaitForFontAsset(targets, KoreanFontAssetName);
+
+                languageTitleLabel.text = "언어 설정";
+                yield return null;
+                yield return null;
+                Assert.That(languageTitleLabel.resolvedStyle.unityFontDefinition.fontAsset.name, Is.EqualTo(KoreanFontAssetName));
+
+                LocalizationSettings.SelectedLocale = englishLocale;
+                yield return WaitForFontAsset(targets, EnglishFontAssetName);
+            }
+            finally
+            {
+                if (originalLocale != null)
+                {
+                    LocalizationSettings.SelectedLocale = originalLocale;
+                }
+            }
+        }
+
+        private static IEnumerator WaitForFontAsset(Label[] labels, string expectedFontAssetName)
+        {
+            float deadline = Time.realtimeSinceStartup + FontSwitchTimeoutSeconds;
+            while (true)
+            {
+                bool allMatched = true;
+                for (int i = 0; i < labels.Length; i++)
+                {
+                    var fontAsset = labels[i].resolvedStyle.unityFontDefinition.fontAsset;
+                    if (fontAsset == null || fontAsset.name != expectedFontAssetName)
+                    {
+                        allMatched = false;
+                        break;
+                    }
+                }
+
+                if (allMatched)
+                {
+                    yield break;
+                }
+
+                if (Time.realtimeSinceStartup >= deadline)
+                {
+                    break;
+                }
+
+                yield return null;
+            }
+
+            string[] actualNames = new string[labels.Length];
+            for (int i = 0; i < labels.Length; i++)
+            {
+                var fontAsset = labels[i].resolvedStyle.unityFontDefinition.fontAsset;
+                actualNames[i] = $"{labels[i].name}={(fontAsset != null ? fontAsset.name : "<null>")}";
+            }
+
+            Assert.Fail($"Timed out waiting for font '{expectedFontAssetName}'. Actual: {string.Join(", ", actualNames)}");
         }
 
         private static IEnumerator DestroyActiveStarter()
