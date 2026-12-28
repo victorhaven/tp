@@ -1,6 +1,6 @@
 # Resources & Scene Transition Principles
 
-> **Status**: `com.unity.addressables` (`4.2.0`) is installed. Built-in boot scene: `Assets/Scenes/Boot.unity`. Addressables `Scenes` group (`PackSeparately`): `Assets/Addressables/Scenes/Title.unity` (`Default Local Group` empty). Third-party internalization and `SpriteAtlas` rules remain **Adopted Principles (Apply Upon Introduction)**.
+> **Status**: `com.unity.addressables` (`4.2.0`), `SpriteAtlasV2` packing (`Assets/UI/Boot/BootUISpriteAtlas.spriteatlasv2`), and third-party asset internalization (`Assets/UI/Boot/Sprites/Loading_01_1.png`–`Loading_01_5.png`, vendor packages unmodified) are active. Built-in boot scene: `Assets/Scenes/Boot.unity`. Addressables `Scenes` group (`PackSeparately`): `Assets/Addressables/Scenes/Title.unity` (`Default Local Group` empty). Non-scene Addressables group packaging (`Assets/Addressables/<Group>/`) remains an **Adopted Principle (Apply Upon Introduction)**.
 
 ## 1. Addressables & Handle Lifecycle
 
@@ -14,11 +14,12 @@
 ## 2. Packaging & Asset Isolation
 
 * **Folder-Aligned Groups**: Place non-scene Addressable assets under `Assets/Addressables/<Group>/` and register group folders directly while keeping `Default Local Group` empty.
-* **Third-Party Internalization**: Leave imported third-party vendor packages unmodified, duplicate production-used sprites, animations, and materials into the owning Addressables group folder, pack 2D sprites into group-owned `SpriteAtlas` assets, and strip vendor demo scripts.
+* **Third-Party Internalization**: Leave imported third-party vendor packages unmodified, duplicate production-used sprites, animations, and materials into the owning project folder (built-in Boot or owning Addressables group folder), pack 2D sprites into owning `SpriteAtlas` assets, and strip vendor demo scripts.
+* **UI Toolkit `SpriteAtlas` Packing**: Configure UI `SpriteAtlas` assets (`SpriteAtlasV2` via `SpriteAtlasImporter`) with `enableRotation = false` and `enableTightPacking = false` to prevent UI quad distortion or edge bleed, and keep `PanelSettings` Dynamic Atlas sizes at defaults for sprites already packed into build-time `SpriteAtlas` assets.
 
 ---
 
 ## 3. Scene Registration & Transitions
 
 * **Minimal Built-in Scenes**: Keep only the boot entry scene (and bridge scene if needed to isolate unload/load memory peaks) in `EditorBuildSettings.asset`, loading all feature scenes through Addressables (`PackSeparately`).
-* **Blind Cover**: Keep a transition cover active across outgoing scene teardown, target scene loading, and post-load initialization before revealing the target scene.
+* **Blind Cover**: Keep a transition cover active across outgoing scene teardown, target scene loading, and post-load initialization before revealing the target scene, displaying a Safe-Area-constrained bottom-right frame-animated loading indicator while active and hiding it during fatal error notices.

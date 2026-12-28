@@ -7,36 +7,56 @@ namespace UnityWorld.Bootstrap
     public sealed class TransitionCoverView : MonoBehaviour
     {
         private const string ErrorLabelName = "error-label";
+        private const string HiddenStateClassName = "blind-cover--hidden";
+        private const string ErrorStateClassName = "blind-cover--error";
 
         [SerializeField] private UIDocument _uiDocument;
+
+        private VisualElement _boundRoot;
+        private Label _errorLabel;
 
         public bool IsVisible { get; private set; } = true;
 
         public void Show()
         {
-            ShowWithErrorState(string.Empty, DisplayStyle.None);
+            EnsureVisualElementsBound();
+
+            _errorLabel.text = string.Empty;
+            _boundRoot.RemoveFromClassList(ErrorStateClassName);
+            _boundRoot.RemoveFromClassList(HiddenStateClassName);
+            IsVisible = true;
         }
 
         public void Hide()
         {
-            _uiDocument.rootVisualElement.style.display = DisplayStyle.None;
+            EnsureVisualElementsBound();
+
+            _boundRoot.RemoveFromClassList(ErrorStateClassName);
+            _boundRoot.AddToClassList(HiddenStateClassName);
             IsVisible = false;
         }
 
         public void ShowError(string message)
         {
-            ShowWithErrorState(message ?? string.Empty, DisplayStyle.Flex);
+            EnsureVisualElementsBound();
+
+            _errorLabel.text = message ?? string.Empty;
+            _boundRoot.RemoveFromClassList(HiddenStateClassName);
+            _boundRoot.AddToClassList(ErrorStateClassName);
+            IsVisible = true;
         }
 
-        private void ShowWithErrorState(string errorMessage, DisplayStyle errorDisplay)
+        private void EnsureVisualElementsBound()
         {
             VisualElement root = _uiDocument.rootVisualElement;
-            root.style.display = DisplayStyle.Flex;
-            Label errorLabel = root.Q<Label>(ErrorLabelName)
+            if (root == _boundRoot && _boundRoot != null)
+            {
+                return;
+            }
+
+            _errorLabel = root.Q<Label>(ErrorLabelName)
                 ?? throw new InvalidOperationException($"Missing required UXML element '{ErrorLabelName}'.");
-            errorLabel.text = errorMessage;
-            errorLabel.style.display = errorDisplay;
-            IsVisible = true;
+            _boundRoot = root;
         }
     }
 }

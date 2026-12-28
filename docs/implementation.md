@@ -47,6 +47,8 @@
 * **Silent Programmatic Sync**: Update stateful UI controls programmatically via `SetValueWithoutNotify` so initialization and state synchronization do not trigger user callbacks or SFX.
 * **Mobile Portrait Safe Area**: Constrain interactive HUD and critical content within `Screen.safeArea` so notches, rounded corners, and home indicators never clip or block controls.
 * **Mobile Touch Targets & Back Navigation**: Size interactive touch regions comfortably for one-handed portrait play and route Android Back input consistently through the active `WindowStack` or scene handler.
+* **Native Declarative UI Animations**: Prefer Unity 6 UI Toolkit declarative animations (`UIAnimationClip` + USS animation properties, which run on unscaled panel time by default) over custom C# frame-stepping timers or `Update()` loops.
+* **Root-State View Isolation**: Drive decorative or state-dependent child UI visibility and animation states via root USS state classes (e.g., `--hidden`, `--error`) and descendant selectors instead of querying or toggling decorative child elements in View C# code.
 
 ---
 

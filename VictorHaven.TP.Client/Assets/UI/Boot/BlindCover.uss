@@ -20,3 +20,45 @@
     white-space: normal;
     -unity-text-align: middle-center;
 }
+
+.blind-cover-safe-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    justify-content: flex-end;
+    align-items: flex-end;
+}
+
+.blind-cover-loading-indicator {
+    width: 104px;
+    height: 105px;
+    margin: 0;
+    margin-right: 48px;
+    margin-bottom: 48px;
+    padding: 0;
+    background-image: url("Sprites/Loading_01_1.png");
+    -unity-background-scale-mode: scale-to-fit;
+    animation-name: url("LoadingIndicator.asset");
+    animation-duration: 0.625s;
+    animation-iteration-count: infinite;
+    animation-play-state: running;
+}
+
+.blind-cover--hidden {
+    display: none;
+}
+
+.blind-cover--hidden .blind-cover-loading-indicator {
+    animation-play-state: paused;
+}
+
+.blind-cover--error .blind-cover-error-label {
+    display: flex;
+}
+
+.blind-cover--error .blind-cover-loading-indicator {
+    display: none;
+    animation-play-state: paused;
+}
