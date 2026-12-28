@@ -1,6 +1,6 @@
 # Project Architecture
 
-> **Status Note**: Assembly definitions (`Core`, `UnityWorld`) and runtime bootstrap/save infrastructure are **Adopted Principles (Apply Upon Introduction)** until created in `VictorHaven.TP.Client/Assets/Scripts/`.
+> **Status Note**: Assembly definitions (`Core`, `UnityWorld`) and unidirectional bootstrap (`Starter`, `Bootstrapper`, `TitleSceneLoader`) are active under `VictorHaven.TP.Client/Assets/Scripts/`. `WindowStack`, SFX/BGM audio playback, and live-service save persistence remain **Adopted Principles (Apply Upon Introduction)**.
 
 ## 1. Overview
 
@@ -29,7 +29,7 @@
 * **Domain-Agnostic View Contracts**: Expose generic UI primitives and visual values on View interfaces (passing opaque `Id` tokens only for event round-tripping) without leaking domain models or implicit collection-index assumptions.
 * **Fact-Reporting View Events**: Name View events after concrete UI interactions or lifecycle facts (e.g., `EnhanceButtonClicked`, `Destroyed`) rather than presupposing `Core` business intent.
 * **Incremental View Mutations**: Expose granular item or property update methods on View interfaces rather than rebuilding entire lists or re-instantiating elements on incremental state changes.
-* **View-Owned Audio Playback**: Bind `AudioClip` assets and trigger `SfxPlayer` or `BgmPlayer` playback strictly within `UnityWorld` Views and UI controls while `Core` manages only user audio preferences.
+* **View-Owned Audio Playback**: Bind `AudioClip` assets and trigger `SfxPlayer` or `BgmPlayer` playback strictly within `UnityWorld` Views and root-level UI handlers while `Core` manages only user audio preferences.
 * **Single Window Stack & Modal Isolation**: Manage modal stacking and dim backdrops through a single `WindowStack`, opening peer or child windows via dedicated window openers without direct peer-window references or domain callbacks stored in Views.
 
 ---

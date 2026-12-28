@@ -1,6 +1,6 @@
 # 리소스 및 씬 전환 원칙
 
-> **상태**: **도입 시 확정 원칙 (Apply Upon Introduction)**. 현재 `VictorHaven.TP.Client`에 `com.unity.addressables`와 프로덕션 씬이 아직 설치·구성되지 않았으며, 도입 시 이 안내를 현행 씬 경로와 그룹 구성으로 교체한다.
+> **상태**: `com.unity.addressables`(`4.2.0`)가 설치되어 있다. 내장 부트 씬: `Assets/Scenes/Boot.unity`. Addressables `Scenes` 그룹(`PackSeparately`): `Assets/Addressables/Scenes/Title.unity`(`Default Local Group` 비어 있음). 서드파티 내재화 및 `SpriteAtlas` 규칙은 **도입 시 확정 원칙 (Apply Upon Introduction)**으로 유지한다.
 
 ## 1. Addressables 및 핸들 수명주기
 

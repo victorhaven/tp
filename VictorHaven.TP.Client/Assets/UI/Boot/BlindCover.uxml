@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="BlindCover.uss" />
+    <ui:VisualElement name="blind-cover-root" class="blind-cover-root" picking-mode="Position">
+        <ui:Label name="error-label" class="blind-cover-error-label" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

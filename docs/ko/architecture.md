@@ -1,6 +1,6 @@
 # 프로젝트 아키텍처
 
-> **상태 안내**: 어셈블리 정의(`Core`, `UnityWorld`)와 런타임 부트스트랩·세이브 인프라는 `VictorHaven.TP.Client/Assets/Scripts/`에 생성되기 전까지 **도입 시 확정 원칙 (Apply Upon Introduction)**으로 적용한다.
+> **상태 안내**: 어셈블리 정의(`Core`, `UnityWorld`)와 단방향 부트스트랩(`Starter`, `Bootstrapper`, `TitleSceneLoader`)은 `VictorHaven.TP.Client/Assets/Scripts/`에서 활성 상태다. `WindowStack`, SFX/BGM 오디오 재생 및 장기 라이브 서비스 세이브 영속화는 **도입 시 확정 원칙 (Apply Upon Introduction)**으로 유지한다.
 
 ## 1. 개요
 
@@ -29,7 +29,7 @@
 * **도메인 독립적 View 계약**: View 인터페이스에는 범용 UI 기본 타입과 시각 값만 노출하고(이벤트 왕복용 불투명 `Id` 토큰만 허용), 도메인 모델이나 암묵적 컬렉션 인덱스 가정을 노출하지 않는다.
 * **사실 보고형 View 이벤트**: View 이벤트는 `Core`의 비즈니스 의도를 전제하지 않고 실제 발생한 UI 상호작용이나 수명주기 사실(예: `EnhanceButtonClicked`, `Destroyed`)로 명명한다.
 * **증분 View 갱신**: 부분 상태 변경 시 전체 리스트를 재구성하거나 요소를 다시 생성하지 않고 개별 항목·속성을 갱신하는 세분화된 메서드를 View 인터페이스에 제공한다.
-* **View 소유 오디오 재생**: `AudioClip` 바인딩과 `SfxPlayer`/`BgmPlayer` 재생은 전적으로 `UnityWorld` View와 UI 컨트롤에서만 수행하며, `Core`는 유저 오디오 설정 상태만 관리한다.
+* **View 소유 오디오 재생**: `AudioClip` 바인딩과 `SfxPlayer`/`BgmPlayer` 재생은 전적으로 `UnityWorld` View와 루트 레벨 UI 핸들러에서만 수행하며, `Core`는 유저 오디오 설정 상태만 관리한다.
 * **단일 창 스택 및 모달 격리**: 모달 적층과 딤 배경은 단일 `WindowStack`으로 관리하며, 동급·하위 창은 전용 창 오프너를 통해 열어 View 내부에 직접 창 참조나 도메인 콜백을 보관하지 않는다.
 
 ---

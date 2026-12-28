@@ -43,7 +43,7 @@
 
 ## 5. UI Toolkit, 오디오 및 모바일 세로 UX
 
-* **상호작용 컨트롤 및 버블링 SFX**: 상호작용 가능한 UXML 버튼, 토글, 탭 영역은 개별 `AudioClip`을 지정하고 풀링된 버블링 `PlaySfxEvent`를 `UIDocument.rootVisualElement`의 단일 핸들러로 전달하는 프로젝트 UI 컨트롤로 작성한다.
+* **표준 컨트롤 및 루트 레벨 UI SFX**: 상호작용 가능한 UXML 버튼, 토글, 탭 영역은 컨트롤별 SFX 서브클래스 대신 표준 UI Toolkit 컨트롤(`ui:Button`, `ui:Toggle`)로 작성한다. UI SFX 도입 시에는 UXML에 `AudioClip`을 직접 바인딩하지 않고 `UIDocument.rootVisualElement`에서 `ClickEvent`나 내비게이션 이벤트를 받아 기본 효과음을 재생하며, 예외는 USS 클래스나 사운드 키로 분기한다.
 * **무음 프로그래밍 UI 동기화**: 상태가 있는 UI 컨트롤을 코드로 갱신할 때는 초기화·동기화가 사용자 콜백이나 SFX를 유발하지 않도록 `SetValueWithoutNotify`를 사용한다.
 * **모바일 세로 Safe Area**: 노치, 둥근 모서리 및 홈 인디케이터가 조작 요소나 핵심 콘텐츠를 가리지 않도록 `Screen.safeArea` 내부에 배치한다.
 * **모바일 터치 영역 및 뒤로가기 탐색**: 한 손 세로 조작에 충분한 터치 영역을 확보하고, Android 뒤로가기(Back) 입력을 활성 `WindowStack` 또는 씬 핸들러로 일관되게 라우팅한다.

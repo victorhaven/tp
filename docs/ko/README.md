@@ -28,4 +28,4 @@
 
 | 사양 문서 | 범위 및 읽는 시점 |
 | :--- | :--- |
-| *(아직 없음)* | 대화 중 결정으로 구체적인 게임플레이·UI·기능 사양이 확정될 때마다 `docs/specs/<topic>.md` 항목을 이곳에 등록한다([docs/ai-principles.md](./ai-principles.md)). |
+| [docs/specs/title-screen.md](./specs/title-screen.md) | **타이틀 화면 사양**: Boot→Title 진입 흐름, 화면 전체 투명 시작하기 버튼, Safe Area 배치, 우하단 앱 버전 표시를 변경할 때 읽는다. |

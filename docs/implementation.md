@@ -43,7 +43,7 @@
 
 ## 5. UI Toolkit, Audio & Mobile Portrait UX
 
-* **Interactive Controls & Bubbling SFX**: Author interactive UXML buttons, toggles, and tap areas using project UI controls that assign per-control `AudioClip`s and dispatch pooled bubbling `PlaySfxEvent` instances to a single handler on `UIDocument.rootVisualElement`.
+* **Standard Controls & Root-Level UI SFX**: Author interactive UXML buttons, toggles, and tap areas with standard UI Toolkit controls (`ui:Button`, `ui:Toggle`) instead of per-control SFX subclasses; when UI SFX is introduced, handle `ClickEvent` or navigation events at `UIDocument.rootVisualElement` with default sound playback and USS class or sound-key overrides rather than binding `AudioClip`s directly in UXML.
 * **Silent Programmatic Sync**: Update stateful UI controls programmatically via `SetValueWithoutNotify` so initialization and state synchronization do not trigger user callbacks or SFX.
 * **Mobile Portrait Safe Area**: Constrain interactive HUD and critical content within `Screen.safeArea` so notches, rounded corners, and home indicators never clip or block controls.
 * **Mobile Touch Targets & Back Navigation**: Size interactive touch regions comfortably for one-handed portrait play and route Android Back input consistently through the active `WindowStack` or scene handler.

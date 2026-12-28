@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:app="UnityWorld.UI" editor-extension-mode="False">
+    <Style src="TitleScreen.uss" />
+    <ui:VisualElement name="title-root" class="title-root">
+        <ui:Button name="start-button" class="title-start-button" text="" />
+        <app:SafeAreaContainer name="safe-area" class="title-safe-area" picking-mode="Ignore">
+            <ui:Label name="version-label" class="title-version-label" picking-mode="Ignore" />
+        </app:SafeAreaContainer>
+    </ui:VisualElement>
+</ui:UXML>

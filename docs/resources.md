@@ -1,6 +1,6 @@
 # Resources & Scene Transition Principles
 
-> **Status**: **Adopted Principles (Apply Upon Introduction)**. `com.unity.addressables` and production scenes are not yet installed in `VictorHaven.TP.Client`; replace this notice with active scene paths and group layouts once introduced.
+> **Status**: `com.unity.addressables` (`4.2.0`) is installed. Built-in boot scene: `Assets/Scenes/Boot.unity`. Addressables `Scenes` group (`PackSeparately`): `Assets/Addressables/Scenes/Title.unity` (`Default Local Group` empty). Third-party internalization and `SpriteAtlas` rules remain **Adopted Principles (Apply Upon Introduction)**.
 
 ## 1. Addressables & Handle Lifecycle
 

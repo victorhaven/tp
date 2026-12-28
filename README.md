@@ -28,4 +28,4 @@
 
 | Specification | Scope & When to Read |
 | :--- | :--- |
-| *(None yet)* | Add `docs/specs/<topic>.md` entries here whenever conversation decisions establish concrete gameplay, UI, or feature specifications ([docs/ai-principles.md](./docs/ai-principles.md)). |
+| [docs/specs/title-screen.md](./docs/specs/title-screen.md) | **Title Screen Specification**: Read when changing the Boot-to-Title entry flow, transparent full-screen Start button, Safe Area placement, or bottom-right app version display. |
