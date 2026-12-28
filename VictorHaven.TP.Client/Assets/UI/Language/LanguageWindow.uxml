@@ -1,0 +1,31 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:app="UnityWorld.UI" editor-extension-mode="False">
+    <Style src="LanguageWindow.uss" />
+    <ui:VisualElement name="language-window-root" class="language-window-root" picking-mode="Ignore">
+        <app:SafeAreaContainer name="safe-area" class="language-window-safe-area" picking-mode="Ignore">
+            <ui:VisualElement name="language-window-container" class="language-window-container" picking-mode="Ignore">
+                <ui:VisualElement name="language-window-title" class="language-window-title" picking-mode="Position">
+                    <ui:VisualElement name="language-window-title-deco" class="language-window-title-deco" picking-mode="Ignore" />
+                    <ui:Label name="language-window-title-label" class="language-window-title-label" text="Language" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement name="language-option-grid" class="language-option-grid" picking-mode="Ignore">
+                    <ui:Button name="language-english-button" class="language-option-button language-option-button--selected" text="">
+                        <ui:VisualElement name="language-english-border" class="language-option-border" picking-mode="Ignore" />
+                        <ui:VisualElement name="language-english-bg" class="language-option-bg" picking-mode="Ignore" />
+                        <ui:VisualElement name="language-english-label-image" class="language-option-label-image language-option-label-image--english" picking-mode="Ignore" />
+                        <ui:VisualElement name="language-english-check" class="language-option-check" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="language-korean-button" class="language-option-button" text="">
+                        <ui:VisualElement name="language-korean-border" class="language-option-border" picking-mode="Ignore" />
+                        <ui:VisualElement name="language-korean-bg" class="language-option-bg" picking-mode="Ignore" />
+                        <ui:VisualElement name="language-korean-label-image" class="language-option-label-image language-option-label-image--korean" picking-mode="Ignore" />
+                        <ui:VisualElement name="language-korean-check" class="language-option-check" picking-mode="Ignore" />
+                    </ui:Button>
+                </ui:VisualElement>
+                <ui:Button name="close-button" class="language-close-button" text="">
+                    <ui:VisualElement name="close-button-inner-border" class="language-close-button-inner-border" picking-mode="Ignore" />
+                    <ui:VisualElement name="close-button-icon" class="language-close-button-icon" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
+        </app:SafeAreaContainer>
+    </ui:VisualElement>
+</ui:UXML>

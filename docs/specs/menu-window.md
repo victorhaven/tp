@@ -27,4 +27,4 @@
 * **Excluded `Settings.prefab` Items**: Haptic, Support, Rate, Sign In, Account Delete, UID, Version, Privacy, and Terms of Service elements are intentionally removed.
 * **Standard Controls & Pure-USS Switch**: Uses standard `ui:Toggle` and `ui:Button` ([implementation.md](../implementation.md)), driving toggle visuals strictly via USS `:checked` selectors without custom C# controls or runtime checkmark overrides.
 * **Internalized Vendor Sprites**: Used sprites are copied with fresh `.meta`/GUIDs into `Assets/UI/Menu/Sprites/` and packed into `MenuUISpriteAtlas` with UI-Toolkit-safe 9-slice borders (`left + right < width`, `top + bottom < height`) ([resources.md](../resources.md)).
-* **Deferred Runtime Wiring**: Language button handling via `com.unity.localization` ([localization.md](../localization.md)) and Android Back-key handling are deferred.
+* **Deferred Runtime Wiring**: Opening `LanguageWindow` ([language-window.md](./language-window.md)), language button handling via `com.unity.localization` ([localization.md](../localization.md)), and Android Back-key handling are deferred.
