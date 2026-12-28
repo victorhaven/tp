@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-`MenuWindow` (`Assets/UI/Menu/MenuWindow.uxml`, `MenuWindow.uss`) provides the dark-theme modal layout modeled after Layer Lab's `Settings.prefab` with close-only MVP runtime wiring (`IMenuWindowView`, `MenuWindowPresenter`, `IMenuWindowOpener`, `MenuWindowView`, `MenuWindowOpener`). The dim/touch-blocking backdrop is intentionally omitted from `MenuWindow` and owned by Title-scene-scoped `WindowStack` ([architecture.md](../architecture.md)).
+`MenuWindow` (`Assets/UI/Menu/MenuWindow.uxml`, `MenuWindow.uss`) provides the dark-theme modal layout modeled after Layer Lab's `Settings.prefab` with MVP runtime wiring (`IMenuWindowView`, `MenuWindowPresenter`, `IMenuWindowOpener`, `MenuWindowView`, `MenuWindowOpener`) for BGM/SFX audio toggles (persisted on device) and closing the window. The dim/touch-blocking backdrop is intentionally omitted from `MenuWindow` and owned by Title-scene-scoped `WindowStack` ([architecture.md](../architecture.md)).
 
 ---
 
@@ -13,7 +13,7 @@
 | **Root Overlay** | Full-viewport `VisualElement` (`menu-window-root`) with `picking-mode="Ignore"` so taps outside the panel, title banner, and close button reach `WindowStack`'s shared backdrop. |
 | **Safe Area Container** | `SafeAreaContainer` (`safe-area`, `picking-mode="Ignore"`) centers the modal within `Screen.safeArea`. |
 | **Window Panel & Banner** | Centered dark modal panel (`menu-window-panel`, blocks picking) with top-straddling `"Menu"` title banner. |
-| **BGM / SFX Toggle Rows** | Music/sound icons, `"BGM"` and `"SFX"` labels, and standard `ui:Toggle` controls (`bgm-toggle`, `sfx-toggle`, default `true`) styled purely with USS `:checked` selectors. |
+| **BGM / SFX Toggle Rows** | Music/sound icons, `"BGM"` and `"SFX"` labels, and standard `ui:Toggle` controls (`bgm-toggle`, `sfx-toggle`, persisted default `true`) synchronized silently with `GameSettings` and styled purely with USS `:checked` selectors. |
 | **Language Row** | Globe icon, `"Language"` label, and standard `ui:Button` (`language-button`) displaying `"English"`. |
 | **Close Button** | Centered `ui:Button` (`close-button`) below the panel displaying the close icon. |
 
@@ -22,8 +22,9 @@
 ## 3. Settled Decisions & Deferred Scope
 
 * **Shared Solid-Color Dim Backdrop**: `MenuWindow` owns no dim backdrop; Title-scene-scoped `WindowStack` (`Assets/UI/WindowStack/`) renders a single shared solid-color touch-blocking backdrop immediately behind the top open window whenever at least one window is open, hiding it when none remain ([architecture.md](../architecture.md)).
-* **Close-Only Runtime Scope**: Pressing the Title `menu-button` opens a single `MenuWindow` instance (duplicate opens are ignored while open); tapping the dim backdrop blocks underlying Title input without closing `MenuWindow`; pressing `close-button` plays click SFX via `WindowStack`'s `UiSfxHandler` and closes `MenuWindow`; disposing `TitleSceneLoader` closes its opened `MenuWindow` and calls `WindowStack.CloseAll()` before unloading the scene.
+* **Audio Toggle Behavior & Device Persistence**: Opening `MenuWindow` synchronizes `bgm-toggle` and `sfx-toggle` silently from `GameSettings` (the unified device settings store loaded during `Bootstrapper` startup from `game-settings.json` with `schemaVersion = 1` via atomic writes, defaulting to `true/true` when absent or invalid, intended to hold audio and upcoming settings such as language). Toggling BGM stops or resumes active BGM immediately without losing the queued clip; toggling SFX stops active SFX and suppresses future playback immediately so turning SFX off stays silent while turning SFX on plays click SFX. Changes persist immediately and survive app restarts.
+* **Window Open/Close Runtime Scope**: Pressing the Title `menu-button` opens a single `MenuWindow` instance (duplicate opens are ignored while open); tapping the dim backdrop blocks underlying Title input without closing `MenuWindow`; pressing `close-button` plays click SFX via `WindowStack`'s `UiSfxHandler` (when SFX is enabled) and closes `MenuWindow`; disposing `TitleSceneLoader` closes its opened `MenuWindow` and calls `WindowStack.CloseAll()` before unloading the scene.
 * **Excluded `Settings.prefab` Items**: Haptic, Support, Rate, Sign In, Account Delete, UID, Version, Privacy, and Terms of Service elements are intentionally removed.
 * **Standard Controls & Pure-USS Switch**: Uses standard `ui:Toggle` and `ui:Button` ([implementation.md](../implementation.md)), driving toggle visuals strictly via USS `:checked` selectors without custom C# controls or runtime checkmark overrides.
 * **Internalized Vendor Sprites**: Used sprites are copied with fresh `.meta`/GUIDs into `Assets/UI/Menu/Sprites/` and packed into `MenuUISpriteAtlas` with UI-Toolkit-safe 9-slice borders (`left + right < width`, `top + bottom < height`) ([resources.md](../resources.md)).
-* **Deferred Runtime Wiring**: Binding BGM/SFX toggles to audio preferences, Language button handling via `com.unity.localization` ([localization.md](../localization.md)), and Android Back-key handling are deferred.
+* **Deferred Runtime Wiring**: Language button handling via `com.unity.localization` ([localization.md](../localization.md)) and Android Back-key handling are deferred.

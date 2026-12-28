@@ -1,10 +1,12 @@
 using System.Collections;
+using System.IO;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 using UnityWorld.Bootstrap;
+using UnityWorld.Settings;
 using UnityWorld.Title;
 
 namespace UnityWorld.PlayModeTests
@@ -12,6 +14,24 @@ namespace UnityWorld.PlayModeTests
     public sealed class TitleFlowPlayModeTests
     {
         private const float LoadTimeoutSeconds = 10f;
+
+        private string _gameSettingsPath;
+        private bool _hadExistingGameSettings;
+        private byte[] _existingGameSettingsBytes;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _gameSettingsPath = Path.Combine(
+                Application.persistentDataPath,
+                JsonGameSettingsRepository.DefaultFileName);
+            _hadExistingGameSettings = File.Exists(_gameSettingsPath);
+            _existingGameSettingsBytes = _hadExistingGameSettings ? File.ReadAllBytes(_gameSettingsPath) : null;
+            if (_hadExistingGameSettings)
+            {
+                File.Delete(_gameSettingsPath);
+            }
+        }
 
         [UnityTearDown]
         public IEnumerator TearDown()
@@ -23,10 +43,217 @@ namespace UnityWorld.PlayModeTests
             }
 
             yield return null;
+
+            if (_hadExistingGameSettings)
+            {
+                File.WriteAllBytes(_gameSettingsPath, _existingGameSettingsBytes);
+            }
+            else if (File.Exists(_gameSettingsPath))
+            {
+                File.Delete(_gameSettingsPath);
+            }
         }
 
         [UnityTest]
         public IEnumerator BootScene_TransitionsToTitleAndHandlesStartMenuCloseAndTeardown()
+        {
+            TitleSceneContext context = null;
+            yield return BootToTitle(result => context = result);
+
+            UIDocument titleDocument = context.TitleView.GetComponent<UIDocument>();
+            Assert.That(titleDocument, Is.Not.Null);
+
+            VisualElement root = titleDocument.rootVisualElement;
+            Button startButton = root.Q<Button>("start-button");
+            Button menuButton = root.Q<Button>("menu-button");
+            Label versionLabel = root.Q<Label>("version-label");
+
+            Assert.That(startButton, Is.Not.Null);
+            Assert.That(menuButton, Is.Not.Null);
+            Assert.That(versionLabel, Is.Not.Null);
+            Assert.That(versionLabel.text, Is.EqualTo($"v{Application.version}"));
+            Assert.That(versionLabel.resolvedStyle.visibility, Is.EqualTo(Visibility.Visible));
+            Assert.That(menuButton.resolvedStyle.visibility, Is.EqualTo(Visibility.Visible));
+            Assert.That(root.panel.Pick(menuButton.worldBound.center), Is.SameAs(menuButton));
+            Assert.That(root.panel.Pick(root.worldBound.center), Is.SameAs(startButton));
+
+            Assert.That(CountEnabledAudioListeners(), Is.EqualTo(1));
+
+            Assert.That(context.BgmAudioSource.isPlaying, Is.True);
+            Assert.That(context.SfxAudioSource.isPlaying, Is.False);
+
+            VisualElement windowStackRoot = context.WindowStackDocument.rootVisualElement;
+            VisualElement dimBackdrop = windowStackRoot.Q<VisualElement>("window-stack-dim");
+            Assert.That(dimBackdrop, Is.Not.Null);
+            Assert.That(dimBackdrop.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+
+            int startClickCount = 0;
+            int menuClickCount = 0;
+            void OnStartButtonClicked() => startClickCount++;
+            void OnMenuButtonClicked() => menuClickCount++;
+
+            context.TitleView.StartButtonClicked += OnStartButtonClicked;
+            context.TitleView.MenuButtonClicked += OnMenuButtonClicked;
+            try
+            {
+                SendPointerClick(startButton, startButton.worldBound.center);
+                yield return null;
+                Assert.That(startClickCount, Is.EqualTo(1));
+                Assert.That(context.SfxAudioSource.isPlaying, Is.False);
+                Assert.That(windowStackRoot.Q<VisualElement>("menu-window-root"), Is.Null);
+
+                SendPointerClick(menuButton, menuButton.worldBound.center);
+                yield return null;
+                Assert.That(menuClickCount, Is.EqualTo(1));
+                Assert.That(context.SfxAudioSource.isPlaying, Is.True);
+
+                VisualElement menuWindowRoot = windowStackRoot.Q<VisualElement>("menu-window-root");
+                Button closeButton = windowStackRoot.Q<Button>("close-button");
+                Assert.That(menuWindowRoot, Is.Not.Null);
+                Assert.That(closeButton, Is.Not.Null);
+                Assert.That(dimBackdrop.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+
+                context.SfxAudioSource.Stop();
+                yield return null;
+
+                Vector2 outsidePanelPoint = menuButton.worldBound.center;
+                Assert.That(windowStackRoot.panel.Pick(outsidePanelPoint), Is.SameAs(dimBackdrop));
+                SendPointerClick(dimBackdrop, outsidePanelPoint);
+                yield return null;
+                Assert.That(context.SfxAudioSource.isPlaying, Is.False);
+                Assert.That(windowStackRoot.Q<VisualElement>("menu-window-root"), Is.Not.Null);
+
+                SendPointerClick(menuButton, menuButton.worldBound.center);
+                yield return null;
+                Assert.That(windowStackRoot.Query<VisualElement>("menu-window-root").ToList().Count, Is.EqualTo(1));
+
+                context.SfxAudioSource.Stop();
+                yield return null;
+
+                SendPointerClick(closeButton, closeButton.worldBound.center);
+                yield return null;
+                Assert.That(context.SfxAudioSource.isPlaying, Is.True);
+                Assert.That(windowStackRoot.Q<VisualElement>("menu-window-root"), Is.Null);
+                Assert.That(dimBackdrop.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+
+                SendPointerClick(menuButton, menuButton.worldBound.center);
+                yield return null;
+                Assert.That(windowStackRoot.Q<VisualElement>("menu-window-root"), Is.Not.Null);
+            }
+            finally
+            {
+                context.TitleView.StartButtonClicked -= OnStartButtonClicked;
+                context.TitleView.MenuButtonClicked -= OnMenuButtonClicked;
+            }
+
+            TitleSceneLoader titleSceneLoader = Object.FindAnyObjectByType<TitleSceneLoader>();
+            Assert.That(titleSceneLoader, Is.Not.Null);
+            Object.Destroy(titleSceneLoader.gameObject);
+            yield return null;
+
+            Assert.That(context.BgmAudioSource.isPlaying, Is.False);
+            Assert.That(context.BgmAudioSource.clip, Is.Null);
+            Assert.That(windowStackRoot.Q<VisualElement>("menu-window-root"), Is.Null);
+            Assert.That(dimBackdrop.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+        }
+
+        [UnityTest]
+        public IEnumerator MenuAudioToggles_ControlLivePlaybackAndPersistAcrossRestart()
+        {
+            TitleSceneContext firstLaunch = null;
+            yield return BootToTitle(result => firstLaunch = result);
+
+            Button firstMenuButton = firstLaunch.TitleView.GetComponent<UIDocument>().rootVisualElement.Q<Button>("menu-button");
+            Assert.That(firstLaunch.BgmAudioSource.isPlaying, Is.True);
+
+            SendPointerClick(firstMenuButton, firstMenuButton.worldBound.center);
+            yield return null;
+
+            VisualElement firstWindowStackRoot = firstLaunch.WindowStackDocument.rootVisualElement;
+            Toggle firstBgmToggle = firstWindowStackRoot.Q<Toggle>("bgm-toggle");
+            Toggle firstSfxToggle = firstWindowStackRoot.Q<Toggle>("sfx-toggle");
+            Button firstCloseButton = firstWindowStackRoot.Q<Button>("close-button");
+            Assert.That(firstBgmToggle.value, Is.True);
+            Assert.That(firstSfxToggle.value, Is.True);
+
+            firstLaunch.SfxAudioSource.Stop();
+            yield return null;
+
+            SendToggleClick(firstBgmToggle);
+            yield return null;
+            Assert.That(firstBgmToggle.value, Is.False);
+            Assert.That(firstLaunch.BgmAudioSource.isPlaying, Is.False);
+            Assert.That(firstLaunch.SfxAudioSource.isPlaying, Is.True);
+
+            firstLaunch.SfxAudioSource.Stop();
+            yield return null;
+
+            SendToggleClick(firstSfxToggle);
+            yield return null;
+            Assert.That(firstSfxToggle.value, Is.False);
+            Assert.That(firstLaunch.SfxAudioSource.isPlaying, Is.False);
+
+            SendPointerClick(firstCloseButton, firstCloseButton.worldBound.center);
+            yield return null;
+            Assert.That(firstLaunch.SfxAudioSource.isPlaying, Is.False);
+
+            yield return DestroyActiveStarter();
+
+            TitleSceneContext secondLaunch = null;
+            yield return BootToTitle(result => secondLaunch = result);
+
+            Assert.That(secondLaunch.BgmAudioSource.isPlaying, Is.False);
+
+            Button secondMenuButton = secondLaunch.TitleView.GetComponent<UIDocument>().rootVisualElement.Q<Button>("menu-button");
+            SendPointerClick(secondMenuButton, secondMenuButton.worldBound.center);
+            yield return null;
+            Assert.That(secondLaunch.SfxAudioSource.isPlaying, Is.False);
+
+            VisualElement secondWindowStackRoot = secondLaunch.WindowStackDocument.rootVisualElement;
+            Toggle secondBgmToggle = secondWindowStackRoot.Q<Toggle>("bgm-toggle");
+            Toggle secondSfxToggle = secondWindowStackRoot.Q<Toggle>("sfx-toggle");
+            Assert.That(secondBgmToggle.value, Is.False);
+            Assert.That(secondSfxToggle.value, Is.False);
+
+            SendToggleClick(secondSfxToggle);
+            yield return null;
+            Assert.That(secondSfxToggle.value, Is.True);
+            Assert.That(secondLaunch.SfxAudioSource.isPlaying, Is.True);
+
+            SendToggleClick(secondBgmToggle);
+            yield return null;
+            Assert.That(secondBgmToggle.value, Is.True);
+            Assert.That(secondLaunch.BgmAudioSource.isPlaying, Is.True);
+
+            yield return DestroyActiveStarter();
+
+            TitleSceneContext thirdLaunch = null;
+            yield return BootToTitle(result => thirdLaunch = result);
+
+            Assert.That(thirdLaunch.BgmAudioSource.isPlaying, Is.True);
+
+            Button thirdMenuButton = thirdLaunch.TitleView.GetComponent<UIDocument>().rootVisualElement.Q<Button>("menu-button");
+            SendPointerClick(thirdMenuButton, thirdMenuButton.worldBound.center);
+            yield return null;
+            Assert.That(thirdLaunch.SfxAudioSource.isPlaying, Is.True);
+
+            VisualElement thirdWindowStackRoot = thirdLaunch.WindowStackDocument.rootVisualElement;
+            Assert.That(thirdWindowStackRoot.Q<Toggle>("bgm-toggle").value, Is.True);
+            Assert.That(thirdWindowStackRoot.Q<Toggle>("sfx-toggle").value, Is.True);
+        }
+
+        private static IEnumerator DestroyActiveStarter()
+        {
+            Starter starter = Object.FindAnyObjectByType<Starter>();
+            if (starter != null)
+            {
+                Object.Destroy(starter.gameObject);
+            }
+
+            yield return null;
+        }
+
+        private static IEnumerator BootToTitle(System.Action<TitleSceneContext> onLoaded)
         {
             SceneManager.LoadScene("Boot", LoadSceneMode.Single);
 
@@ -57,108 +284,15 @@ namespace UnityWorld.PlayModeTests
 
             yield return null;
 
-            UIDocument titleDocument = titleView.GetComponent<UIDocument>();
-            Assert.That(titleDocument, Is.Not.Null);
-
-            VisualElement root = titleDocument.rootVisualElement;
-            Button startButton = root.Q<Button>("start-button");
-            Button menuButton = root.Q<Button>("menu-button");
-            Label versionLabel = root.Q<Label>("version-label");
-
-            Assert.That(startButton, Is.Not.Null);
-            Assert.That(menuButton, Is.Not.Null);
-            Assert.That(versionLabel, Is.Not.Null);
-            Assert.That(versionLabel.text, Is.EqualTo($"v{Application.version}"));
-            Assert.That(versionLabel.resolvedStyle.visibility, Is.EqualTo(Visibility.Visible));
-            Assert.That(menuButton.resolvedStyle.visibility, Is.EqualTo(Visibility.Visible));
-            Assert.That(root.panel.Pick(menuButton.worldBound.center), Is.SameAs(menuButton));
-            Assert.That(root.panel.Pick(root.worldBound.center), Is.SameAs(startButton));
-
-            Assert.That(CountEnabledAudioListeners(), Is.EqualTo(1));
-
             Scene titleScene = SceneManager.GetActiveScene();
             AudioSource bgmAudioSource = FindRootComponentByName<AudioSource>(titleScene, "BgmAudioSource");
             AudioSource sfxAudioSource = FindRootComponentByName<AudioSource>(titleScene, "SfxAudioSource");
             UIDocument windowStackDocument = FindRootComponentByName<UIDocument>(titleScene, "WindowStack");
             Assert.That(bgmAudioSource, Is.Not.Null);
-            Assert.That(bgmAudioSource.isPlaying, Is.True);
             Assert.That(sfxAudioSource, Is.Not.Null);
-            Assert.That(sfxAudioSource.isPlaying, Is.False);
             Assert.That(windowStackDocument, Is.Not.Null);
 
-            VisualElement windowStackRoot = windowStackDocument.rootVisualElement;
-            VisualElement dimBackdrop = windowStackRoot.Q<VisualElement>("window-stack-dim");
-            Assert.That(dimBackdrop, Is.Not.Null);
-            Assert.That(dimBackdrop.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
-
-            int startClickCount = 0;
-            int menuClickCount = 0;
-            void OnStartButtonClicked() => startClickCount++;
-            void OnMenuButtonClicked() => menuClickCount++;
-
-            titleView.StartButtonClicked += OnStartButtonClicked;
-            titleView.MenuButtonClicked += OnMenuButtonClicked;
-            try
-            {
-                SendPointerClick(startButton, startButton.worldBound.center);
-                yield return null;
-                Assert.That(startClickCount, Is.EqualTo(1));
-                Assert.That(sfxAudioSource.isPlaying, Is.False);
-                Assert.That(windowStackRoot.Q<VisualElement>("menu-window-root"), Is.Null);
-
-                SendPointerClick(menuButton, menuButton.worldBound.center);
-                yield return null;
-                Assert.That(menuClickCount, Is.EqualTo(1));
-                Assert.That(sfxAudioSource.isPlaying, Is.True);
-
-                VisualElement menuWindowRoot = windowStackRoot.Q<VisualElement>("menu-window-root");
-                Button closeButton = windowStackRoot.Q<Button>("close-button");
-                Assert.That(menuWindowRoot, Is.Not.Null);
-                Assert.That(closeButton, Is.Not.Null);
-                Assert.That(dimBackdrop.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
-
-                sfxAudioSource.Stop();
-                yield return null;
-
-                Vector2 outsidePanelPoint = menuButton.worldBound.center;
-                Assert.That(windowStackRoot.panel.Pick(outsidePanelPoint), Is.SameAs(dimBackdrop));
-                SendPointerClick(dimBackdrop, outsidePanelPoint);
-                yield return null;
-                Assert.That(sfxAudioSource.isPlaying, Is.False);
-                Assert.That(windowStackRoot.Q<VisualElement>("menu-window-root"), Is.Not.Null);
-
-                SendPointerClick(menuButton, menuButton.worldBound.center);
-                yield return null;
-                Assert.That(windowStackRoot.Query<VisualElement>("menu-window-root").ToList().Count, Is.EqualTo(1));
-
-                sfxAudioSource.Stop();
-                yield return null;
-
-                SendPointerClick(closeButton, closeButton.worldBound.center);
-                yield return null;
-                Assert.That(sfxAudioSource.isPlaying, Is.True);
-                Assert.That(windowStackRoot.Q<VisualElement>("menu-window-root"), Is.Null);
-                Assert.That(dimBackdrop.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
-
-                SendPointerClick(menuButton, menuButton.worldBound.center);
-                yield return null;
-                Assert.That(windowStackRoot.Q<VisualElement>("menu-window-root"), Is.Not.Null);
-            }
-            finally
-            {
-                titleView.StartButtonClicked -= OnStartButtonClicked;
-                titleView.MenuButtonClicked -= OnMenuButtonClicked;
-            }
-
-            TitleSceneLoader titleSceneLoader = Object.FindAnyObjectByType<TitleSceneLoader>();
-            Assert.That(titleSceneLoader, Is.Not.Null);
-            Object.Destroy(titleSceneLoader.gameObject);
-            yield return null;
-
-            Assert.That(bgmAudioSource.isPlaying, Is.False);
-            Assert.That(bgmAudioSource.clip, Is.Null);
-            Assert.That(windowStackRoot.Q<VisualElement>("menu-window-root"), Is.Null);
-            Assert.That(dimBackdrop.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+            onLoaded(new TitleSceneContext(titleView, bgmAudioSource, sfxAudioSource, windowStackDocument));
         }
 
         private static int CountEnabledAudioListeners()
@@ -191,6 +325,14 @@ namespace UnityWorld.PlayModeTests
             return null;
         }
 
+        private static void SendToggleClick(Toggle toggle)
+        {
+            Vector2 center = toggle.worldBound.center;
+            VisualElement target = toggle.panel.Pick(center);
+            Assert.That(target, Is.Not.Null);
+            SendPointerClick(target, center);
+        }
+
         private static void SendPointerClick(VisualElement target, Vector2 position)
         {
             var mouseDownEvent = new Event
@@ -215,6 +357,26 @@ namespace UnityWorld.PlayModeTests
             {
                 pointerUpEvent.target = target;
                 target.SendEvent(pointerUpEvent);
+            }
+        }
+
+        private sealed class TitleSceneContext
+        {
+            public TitleView TitleView { get; }
+            public AudioSource BgmAudioSource { get; }
+            public AudioSource SfxAudioSource { get; }
+            public UIDocument WindowStackDocument { get; }
+
+            public TitleSceneContext(
+                TitleView titleView,
+                AudioSource bgmAudioSource,
+                AudioSource sfxAudioSource,
+                UIDocument windowStackDocument)
+            {
+                TitleView = titleView;
+                BgmAudioSource = bgmAudioSource;
+                SfxAudioSource = sfxAudioSource;
+                WindowStackDocument = windowStackDocument;
             }
         }
     }

@@ -1,6 +1,6 @@
 # Project Architecture
 
-> **Status Note**: Assembly definitions (`Core`, `UnityWorld`), unidirectional bootstrap (`Starter`, `Bootstrapper`, `TitleSceneLoader`), and scene-scoped audio and modal services (`BgmPlayer` and `SfxPlayer` under `UnityWorld.Audio`, `UiSfxHandler` and `WindowStack` under `UnityWorld.UI`, `Assets/UI/WindowStack/`, owned per `*SceneLoader`) are active under `VictorHaven.TP.Client/Assets/Scripts/`. Live-service save persistence remains an **Adopted Principle (Apply Upon Introduction)**.
+> **Status Note**: Assembly definitions (`Core`, `UnityWorld`), unidirectional bootstrap (`Starter`, `Bootstrapper`, `TitleSceneLoader`), unified device settings persistence (`Core.Settings` `GameSettings` and `IGameSettingsRepository`, `UnityWorld.Settings` `JsonGameSettingsRepository`), and scene-scoped audio and modal services (`BgmPlayer` and `SfxPlayer` under `UnityWorld.Audio`, `UiSfxHandler` and `WindowStack` under `UnityWorld.UI`, `Assets/UI/WindowStack/`, owned per `*SceneLoader`) are active under `VictorHaven.TP.Client/Assets/Scripts/`. Gameplay save-data persistence and migrations remain an **Adopted Principle (Apply Upon Introduction)**.
 
 ## 1. Overview
 
@@ -29,7 +29,7 @@
 * **Domain-Agnostic View Contracts**: Expose generic UI primitives and visual values on View interfaces (passing opaque `Id` tokens only for event round-tripping) without leaking domain models or implicit collection-index assumptions.
 * **Fact-Reporting View Events**: Name View events after concrete UI interactions or lifecycle facts (e.g., `EnhanceButtonClicked`, `Destroyed`) rather than presupposing `Core` business intent.
 * **Incremental View Mutations**: Expose granular item or property update methods on View interfaces rather than rebuilding entire lists or re-instantiating elements on incremental state changes.
-* **View-Owned Audio Playback**: Bind `AudioClip` assets and trigger `SfxPlayer` or `BgmPlayer` playback strictly within `UnityWorld` Views and root-level UI handlers while `Core` manages only user audio preferences.
+* **View-Owned Audio Playback**: Bind `AudioClip` assets and trigger `SfxPlayer` or `BgmPlayer` playback strictly within `UnityWorld` Views and root-level UI handlers while `Core` manages only user settings (`GameSettings`).
 * **Single Window Stack & Modal Isolation**: Manage modal stacking and a single shared solid-color dim/touch-blocking backdrop (without a texture image) exclusively inside `WindowStack`, activating it when at least one window is open and deactivating it when none remain; individual windows must not own dim backdrops, direct peer-window references, or domain callbacks, and must open peer or child windows via dedicated window openers.
 
 ---

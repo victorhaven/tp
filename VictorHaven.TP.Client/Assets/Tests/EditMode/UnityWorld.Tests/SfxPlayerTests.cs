@@ -27,7 +27,7 @@ namespace UnityWorld.Tests
         [Test]
         public void Constructor_NullAudioSource_ThrowsArgumentNullException()
         {
-            Assert.Throws<ArgumentNullException>(() => new SfxPlayer(null));
+            Assert.Throws<ArgumentNullException>(() => new SfxPlayer(null, isEnabled: true));
         }
 
         [Test]
@@ -38,8 +38,9 @@ namespace UnityWorld.Tests
             audioSource.loop = true;
             audioSource.spatialBlend = 1f;
 
-            _ = new SfxPlayer(audioSource);
+            var player = new SfxPlayer(audioSource, isEnabled: true);
 
+            Assert.That(player.IsEnabled, Is.True);
             Assert.That(audioSource.playOnAwake, Is.False);
             Assert.That(audioSource.loop, Is.False);
             Assert.That(audioSource.spatialBlend, Is.EqualTo(0f));
@@ -48,9 +49,31 @@ namespace UnityWorld.Tests
         [Test]
         public void Play_NullClip_ThrowsArgumentNullException()
         {
-            var player = new SfxPlayer(CreateAudioSource());
+            var player = new SfxPlayer(CreateAudioSource(), isEnabled: true);
 
             Assert.Throws<ArgumentNullException>(() => player.Play(null));
+        }
+
+        [Test]
+        public void Play_NullClipWhileDisabled_ThrowsArgumentNullException()
+        {
+            var player = new SfxPlayer(CreateAudioSource(), isEnabled: false);
+
+            Assert.Throws<ArgumentNullException>(() => player.Play(null));
+        }
+
+        [Test]
+        public void SetEnabled_UpdatesStateAndHandlesDestroyedAudioSource()
+        {
+            AudioSource audioSource = CreateAudioSource();
+            var player = new SfxPlayer(audioSource, isEnabled: true);
+
+            player.SetEnabled(false);
+            Assert.That(player.IsEnabled, Is.False);
+
+            UnityEngine.Object.DestroyImmediate(audioSource.gameObject);
+            Assert.DoesNotThrow(() => player.SetEnabled(true));
+            Assert.That(player.IsEnabled, Is.True);
         }
 
         private AudioSource CreateAudioSource()

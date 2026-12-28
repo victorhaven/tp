@@ -1,16 +1,19 @@
 using System;
+using Core.Settings;
 
 namespace Core.Menu
 {
     public sealed class MenuWindowPresenter : IDisposable
     {
         private readonly IMenuWindowView _view;
+        private readonly GameSettings _gameSettings;
         private bool _isEntered;
         private bool _isDisposed;
 
-        public MenuWindowPresenter(IMenuWindowView view)
+        public MenuWindowPresenter(IMenuWindowView view, GameSettings gameSettings)
         {
             _view = view ?? throw new ArgumentNullException(nameof(view));
+            _gameSettings = gameSettings ?? throw new ArgumentNullException(nameof(gameSettings));
         }
 
         public void Enter()
@@ -25,7 +28,13 @@ namespace Core.Menu
                 return;
             }
 
+            _view.SetBgmEnabled(_gameSettings.IsBgmEnabled);
+            _view.SetSfxEnabled(_gameSettings.IsSfxEnabled);
+            _view.BgmToggleChanged += OnBgmToggleChanged;
+            _view.SfxToggleChanged += OnSfxToggleChanged;
             _view.CloseButtonClicked += OnCloseButtonClicked;
+            _gameSettings.BgmEnabledChanged += OnBgmEnabledChanged;
+            _gameSettings.SfxEnabledChanged += OnSfxEnabledChanged;
             _isEntered = true;
         }
 
@@ -38,11 +47,35 @@ namespace Core.Menu
 
             if (_isEntered)
             {
+                _view.BgmToggleChanged -= OnBgmToggleChanged;
+                _view.SfxToggleChanged -= OnSfxToggleChanged;
                 _view.CloseButtonClicked -= OnCloseButtonClicked;
+                _gameSettings.BgmEnabledChanged -= OnBgmEnabledChanged;
+                _gameSettings.SfxEnabledChanged -= OnSfxEnabledChanged;
                 _isEntered = false;
             }
 
             _isDisposed = true;
+        }
+
+        private void OnBgmToggleChanged(bool isEnabled)
+        {
+            _gameSettings.SetBgmEnabled(isEnabled);
+        }
+
+        private void OnSfxToggleChanged(bool isEnabled)
+        {
+            _gameSettings.SetSfxEnabled(isEnabled);
+        }
+
+        private void OnBgmEnabledChanged(bool isEnabled)
+        {
+            _view.SetBgmEnabled(isEnabled);
+        }
+
+        private void OnSfxEnabledChanged(bool isEnabled)
+        {
+            _view.SetSfxEnabled(isEnabled);
         }
 
         private void OnCloseButtonClicked()

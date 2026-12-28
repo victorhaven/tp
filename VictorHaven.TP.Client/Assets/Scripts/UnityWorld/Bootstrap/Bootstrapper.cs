@@ -1,5 +1,7 @@
 using System;
+using System.IO;
 using System.Threading;
+using Core.Settings;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.AddressableAssets.ResourceLocators;
@@ -7,6 +9,7 @@ using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityWorld.Logging;
 using UnityWorld.Resources;
 using UnityWorld.Scenes;
+using UnityWorld.Settings;
 
 namespace UnityWorld.Bootstrap
 {
@@ -24,7 +27,8 @@ namespace UnityWorld.Bootstrap
             TransitionCoverView transitionCover,
             Camera fallbackCamera,
             AssetReferenceScene titleScene,
-            string appVersion)
+            string appVersion,
+            string persistentDataPath)
         {
             if (transitionCover == null)
             {
@@ -43,8 +47,18 @@ namespace UnityWorld.Bootstrap
                 throw new ArgumentNullException(nameof(appVersion));
             }
 
+            if (string.IsNullOrWhiteSpace(persistentDataPath))
+            {
+                throw new ArgumentException("Persistent data path must not be null or whitespace.", nameof(persistentDataPath));
+            }
+
             _logger = new UnityLogger();
-            _sessionContext = new SessionContext(appVersion);
+            string gameSettingsPath = Path.Combine(
+                persistentDataPath,
+                JsonGameSettingsRepository.DefaultFileName);
+            var gameSettingsRepository = new JsonGameSettingsRepository(gameSettingsPath, _logger);
+            GameSettings gameSettings = GameSettings.Load(gameSettingsRepository);
+            _sessionContext = new SessionContext(appVersion, gameSettings);
             _sceneTransitioner = new SceneTransitioner(_transitionCover, fallbackCamera);
         }
 

@@ -23,7 +23,8 @@ namespace UnityWorld.Bootstrap
                 _transitionCover,
                 _fallbackCamera,
                 _titleScene,
-                Application.version);
+                Application.version,
+                Application.persistentDataPath);
             try
             {
                 await _bootstrapper.RunAsync(destroyCancellationToken);

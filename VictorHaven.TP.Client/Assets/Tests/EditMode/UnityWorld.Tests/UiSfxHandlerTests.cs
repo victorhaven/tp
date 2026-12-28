@@ -72,7 +72,7 @@ namespace UnityWorld.Tests
         {
             var host = new GameObject("TestUiSfxAudioSource");
             _createdObjects.Add(host);
-            return new SfxPlayer(host.AddComponent<AudioSource>());
+            return new SfxPlayer(host.AddComponent<AudioSource>(), isEnabled: true);
         }
 
         private AudioClip CreateSilentClip(string clipName)

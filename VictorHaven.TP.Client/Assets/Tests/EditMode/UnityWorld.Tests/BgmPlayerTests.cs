@@ -27,7 +27,7 @@ namespace UnityWorld.Tests
         [Test]
         public void Constructor_NullAudioSource_ThrowsArgumentNullException()
         {
-            Assert.Throws<ArgumentNullException>(() => new BgmPlayer(null));
+            Assert.Throws<ArgumentNullException>(() => new BgmPlayer(null, isEnabled: true));
         }
 
         [Test]
@@ -38,8 +38,9 @@ namespace UnityWorld.Tests
             audioSource.loop = false;
             audioSource.spatialBlend = 1f;
 
-            _ = new BgmPlayer(audioSource);
+            var player = new BgmPlayer(audioSource, isEnabled: true);
 
+            Assert.That(player.IsEnabled, Is.True);
             Assert.That(audioSource.playOnAwake, Is.False);
             Assert.That(audioSource.loop, Is.True);
             Assert.That(audioSource.spatialBlend, Is.EqualTo(0f));
@@ -48,9 +49,49 @@ namespace UnityWorld.Tests
         [Test]
         public void Play_NullClip_ThrowsArgumentNullException()
         {
-            var player = new BgmPlayer(CreateAudioSource());
+            var player = new BgmPlayer(CreateAudioSource(), isEnabled: true);
 
             Assert.Throws<ArgumentNullException>(() => player.Play(null));
+        }
+
+        [Test]
+        public void Play_WhenDisabled_StoresClipWithoutPlaying()
+        {
+            AudioSource audioSource = CreateAudioSource();
+            AudioClip clip = CreateSilentClip("test-bgm");
+            var player = new BgmPlayer(audioSource, isEnabled: false);
+
+            player.Play(clip);
+
+            Assert.That(player.IsEnabled, Is.False);
+            Assert.That(player.CurrentClip, Is.SameAs(clip));
+            Assert.That(player.IsPlaying, Is.False);
+        }
+
+        [Test]
+        public void SetEnabled_DisablingPreservesCurrentClip()
+        {
+            AudioSource audioSource = CreateAudioSource();
+            AudioClip clip = CreateSilentClip("test-bgm");
+            var player = new BgmPlayer(audioSource, isEnabled: true);
+            audioSource.clip = clip;
+
+            player.SetEnabled(false);
+
+            Assert.That(player.IsEnabled, Is.False);
+            Assert.That(player.CurrentClip, Is.SameAs(clip));
+            Assert.That(player.IsPlaying, Is.False);
+        }
+
+        [Test]
+        public void SetEnabled_AfterAudioSourceDestroyed_DoesNotThrow()
+        {
+            AudioSource audioSource = CreateAudioSource();
+            var player = new BgmPlayer(audioSource, isEnabled: true);
+
+            UnityEngine.Object.DestroyImmediate(audioSource.gameObject);
+
+            Assert.DoesNotThrow(() => player.SetEnabled(false));
         }
 
         [Test]
@@ -58,7 +99,7 @@ namespace UnityWorld.Tests
         {
             AudioSource audioSource = CreateAudioSource();
             AudioClip clip = CreateSilentClip("test-bgm");
-            var player = new BgmPlayer(audioSource);
+            var player = new BgmPlayer(audioSource, isEnabled: true);
             audioSource.clip = clip;
 
             player.Stop();
@@ -71,7 +112,7 @@ namespace UnityWorld.Tests
         public void Stop_AfterAudioSourceDestroyed_DoesNotThrow()
         {
             AudioSource audioSource = CreateAudioSource();
-            var player = new BgmPlayer(audioSource);
+            var player = new BgmPlayer(audioSource, isEnabled: true);
 
             UnityEngine.Object.DestroyImmediate(audioSource.gameObject);
 

@@ -38,6 +38,8 @@ namespace UnityWorld.UI
             // Why: Captured PointerUpEvent targets the Button directly (bypassing _root) and triggers Button.clicked before ClickEvent, which closing buttons suppress.
             _root.RegisterCallback<PointerCaptureEvent>(OnPointerCapture, TrickleDown.TrickleDown);
             _root.RegisterCallback<NavigationSubmitEvent>(OnNavigationSubmit, TrickleDown.TrickleDown);
+            // Why: Bubble-up ChangeEvent<bool> runs after AtTarget toggle handlers so game settings updates take effect before SFX plays.
+            _root.RegisterCallback<ChangeEvent<bool>>(OnToggleValueChanged);
         }
 
         public void Dispose()
@@ -49,6 +51,7 @@ namespace UnityWorld.UI
 
             _root.UnregisterCallback<PointerCaptureEvent>(OnPointerCapture, TrickleDown.TrickleDown);
             _root.UnregisterCallback<NavigationSubmitEvent>(OnNavigationSubmit, TrickleDown.TrickleDown);
+            _root.UnregisterCallback<ChangeEvent<bool>>(OnToggleValueChanged);
             for (int i = _trackedButtons.Count - 1; i >= 0; i--)
             {
                 UntrackButton(_trackedButtons[i]);
@@ -140,6 +143,16 @@ namespace UnityWorld.UI
         private void OnNavigationSubmit(NavigationSubmitEvent submitEvent)
         {
             TryPlayButtonClick(FindOwningButton(submitEvent.target as VisualElement));
+        }
+
+        private void OnToggleValueChanged(ChangeEvent<bool> changeEvent)
+        {
+            if (changeEvent.target is Toggle toggle
+                && toggle.enabledInHierarchy
+                && !toggle.ClassListContains(NoSfxClassName))
+            {
+                _sfxPlayer.Play(_defaultButtonClickClip);
+            }
         }
 
         private void TryPlayButtonClick(Button button)

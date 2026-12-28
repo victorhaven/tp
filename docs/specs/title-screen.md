@@ -17,7 +17,7 @@ Launching `tp` runs `Boot` (`Assets/Scenes/Boot.unity`), initializes Addressable
 | **Menu Button Action** | Dispatches `ITitleView.MenuButtonClicked` to `TitlePresenter` to open `MenuWindow` through `IMenuWindowOpener` (`WindowStack`), playing default click SFX via Title-scene-scoped `UiSfxHandler` and `SfxPlayer`. |
 | **App Version Label** | Bottom-right `Label` (`version-label`) inside `SafeAreaContainer`, displaying normalized `v<Application.version>` (e.g., `v0.1.0`; blank or bare `v` becomes empty text). |
 | **Pointer Pass-Through** | `SafeAreaContainer`, decorative menu icon, and `version-label` ignore pointer picking so taps inside `menu-button` target the Menu button and taps elsewhere reach `start-button`. |
-| **Background Music (BGM)** | Loops Title BGM via Title-scene-scoped `BgmPlayer` starting on `TitlePresenter.Enter()` and stopping on `TitlePresenter.Dispose()`. |
+| **Background Music (BGM)** | Loops Title BGM via Title-scene-scoped `BgmPlayer` starting on `TitlePresenter.Enter()` (respecting persisted `GameSettings.IsBgmEnabled`) and stopping on `TitlePresenter.Dispose()`. |
 
 ---
 
@@ -28,4 +28,4 @@ Launching `tp` runs `Boot` (`Assets/Scenes/Boot.unity`), initializes Addressable
 * **Standard `ui:Button` & Root-Level UI SFX**: Uses standard `ui:Button` with root-level `UiSfxHandler` on both `TitleView` and `WindowStack` instead of custom `SfxButton` subclasses or UXML `AudioClip` bindings ([implementation.md](../implementation.md)). `start-button` opts out so the full-screen tap zone stays silent.
 * **Title-Scene-Scoped Audio & `WindowStack`**: `WindowStack`, audio sources, and Title audio clips live in `Title.unity` (owned and disposed by `TitleSceneLoader`) rather than `DontDestroyOnLoad` (`Starter`), so Title resources unload completely on scene transition while keeping a single enabled `AudioListener` on `Title.unity`'s `Main Camera` and none on `Boot.unity` ([architecture.md](../architecture.md)).
 * **Internalized Vendor Visuals**: `Button_Menu` art is duplicated into `Assets/UI/Title/Sprites/` and packed into `TitleUISpriteAtlas` rather than referencing `Assets/Layer Lab/` directly, preserving vendor immutability ([resources.md](../resources.md)).
-* **Deferred Navigation & Content**: Post-click Start scene transition, menu controls beyond closing (`BGM`/`SFX`/`Language`), title artwork, and localized copy are deferred; `com.unity.localization` is intentionally not installed yet per minimal package hygiene ([implementation.md](../implementation.md)).
+* **Deferred Navigation & Content**: Post-click Start scene transition, menu `Language` handling, title artwork, and localized copy are deferred; `com.unity.localization` is intentionally not installed yet per minimal package hygiene ([implementation.md](../implementation.md)).

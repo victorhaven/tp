@@ -1,4 +1,5 @@
 using System;
+using Core.Settings;
 using Core.Title;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -19,6 +20,9 @@ namespace UnityWorld.Title
         [SerializeField] private AudioSource _sfxAudioSource;
         [SerializeField] private AudioClip _defaultButtonClickClip;
 
+        private GameSettings _gameSettings;
+        private BgmPlayer _bgmPlayer;
+        private SfxPlayer _sfxPlayer;
         private WindowStack _windowStack;
         private TitlePresenter _presenter;
         private MenuWindowOpener _menuWindowOpener;
@@ -45,28 +49,45 @@ namespace UnityWorld.Title
             VisualElement windowStackRoot = _windowStackDocument.rootVisualElement
                 ?? throw new InvalidOperationException("WindowStack UIDocument has no rootVisualElement.");
 
-            var bgmPlayer = new BgmPlayer(_bgmAudioSource);
-            var sfxPlayer = new SfxPlayer(_sfxAudioSource);
+            _gameSettings = sessionContext.GameSettings;
+            _bgmPlayer = new BgmPlayer(_bgmAudioSource, _gameSettings.IsBgmEnabled);
+            _sfxPlayer = new SfxPlayer(_sfxAudioSource, _gameSettings.IsSfxEnabled);
+            _gameSettings.BgmEnabledChanged += _bgmPlayer.SetEnabled;
+            _gameSettings.SfxEnabledChanged += _sfxPlayer.SetEnabled;
+
             _windowStack = new WindowStack(windowStackRoot);
 
-            _titleView.BgmPlayer = bgmPlayer;
+            _titleView.BgmPlayer = _bgmPlayer;
             _titleView.Initialize();
             _titleUiSfxHandler = new UiSfxHandler(
                 _titleView.RootVisualElement,
-                sfxPlayer,
+                _sfxPlayer,
                 _defaultButtonClickClip);
             _windowStackUiSfxHandler = new UiSfxHandler(
                 windowStackRoot,
-                sfxPlayer,
+                _sfxPlayer,
                 _defaultButtonClickClip);
 
-            _menuWindowOpener = new MenuWindowOpener(_windowStack, _menuWindowAsset);
+            _menuWindowOpener = new MenuWindowOpener(_windowStack, _menuWindowAsset, _gameSettings);
             _presenter = new TitlePresenter(_titleView, _menuWindowOpener, sessionContext.AppVersion);
             _presenter.Enter();
         }
 
         private void OnDestroy()
         {
+            if (_gameSettings != null)
+            {
+                if (_bgmPlayer != null)
+                {
+                    _gameSettings.BgmEnabledChanged -= _bgmPlayer.SetEnabled;
+                }
+
+                if (_sfxPlayer != null)
+                {
+                    _gameSettings.SfxEnabledChanged -= _sfxPlayer.SetEnabled;
+                }
+            }
+
             _presenter?.Dispose();
             _menuWindowOpener?.Dispose();
             _windowStack?.CloseAll();
