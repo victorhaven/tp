@@ -8,9 +8,6 @@ namespace UnityWorld.Bootstrap
     {
         [SerializeField] private TransitionCoverView _transitionCover;
         [SerializeField] private Camera _fallbackCamera;
-        [SerializeField] private AudioSource _bgmAudioSource;
-        [SerializeField] private AudioSource _sfxAudioSource;
-        [SerializeField] private AudioClip _defaultButtonClickClip;
         [SerializeField] private AssetReferenceScene _titleScene;
 
         private Bootstrapper _bootstrapper;
@@ -25,9 +22,6 @@ namespace UnityWorld.Bootstrap
             _bootstrapper = new Bootstrapper(
                 _transitionCover,
                 _fallbackCamera,
-                _bgmAudioSource,
-                _sfxAudioSource,
-                _defaultButtonClickClip,
                 _titleScene,
                 Application.version);
             try

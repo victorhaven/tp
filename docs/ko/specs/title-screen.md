@@ -2,7 +2,7 @@
 
 ## 1. 개요
 
-`tp`를 실행하면 `Boot` 씬(`Assets/Scenes/Boot.unity`)이 불투명 전환 커버 아래에서 Addressables를 초기화한 뒤 `Title` 씬(`Assets/Addressables/Scenes/Title.unity`)을 로드하여 모바일 세로(`9:16`) 레이아웃으로 타이틀 화면을 표시한다.
+`tp`를 실행하면 `Boot` (`Assets/Scenes/Boot.unity`)가 실행되고, 불투명 전환 커버 아래에서 Addressables를 초기화한 뒤 `Title` 씬(`Assets/Addressables/Scenes/Title.unity`)을 로드하여 모바일 세로(`9:16`) 레이아웃의 타이틀 화면을 표시합니다.
 
 ---
 
@@ -10,23 +10,23 @@
 
 | 요소 | 규칙 |
 | :--- | :--- |
-| **루트 뷰포트** | `1080 x 1920`(`ScaleWithScreenSize`, `match = 0.5`) 기준 UI Toolkit(`Assets/UI/Title/TitleScreen.uxml`, `TitleScreen.uss`)으로 구성한 어두운 단색 배경(`#12161F`). |
-| **시작하기 버튼** | 기본·hover·active·focus 모든 상태에서 배경·테두리·텍스트가 없는 화면 전체 완전 투명 `ui:Button`(`name="start-button"`). |
-| **시작하기 버튼 동작** | 클릭 시 `ITitleView.StartButtonClicked`가 `TitlePresenter`로 전달되며, 다음 화면 도입 전까지 의도적으로 아무 동작도 수행하지 않음. |
-| **메뉴 버튼** | `SafeAreaContainer` 내부 우상단 `ui:Button`(`name="menu-button"`, `86 x 87` px, 상/우 여백 `32px`). Layer Lab `Button_Menu` 스타일을 참조하여 `Assets/UI/Title/TitleUISpriteAtlas.spriteatlasv2`에 패킹된 내재화 스프라이트 `Button_02_White_Bg.png`(9-slice, `#2C2521` 틴트)와 중앙 정렬 `Icon_Menu.png`(`48 x 46` px, `#D3CFCE` 틴트)를 사용. |
-| **메뉴 버튼 동작** | 클릭 시 `ITitleView.MenuButtonClicked`가 `TitlePresenter`로 전달(메뉴 기능 도입 전까지 의도적으로 아무 동작도 수행하지 않음)되고, 루트 레벨 `UiSfxHandler`(`UIDocument.rootVisualElement`)와 세션 범위 `SfxPlayer`(`Starter/SfxAudioSource`)를 통해 `Assets/Audio/Sfx/button_click.wav`(`DecompressOnLoad`, `PCM`, 스테레오, 샘플레이트 유지, `preloadAudioData`)를 재생함. |
-| **앱 버전 라벨** | `SafeAreaContainer`(`Screen.safeArea`) 내부 우하단 `Label`(`name="version-label"`)에 `v<Application.version>`(현재 `v0.1.0`) 형식으로 표시. |
-| **포인터 통과** | `menu-button` 내부 탭은 메뉴 버튼으로, 그 외 화면 어디를 탭해도 시작하기 버튼으로 전달되도록 `SafeAreaContainer`, `menu-button-icon`, `version-label`에 `picking-mode="Ignore"` 적용. |
-| **배경음 (BGM)** | 타이틀 화면 진입 시 세션 범위 `BgmPlayer`(`Starter/BgmAudioSource`)로 `Assets/Audio/Bgm/bgm_title.ogg`(`Streaming`, `Vorbis`, 스테레오, 샘플레이트 유지)를 반복 재생하며, `TitlePresenter.Enter()`(`ITitleView.PlayBgm()`)에서 시작하고 `TitlePresenter.Dispose()`(`ITitleView.StopBgm()`)에서 정지한다. |
-| **버전 포맷팅** | 공백을 제거하고 소문자 `v` 접두사 하나를 정규화(입력이 비어 있거나 `v`만 있으면 빈 문자열 반환). |
+| **루트 뷰포트** | `1080 x 1920` (`ScaleWithScreenSize`, `match = 0.5`)으로 스케일되는 UI Toolkit (`Assets/UI/Title/TitleScreen.uxml` 및 `TitleScreen.uss`) 기반 어두운 단색 배경 (`#12161F`). |
+| **시작하기 버튼** (한국어: "시작하기 버튼") | 일반, 호버, 활성, 포커스 상태 전체에서 배경, 테두리, 텍스트가 없는 전체 화면 완전 투명 `ui:Button` (`name="start-button"`). |
+| **시작하기 버튼 동작** | 클릭 시 `ITitleView.StartButtonClicked`를 `TitlePresenter`에 전달하며, 다음 화면이 도입될 때까지 의도적으로 아무 동작도 수행하지 않습니다. |
+| **메뉴 버튼** (한국어: "메뉴 버튼") | `SafeAreaContainer` 내부 우상단 `ui:Button` (`name="menu-button"`, `86 x 87` px, 상단/우측 여백 `32px`). `Assets/UI/Title/TitleUISpriteAtlas.spriteatlasv2`에 패킹된 내재화 `Button_02_White_Bg.png` (9-slice, `#2C2521` 틴트)와 중앙 `Icon_Menu.png` (`48 x 46` px, `#D3CFCE` 틴트)를 사용해 Layer Lab `Button_Menu` 스타일로 구성합니다. |
+| **메뉴 버튼 동작** | 클릭 시 `ITitleView.MenuButtonClicked`를 `TitlePresenter`에 전달하여 `IMenuWindowOpener` (`Title` 씬 범위 `WindowStack`에 푸시하는 `MenuWindowOpener`)를 통해 `MenuWindow`를 열고, 루트 레벨 `UiSfxHandler` (`UIDocument.rootVisualElement`) 및 `Title` 씬 범위 `SfxPlayer` (`Title.unity/SfxAudioSource`)를 통해 `Assets/Audio/Sfx/button_click.wav` (`DecompressOnLoad`, `PCM`, stereo, 원본 샘플레이트 유지, `preloadAudioData`)를 재생합니다. |
+| **앱 버전 라벨** | `SafeAreaContainer` (`Screen.safeArea`) 내부 우하단 `Label` (`name="version-label"`)로 `v<Application.version>` (현재 `v0.1.0`)을 표시합니다. |
+| **포인터 통과** | `SafeAreaContainer`, `menu-button-icon`, `version-label`은 `picking-mode="Ignore"`를 사용하여 `menu-button` 영역 탭은 메뉴 버튼으로, 그 외 모든 화면 탭은 시작하기 버튼으로 전달됩니다. |
+| **배경음악 (BGM)** | 타이틀 화면 진입 시 `TitlePresenter.Enter()` (`ITitleView.PlayBgm()`)에서 `Title` 씬 범위 `BgmPlayer` (`Title.unity/BgmAudioSource`)로 `Assets/Audio/Bgm/bgm_title.ogg` (`Streaming`, `Vorbis`, stereo, 원본 샘플레이트 유지)를 루프 재생하고, `TitlePresenter.Dispose()` (`ITitleView.StopBgm()`)에서 정지합니다. |
+| **버전 포맷팅** | 공백을 제거하고 단일 소문자 `v` 접두사로 정규화합니다(입력이 비어 있거나 `v`만 있으면 빈 문자열 반환). |
 
 ---
 
 ## 3. 확정 결정 및 보류 범위
 
-* **화면 전체 투명 히트 영역**: 보이는 텍스트 버튼이나 하단 중앙 영역 대신 화면 전체를 시작하기 버튼으로 사용하도록 확정했다.
-* **`v` 접두사 버전 표기**: `Application.version` 원문(`0.1.0`) 대신 `v0.1.0` 형식으로 표기하도록 확정했다.
-* **표준 `ui:Button` 및 루트 레벨 UI SFX**: 커스텀 `SfxButton` 상속이나 UXML `AudioClip` 바인딩 대신 Unity 표준 `ui:Button`을 사용하도록 확정했다. `UIDocument.rootVisualElement`의 루트 레벨 `UiSfxHandler`가 trickle-down 단계에서 `ClickEvent`(주 버튼)와 `NavigationSubmitEvent`를 처리해 `ui-sfx-none` USS 제외 클래스가 없는 활성 버튼에 대해 세션 범위 `SfxPlayer`로 `Assets/Audio/Sfx/button_click.wav`를 재생한다(`start-button`은 투명 전체 화면 히트 영역 무음 유지를 위해 제외)([implementation.md](../implementation.md)).
-* **타이틀 BGM 직접 번들링**: Addressable `Title` 씬 번들에 함께 패킹되어 씬 진입 시 동기적으로 재생되도록(`Assets/UI/Title/` 방식과 동일) `Assets/Addressables/Scenes/Title.unity`의 `TitleView`에서 `Assets/Audio/Bgm/bgm_title.ogg`를 직접 참조하고, 활성화된 `AudioListener`는 `Title.unity`의 `Main Camera`에만 단일로 두며 `Boot.unity`의 `BootFallbackCamera`에는 두지 않는다.
-* **보류된 전환 및 메뉴**: 클릭 후 화면 전환, 메뉴 UI/동작, 타이틀 아트, 현지화 문구는 보류하며 최소 패키지 위생 원칙([implementation.md](../implementation.md))에 따라 `com.unity.localization`은 아직 설치하지 않는다.
-* **내재화된 `Button_Menu` 비주얼**: 벤더 패키지 불변성을 유지하기 위해 `Assets/Layer Lab/`을 직접 참조하지 않고 `Button_02_White_Bg.png`와 `Icon_Menu.png`를 `Assets/UI/Title/Sprites/`로 복사하여 `TitleUISpriteAtlas.spriteatlasv2`에 패킹했다([resources.md](../resources.md)).
+* **전체 화면 투명 히트 영역**: 보이는 라벨 버튼이나 하단 중앙 히트 영역 대신 전체 화면이 시작하기 버튼으로 동작하도록 확정했습니다.
+* **`v` 접두사 버전 표시**: 원본 `Application.version` (`0.1.0`) 대신 `v0.1.0` 형식을 확정했습니다.
+* **표준 `ui:Button` 및 루트 레벨 UI SFX**: 커스텀 `SfxButton` 서브클래싱이나 UXML `AudioClip` 바인딩 대신 Unity 표준 `ui:Button`을 사용하기로 확정했습니다. `TitleView`와 `Title` 씬 범위 `WindowStack`의 `UIDocument.rootVisualElement`에 등록된 루트 레벨 `UiSfxHandler`가 trickle-down 단계의 `PointerCaptureEvent`에서 캡처된 버튼을 추적하여 확정된 `PointerUpEvent`(trickle-down)를 처리하고 `NavigationSubmitEvent`는 루트 trickle-down에서 무상태로 직접 처리하여 `ui-sfx-none` USS 제외 클래스가 없는 활성 버튼 클릭 시 `Title` 씬 범위 `SfxPlayer`로 `Assets/Audio/Sfx/button_click.wav`를 재생합니다(`start-button`은 전체 화면 투명 히트 영역이 무음이 되도록 제외 클래스를 적용합니다). ([implementation.md](../implementation.md))
+* **타이틀 씬 범위 오디오 및 WindowStack**: `WindowStack`, `BgmAudioSource`, `SfxAudioSource`, `button_click.wav`, `bgm_title.ogg`는 `DontDestroyOnLoad` (`Starter`)가 아니라 `Assets/Addressables/Scenes/Title.unity`에 배치(`TitleSceneLoader`가 소유 및 해제)하여 씬 전환 시 모든 타이틀 리소스가 메모리에서 완전히 해제되도록 하며, 활성화된 `AudioListener`는 `Title.unity`의 `Main Camera`에 하나만 유지하고 `Boot.unity`의 `BootFallbackCamera`에는 두지 않습니다. ([architecture.md](../architecture.md))
+* **보류된 전환 및 콘텐츠**: 시작하기 클릭 후 씬 전환, 닫기 외 메뉴 제어(`BGM`/`SFX`/`Language`), 타이틀 아트워크, 로컬라이징 문구는 보류되어 있으며, 최소 패키지 위생 원칙([implementation.md](../implementation.md))에 따라 `com.unity.localization`은 아직 설치하지 않습니다.
+* **내재화된 `Button_Menu` 비주얼**: 벤더 불변성([resources.md](../resources.md))을 유지하기 위해 `Assets/Layer Lab/`를 직접 참조하지 않고 `Button_02_White_Bg.png`와 `Icon_Menu.png`를 `Assets/UI/Title/Sprites/`로 복사한 뒤 `TitleUISpriteAtlas.spriteatlasv2`에 패킹했습니다.

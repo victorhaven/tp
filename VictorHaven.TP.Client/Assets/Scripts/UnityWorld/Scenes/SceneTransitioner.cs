@@ -35,7 +35,7 @@ namespace UnityWorld.Scenes
 
         public async Awaitable TransitionToAsync(
             AssetReferenceScene targetScene,
-            SessionServices sessionServices,
+            SessionContext sessionContext,
             CancellationToken cancellationToken)
         {
             if (targetScene == null)
@@ -43,9 +43,9 @@ namespace UnityWorld.Scenes
                 throw new ArgumentNullException(nameof(targetScene));
             }
 
-            if (sessionServices == null)
+            if (sessionContext == null)
             {
-                throw new ArgumentNullException(nameof(sessionServices));
+                throw new ArgumentNullException(nameof(sessionContext));
             }
 
             _transitionCover.Show();
@@ -87,7 +87,7 @@ namespace UnityWorld.Scenes
             SceneManager.SetActiveScene(sceneInstance.Scene);
 
             SceneLoader sceneLoader = FindSceneLoader(sceneInstance.Scene);
-            sceneLoader.Initialize(sessionServices);
+            sceneLoader.Initialize(sessionContext);
 
             _fallbackCamera.enabled = false;
             await Awaitable.NextFrameAsync(cancellationToken);

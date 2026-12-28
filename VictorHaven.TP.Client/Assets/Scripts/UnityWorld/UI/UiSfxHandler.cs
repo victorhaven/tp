@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 using UnityWorld.Audio;
@@ -12,6 +13,11 @@ namespace UnityWorld.UI
         private readonly VisualElement _root;
         private readonly SfxPlayer _sfxPlayer;
         private readonly AudioClip _defaultButtonClickClip;
+        private readonly List<Button> _trackedButtons = new List<Button>(2);
+        private readonly EventCallback<PointerUpEvent> _onButtonPointerUp;
+        private readonly EventCallback<PointerCancelEvent> _onButtonPointerCancel;
+        private readonly EventCallback<PointerCaptureOutEvent> _onButtonPointerCaptureOut;
+        private readonly EventCallback<DetachFromPanelEvent> _onButtonDetachFromPanel;
         private bool _isDisposed;
 
         public UiSfxHandler(VisualElement root, SfxPlayer sfxPlayer, AudioClip defaultButtonClickClip)
@@ -24,7 +30,13 @@ namespace UnityWorld.UI
             }
 
             _defaultButtonClickClip = defaultButtonClickClip;
-            _root.RegisterCallback<ClickEvent>(OnClick, TrickleDown.TrickleDown);
+            _onButtonPointerUp = OnButtonPointerUp;
+            _onButtonPointerCancel = OnButtonPointerCancel;
+            _onButtonPointerCaptureOut = OnButtonPointerCaptureOut;
+            _onButtonDetachFromPanel = OnButtonDetachFromPanel;
+
+            // Why: Captured PointerUpEvent targets the Button directly (bypassing _root) and triggers Button.clicked before ClickEvent, which closing buttons suppress.
+            _root.RegisterCallback<PointerCaptureEvent>(OnPointerCapture, TrickleDown.TrickleDown);
             _root.RegisterCallback<NavigationSubmitEvent>(OnNavigationSubmit, TrickleDown.TrickleDown);
         }
 
@@ -35,30 +47,104 @@ namespace UnityWorld.UI
                 return;
             }
 
-            _root.UnregisterCallback<ClickEvent>(OnClick, TrickleDown.TrickleDown);
+            _root.UnregisterCallback<PointerCaptureEvent>(OnPointerCapture, TrickleDown.TrickleDown);
             _root.UnregisterCallback<NavigationSubmitEvent>(OnNavigationSubmit, TrickleDown.TrickleDown);
+            for (int i = _trackedButtons.Count - 1; i >= 0; i--)
+            {
+                UntrackButton(_trackedButtons[i]);
+            }
+
             _isDisposed = true;
         }
 
-        private void OnClick(ClickEvent clickEvent)
+        private void OnPointerCapture(PointerCaptureEvent captureEvent)
         {
-            if (clickEvent.button != 0)
+            Button button = FindOwningButton(captureEvent.target as VisualElement);
+            if (button == null || button.clickable == null || !button.enabledInHierarchy || button.ClassListContains(NoSfxClassName))
             {
                 return;
             }
 
-            TryPlayButtonClick(clickEvent.target as VisualElement);
+            TrackButton(button);
+        }
+
+        private void TrackButton(Button button)
+        {
+            if (_trackedButtons.Contains(button))
+            {
+                return;
+            }
+
+            _trackedButtons.Add(button);
+            button.RegisterCallback(_onButtonPointerUp, TrickleDown.TrickleDown);
+            button.RegisterCallback(_onButtonPointerCancel, TrickleDown.TrickleDown);
+            button.RegisterCallback(_onButtonPointerCaptureOut);
+            button.RegisterCallback(_onButtonDetachFromPanel);
+        }
+
+        private void UntrackButton(Button button)
+        {
+            if (!_trackedButtons.Remove(button))
+            {
+                return;
+            }
+
+            button.UnregisterCallback(_onButtonPointerUp, TrickleDown.TrickleDown);
+            button.UnregisterCallback(_onButtonPointerCancel, TrickleDown.TrickleDown);
+            button.UnregisterCallback(_onButtonPointerCaptureOut);
+            button.UnregisterCallback(_onButtonDetachFromPanel);
+        }
+
+        private void OnButtonPointerUp(PointerUpEvent pointerUpEvent)
+        {
+            Button button = pointerUpEvent.currentTarget as Button;
+            if (button == null || !button.HasPointerCapture(pointerUpEvent.pointerId))
+            {
+                return;
+            }
+
+            bool committed = pointerUpEvent.button == 0
+                && button.clickable != null
+                && button.ContainsPoint(button.WorldToLocal((Vector2)pointerUpEvent.position));
+            UntrackButton(button);
+            if (committed)
+            {
+                TryPlayButtonClick(button);
+            }
+        }
+
+        private void OnButtonPointerCancel(PointerCancelEvent pointerCancelEvent)
+        {
+            if (pointerCancelEvent.currentTarget is Button button && button.HasPointerCapture(pointerCancelEvent.pointerId))
+            {
+                UntrackButton(button);
+            }
+        }
+
+        private void OnButtonPointerCaptureOut(PointerCaptureOutEvent captureOutEvent)
+        {
+            if (captureOutEvent.currentTarget is Button button)
+            {
+                UntrackButton(button);
+            }
+        }
+
+        private void OnButtonDetachFromPanel(DetachFromPanelEvent detachEvent)
+        {
+            if (detachEvent.currentTarget is Button button)
+            {
+                UntrackButton(button);
+            }
         }
 
         private void OnNavigationSubmit(NavigationSubmitEvent submitEvent)
         {
-            TryPlayButtonClick(submitEvent.target as VisualElement);
+            TryPlayButtonClick(FindOwningButton(submitEvent.target as VisualElement));
         }
 
-        private void TryPlayButtonClick(VisualElement target)
+        private void TryPlayButtonClick(Button button)
         {
-            Button button = FindOwningButton(target);
-            if (button == null || !button.enabledInHierarchy || button.ClassListContains(NoSfxClassName))
+            if (button == null || button.clickable == null || !button.enabledInHierarchy || button.ClassListContains(NoSfxClassName))
             {
                 return;
             }

@@ -1,6 +1,6 @@
 # Project Architecture
 
-> **Status Note**: Assembly definitions (`Core`, `UnityWorld`), unidirectional bootstrap (`Starter`, `Bootstrapper`, `TitleSceneLoader`), session-scoped BGM playback (`BgmPlayer` under `UnityWorld.Audio`), and root-level UI SFX playback (`SfxPlayer` under `UnityWorld.Audio`, `UiSfxHandler` under `UnityWorld.UI`) are active under `VictorHaven.TP.Client/Assets/Scripts/`. `WindowStack` and live-service save persistence remain **Adopted Principles (Apply Upon Introduction)**.
+> **Status Note**: Assembly definitions (`Core`, `UnityWorld`), unidirectional bootstrap (`Starter`, `Bootstrapper`, `TitleSceneLoader`), and scene-scoped audio and modal services (`BgmPlayer` and `SfxPlayer` under `UnityWorld.Audio`, `UiSfxHandler` and `WindowStack` under `UnityWorld.UI`, `Assets/UI/WindowStack/`, owned per `*SceneLoader`) are active under `VictorHaven.TP.Client/Assets/Scripts/`. Live-service save persistence remains an **Adopted Principle (Apply Upon Introduction)**.
 
 ## 1. Overview
 
@@ -36,7 +36,8 @@
 
 ## 4. Unidirectional Bootstrap & Composition
 
-* **Staged Composition Roots**: Restrict `Starter` to initializing the persistent root and launching `Bootstrapper`, wire session-scoped services in `Bootstrapper`, and assemble scene-scoped `Core` and `View` graphs inside each `*SceneLoader`.
+* **Staged Composition Roots**: Restrict `Starter` to hosting only transition-essential persistent components (`TransitionCover`, `BootFallbackCamera`) and launching `Bootstrapper`, wire minimal session-level state and `SceneTransitioner` in `Bootstrapper`, and assemble and dispose all scene-scoped services (`WindowStack`, audio players, UI SFX handlers, `Core` Presenters, and `View` graphs) inside each `*SceneLoader`.
+* **Minimal `DontDestroyOnLoad` & Complete Scene Resource Isolation**: Keep `DontDestroyOnLoad` strictly limited to objects required to survive across transitions (`TransitionCover`, `BootFallbackCamera`, and bootstrap/transition orchestration); never place scene-level UI stacks, `AudioSource`s, `AudioClip`s, or feature assets there, so every outgoing scene's resources unload completely from memory on scene transition and the next scene loads only what it needs.
 * **Loader vs. Scene Presentation**: Keep scene presentation behaviors (entering a scene, starting scene BGM) inside the scene Presenter and View rather than inside `*SceneLoader`.
 * **No Soft Reboot**: Keep session bootstrap strictly unidirectional without a full-session `Reboot()` cycle; runtime language changes apply live via official Unity Localization ([localization.md](./localization.md)).
 

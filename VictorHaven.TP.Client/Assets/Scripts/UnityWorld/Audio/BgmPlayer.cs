@@ -42,7 +42,7 @@ namespace UnityWorld.Audio
 
         public void Stop()
         {
-            // Why: Persistent AudioSource on Starter may already be destroyed during teardown or PlayMode exit.
+            // Why: Scene-scoped AudioSource may already be destroyed before Stop() runs during scene teardown or PlayMode exit.
             if (_audioSource == null)
             {
                 return;

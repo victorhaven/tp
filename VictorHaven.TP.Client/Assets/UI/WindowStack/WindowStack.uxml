@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="WindowStack.uss" />
+    <ui:VisualElement name="window-stack-root" class="window-stack-root" picking-mode="Ignore">
+        <ui:VisualElement name="window-stack-dim" class="window-stack-dim" picking-mode="Position" />
+    </ui:VisualElement>
+</ui:UXML>

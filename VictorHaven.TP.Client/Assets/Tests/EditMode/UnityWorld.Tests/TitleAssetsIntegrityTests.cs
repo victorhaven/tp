@@ -24,6 +24,11 @@ namespace UnityWorld.Tests
         private const string LoadingIndicatorClipPath = "Assets/UI/Boot/LoadingIndicator.asset";
         private const string BootUISpriteAtlasPath = "Assets/UI/Boot/BootUISpriteAtlas.spriteatlasv2";
         private const string TitleScreenUxmlPath = "Assets/UI/Title/TitleScreen.uxml";
+        private const string TitlePanelSettingsPath = "Assets/UI/Title/TitlePanelSettings.asset";
+        private const string BlindCoverPanelSettingsPath = "Assets/UI/Boot/BlindCoverPanelSettings.asset";
+        private const string WindowStackUxmlPath = "Assets/UI/WindowStack/WindowStack.uxml";
+        private const string WindowStackPanelSettingsPath = "Assets/UI/WindowStack/WindowStackPanelSettings.asset";
+        private const string MenuWindowUxmlPath = "Assets/UI/Menu/MenuWindow.uxml";
         private const string TitleUISpriteAtlasPath = "Assets/UI/Title/TitleUISpriteAtlas.spriteatlasv2";
         private const string TitleBgmClipPath = "Assets/Audio/Bgm/bgm_title.ogg";
         private const string ButtonClickSfxClipPath = "Assets/Audio/Sfx/button_click.wav";
@@ -192,48 +197,51 @@ namespace UnityWorld.Tests
         }
 
         [Test]
-        public void BootScene_AssignsAudioSourcesDefaultClickSfxAndHasNoAudioListener()
+        public void BootScene_ContainsOnlyMinimalPersistentObjectsAndNoAudioOrWindowStack()
         {
             WithLoadedScene(BootScenePath, openedScene =>
             {
                 Starter starter = FindComponentInScene<Starter>(openedScene);
                 Assert.That(starter, Is.Not.Null);
+                Assert.That(starter.transform.childCount, Is.EqualTo(2));
+                Assert.That(starter.transform.Find("BootFallbackCamera"), Is.Not.Null);
+                Assert.That(starter.transform.Find("TransitionCover"), Is.Not.Null);
+                Assert.That(starter.transform.Find("WindowStack"), Is.Null);
+                Assert.That(starter.transform.Find("BgmAudioSource"), Is.Null);
+                Assert.That(starter.transform.Find("SfxAudioSource"), Is.Null);
 
-                var serializedStarter = new SerializedObject(starter);
-                SerializedProperty bgmSourceProperty = serializedStarter.FindProperty("_bgmAudioSource");
-                Assert.That(bgmSourceProperty, Is.Not.Null);
+                Assert.That(FindComponentInScene<AudioSource>(openedScene), Is.Null);
+                Assert.That(FindComponentInScene<AudioListener>(openedScene), Is.Null);
 
-                AudioSource bgmAudioSource = bgmSourceProperty.objectReferenceValue as AudioSource;
-                Assert.That(bgmAudioSource, Is.Not.Null);
-                Assert.That(bgmAudioSource.playOnAwake, Is.False);
-                Assert.That(bgmAudioSource.loop, Is.True);
-                Assert.That(bgmAudioSource.spatialBlend, Is.EqualTo(0f));
-                Assert.That(bgmAudioSource.clip, Is.Null);
+                int uiDocumentCount = 0;
+                GameObject[] rootObjects = openedScene.GetRootGameObjects();
+                for (int i = 0; i < rootObjects.Length; i++)
+                {
+                    uiDocumentCount += rootObjects[i].GetComponentsInChildren<UIDocument>(includeInactive: true).Length;
+                }
 
-                SerializedProperty sfxSourceProperty = serializedStarter.FindProperty("_sfxAudioSource");
-                Assert.That(sfxSourceProperty, Is.Not.Null);
-
-                AudioSource sfxAudioSource = sfxSourceProperty.objectReferenceValue as AudioSource;
-                Assert.That(sfxAudioSource, Is.Not.Null);
-                Assert.That(sfxAudioSource.playOnAwake, Is.False);
-                Assert.That(sfxAudioSource.loop, Is.False);
-                Assert.That(sfxAudioSource.spatialBlend, Is.EqualTo(0f));
-                Assert.That(sfxAudioSource.clip, Is.Null);
-
-                SerializedProperty defaultClickSfxProperty = serializedStarter.FindProperty("_defaultButtonClickClip");
-                Assert.That(defaultClickSfxProperty, Is.Not.Null);
-
-                AudioClip defaultClickSfx = defaultClickSfxProperty.objectReferenceValue as AudioClip;
-                Assert.That(defaultClickSfx, Is.Not.Null);
-                Assert.That(AssetDatabase.GetAssetPath(defaultClickSfx), Is.EqualTo(ButtonClickSfxClipPath));
-
-                AudioListener listener = FindComponentInScene<AudioListener>(openedScene);
-                Assert.That(listener, Is.Null);
+                Assert.That(uiDocumentCount, Is.EqualTo(1));
             });
         }
 
         [Test]
-        public void TitleScene_AssignsTitleBgmClipAndHasEnabledAudioListener()
+        public void WindowStackUxml_ContainsIgnoreRootAndBlockingDimBackdrop()
+        {
+            VisualTreeAsset uxml = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(WindowStackUxmlPath);
+            Assert.That(uxml, Is.Not.Null);
+
+            TemplateContainer instance = uxml.Instantiate();
+            VisualElement root = instance.Q<VisualElement>("window-stack-root");
+            VisualElement dimBackdrop = root?.Q<VisualElement>("window-stack-dim");
+
+            Assert.That(root, Is.Not.Null);
+            Assert.That(root.pickingMode, Is.EqualTo(PickingMode.Ignore));
+            Assert.That(dimBackdrop, Is.Not.Null);
+            Assert.That(dimBackdrop.pickingMode, Is.EqualTo(PickingMode.Position));
+        }
+
+        [Test]
+        public void TitleScene_AssignsAudioSourcesDefaultClickSfxWindowStackMenuAssetAndAudioListener()
         {
             WithLoadedScene(TitleScenePath, openedScene =>
             {
@@ -247,6 +255,72 @@ namespace UnityWorld.Tests
                 AudioClip bgmClip = bgmClipProperty.objectReferenceValue as AudioClip;
                 Assert.That(bgmClip, Is.Not.Null);
                 Assert.That(AssetDatabase.GetAssetPath(bgmClip), Is.EqualTo(TitleBgmClipPath));
+
+                TitleSceneLoader titleSceneLoader = FindComponentInScene<TitleSceneLoader>(openedScene);
+                Assert.That(titleSceneLoader, Is.Not.Null);
+
+                var serializedLoader = new SerializedObject(titleSceneLoader);
+                SerializedProperty titleViewProperty = serializedLoader.FindProperty("_titleView");
+                Assert.That(titleViewProperty, Is.Not.Null);
+                Assert.That(titleViewProperty.objectReferenceValue, Is.SameAs(titleView));
+
+                SerializedProperty windowStackDocumentProperty = serializedLoader.FindProperty("_windowStackDocument");
+                Assert.That(windowStackDocumentProperty, Is.Not.Null);
+
+                UIDocument windowStackDocument = windowStackDocumentProperty.objectReferenceValue as UIDocument;
+                Assert.That(windowStackDocument, Is.Not.Null);
+                Assert.That(windowStackDocument.panelSettings, Is.Not.Null);
+                Assert.That(AssetDatabase.GetAssetPath(windowStackDocument.panelSettings), Is.EqualTo(WindowStackPanelSettingsPath));
+                Assert.That(windowStackDocument.visualTreeAsset, Is.Not.Null);
+                Assert.That(AssetDatabase.GetAssetPath(windowStackDocument.visualTreeAsset), Is.EqualTo(WindowStackUxmlPath));
+                Assert.That(windowStackDocument.sortingOrder, Is.EqualTo(50f));
+
+                PanelSettings titlePanelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>(TitlePanelSettingsPath);
+                PanelSettings windowStackPanelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>(WindowStackPanelSettingsPath);
+                PanelSettings blindCoverPanelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>(BlindCoverPanelSettingsPath);
+                Assert.That(titlePanelSettings, Is.Not.Null);
+                Assert.That(windowStackPanelSettings, Is.Not.Null);
+                Assert.That(blindCoverPanelSettings, Is.Not.Null);
+                Assert.That(windowStackPanelSettings.scaleMode, Is.EqualTo(PanelScaleMode.ScaleWithScreenSize));
+                Assert.That(windowStackPanelSettings.referenceResolution, Is.EqualTo(new Vector2Int(1080, 1920)));
+                Assert.That(windowStackPanelSettings.match, Is.EqualTo(0.5f).Within(0.001f));
+                Assert.That(windowStackPanelSettings.sortingOrder, Is.EqualTo(50f));
+                Assert.That(windowStackPanelSettings.sortingOrder, Is.GreaterThan(titlePanelSettings.sortingOrder));
+                Assert.That(windowStackPanelSettings.sortingOrder, Is.LessThan(blindCoverPanelSettings.sortingOrder));
+
+                SerializedProperty bgmSourceProperty = serializedLoader.FindProperty("_bgmAudioSource");
+                Assert.That(bgmSourceProperty, Is.Not.Null);
+
+                AudioSource bgmAudioSource = bgmSourceProperty.objectReferenceValue as AudioSource;
+                Assert.That(bgmAudioSource, Is.Not.Null);
+                Assert.That(bgmAudioSource.playOnAwake, Is.False);
+                Assert.That(bgmAudioSource.loop, Is.True);
+                Assert.That(bgmAudioSource.spatialBlend, Is.EqualTo(0f));
+                Assert.That(bgmAudioSource.clip, Is.Null);
+
+                SerializedProperty sfxSourceProperty = serializedLoader.FindProperty("_sfxAudioSource");
+                Assert.That(sfxSourceProperty, Is.Not.Null);
+
+                AudioSource sfxAudioSource = sfxSourceProperty.objectReferenceValue as AudioSource;
+                Assert.That(sfxAudioSource, Is.Not.Null);
+                Assert.That(sfxAudioSource.playOnAwake, Is.False);
+                Assert.That(sfxAudioSource.loop, Is.False);
+                Assert.That(sfxAudioSource.spatialBlend, Is.EqualTo(0f));
+                Assert.That(sfxAudioSource.clip, Is.Null);
+
+                SerializedProperty defaultClickSfxProperty = serializedLoader.FindProperty("_defaultButtonClickClip");
+                Assert.That(defaultClickSfxProperty, Is.Not.Null);
+
+                AudioClip defaultClickSfx = defaultClickSfxProperty.objectReferenceValue as AudioClip;
+                Assert.That(defaultClickSfx, Is.Not.Null);
+                Assert.That(AssetDatabase.GetAssetPath(defaultClickSfx), Is.EqualTo(ButtonClickSfxClipPath));
+
+                SerializedProperty menuWindowAssetProperty = serializedLoader.FindProperty("_menuWindowAsset");
+                Assert.That(menuWindowAssetProperty, Is.Not.Null);
+
+                VisualTreeAsset menuWindowAsset = menuWindowAssetProperty.objectReferenceValue as VisualTreeAsset;
+                Assert.That(menuWindowAsset, Is.Not.Null);
+                Assert.That(AssetDatabase.GetAssetPath(menuWindowAsset), Is.EqualTo(MenuWindowUxmlPath));
 
                 AudioListener listener = FindComponentInScene<AudioListener>(openedScene);
                 Assert.That(listener, Is.Not.Null);

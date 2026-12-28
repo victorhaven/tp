@@ -1,17 +1,20 @@
 using System;
+using Core.Menu;
 
 namespace Core.Title
 {
     public sealed class TitlePresenter : IDisposable
     {
         private readonly ITitleView _view;
+        private readonly IMenuWindowOpener _menuWindowOpener;
         private readonly string _appVersion;
         private bool _isEntered;
         private bool _isDisposed;
 
-        public TitlePresenter(ITitleView view, string appVersion)
+        public TitlePresenter(ITitleView view, IMenuWindowOpener menuWindowOpener, string appVersion)
         {
             _view = view ?? throw new ArgumentNullException(nameof(view));
+            _menuWindowOpener = menuWindowOpener ?? throw new ArgumentNullException(nameof(menuWindowOpener));
             _appVersion = appVersion ?? throw new ArgumentNullException(nameof(appVersion));
         }
 
@@ -76,7 +79,7 @@ namespace Core.Title
 
         private void OnMenuButtonClicked()
         {
-            // Why: Menu presentation is intentionally deferred until the menu feature is introduced.
+            _menuWindowOpener.Open();
         }
     }
 }
