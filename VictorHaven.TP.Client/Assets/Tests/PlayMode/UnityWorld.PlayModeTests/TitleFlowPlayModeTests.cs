@@ -26,7 +26,7 @@ namespace UnityWorld.PlayModeTests
         }
 
         [UnityTest]
-        public IEnumerator BootScene_TransitionsToTitleScreenWithTransparentStartButtonAndVersion()
+        public IEnumerator BootScene_TransitionsToTitleScreenWithStartButtonMenuButtonAndVersion()
         {
             SceneManager.LoadScene("Boot", LoadSceneMode.Single);
 
@@ -62,28 +62,76 @@ namespace UnityWorld.PlayModeTests
 
             VisualElement root = uiDocument.rootVisualElement;
             Button startButton = root.Q<Button>("start-button");
+            Button menuButton = root.Q<Button>("menu-button");
+            VisualElement menuButtonIcon = root.Q<VisualElement>("menu-button-icon");
             Label versionLabel = root.Q<Label>("version-label");
 
             Assert.That(startButton, Is.Not.Null);
+            Assert.That(menuButton, Is.Not.Null);
+            Assert.That(menuButtonIcon, Is.Not.Null);
             Assert.That(versionLabel, Is.Not.Null);
             Assert.That(versionLabel.text, Is.EqualTo($"v{Application.version}"));
             Assert.That(versionLabel.resolvedStyle.display, Is.Not.EqualTo(DisplayStyle.None));
             Assert.That(versionLabel.resolvedStyle.visibility, Is.EqualTo(Visibility.Visible));
+
+            Assert.That(menuButton.text, Is.Empty);
+            Assert.That(menuButton.resolvedStyle.display, Is.Not.EqualTo(DisplayStyle.None));
+            Assert.That(menuButton.resolvedStyle.visibility, Is.EqualTo(Visibility.Visible));
+            Assert.That(menuButtonIcon.resolvedStyle.display, Is.Not.EqualTo(DisplayStyle.None));
+            Assert.That(menuButtonIcon.resolvedStyle.visibility, Is.EqualTo(Visibility.Visible));
+            Assert.That(menuButton.layout.width, Is.EqualTo(86f).Within(1f));
+            Assert.That(menuButton.layout.height, Is.EqualTo(87f).Within(1f));
+
+            Rect rootBounds = root.worldBound;
+            Rect menuBounds = menuButton.worldBound;
+            Assert.That(menuBounds.xMin, Is.GreaterThan(rootBounds.center.x));
+            Assert.That(menuBounds.yMax, Is.LessThan(rootBounds.center.y));
+            Assert.That(menuBounds.xMax, Is.LessThanOrEqualTo(rootBounds.xMax + 1f));
+            Assert.That(menuBounds.yMin, Is.GreaterThanOrEqualTo(rootBounds.yMin - 1f));
+
+            Sprite menuBgSprite = menuButton.resolvedStyle.backgroundImage.sprite;
+            Sprite menuIconSprite = menuButtonIcon.resolvedStyle.backgroundImage.sprite;
+            Assert.That(menuBgSprite, Is.Not.Null);
+            Assert.That(menuBgSprite.name, Does.StartWith("Button_02_White_Bg"));
+            Assert.That(menuIconSprite, Is.Not.Null);
+            Assert.That(menuIconSprite.name, Does.StartWith("Icon_Menu"));
 
             Assert.That(startButton.text, Is.Empty);
             Assert.That(startButton.resolvedStyle.backgroundColor.a, Is.EqualTo(0f).Within(0.001f));
             Assert.That(startButton.layout.width, Is.EqualTo(root.layout.width).Within(1f));
             Assert.That(startButton.layout.height, Is.EqualTo(root.layout.height).Within(1f));
 
+            Assert.That(root.panel.Pick(menuButton.worldBound.center), Is.SameAs(menuButton));
+            Assert.That(root.panel.Pick(root.worldBound.center), Is.SameAs(startButton));
+            Assert.That(root.panel.Pick(versionLabel.worldBound.center), Is.SameAs(startButton));
+
             int startClickCount = 0;
+            int menuClickCount = 0;
             void OnStartButtonClicked()
             {
                 startClickCount++;
             }
 
+            void OnMenuButtonClicked()
+            {
+                menuClickCount++;
+            }
+
             titleView.StartButtonClicked += OnStartButtonClicked;
+            titleView.MenuButtonClicked += OnMenuButtonClicked;
             try
             {
+                using (NavigationSubmitEvent submitEvent = NavigationSubmitEvent.GetPooled())
+                {
+                    submitEvent.target = menuButton;
+                    menuButton.SendEvent(submitEvent);
+                }
+
+                yield return null;
+
+                Assert.That(menuClickCount, Is.EqualTo(1));
+                Assert.That(startClickCount, Is.EqualTo(0));
+
                 using (NavigationSubmitEvent submitEvent = NavigationSubmitEvent.GetPooled())
                 {
                     submitEvent.target = startButton;
@@ -93,11 +141,13 @@ namespace UnityWorld.PlayModeTests
                 yield return null;
 
                 Assert.That(startClickCount, Is.EqualTo(1));
+                Assert.That(menuClickCount, Is.EqualTo(1));
                 Assert.That(versionLabel.text, Is.EqualTo($"v{Application.version}"));
             }
             finally
             {
                 titleView.StartButtonClicked -= OnStartButtonClicked;
+                titleView.MenuButtonClicked -= OnMenuButtonClicked;
             }
         }
     }

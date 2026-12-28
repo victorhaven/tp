@@ -29,7 +29,7 @@
 
 | Specification | Scope & When to Read |
 | :--- | :--- |
-| [docs/specs/title-screen.md](./docs/specs/title-screen.md) | **Title Screen Specification**: Read when changing the Boot-to-Title entry flow, transparent full-screen Start button, Safe Area placement, or bottom-right app version display. |
+| [docs/specs/title-screen.md](./docs/specs/title-screen.md) | **Title Screen Specification**: Read when changing the Boot-to-Title entry flow, transparent full-screen Start button, top-right Menu button, Safe Area placement, or bottom-right app version display. |
 
 ### 2.3 Project Scripts
 

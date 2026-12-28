@@ -50,6 +50,7 @@ namespace Core.Tests
 
             Assert.That(fakeView.VersionUpdates.Count, Is.EqualTo(1));
             Assert.That(fakeView.StartButtonSubscriberCount, Is.EqualTo(1));
+            Assert.That(fakeView.MenuButtonSubscriberCount, Is.EqualTo(1));
         }
 
         [Test]
@@ -64,6 +65,17 @@ namespace Core.Tests
         }
 
         [Test]
+        public void MenuButtonClicked_AfterEnter_PerformsNoAction()
+        {
+            var fakeView = new FakeTitleView();
+            using var presenter = new TitlePresenter(fakeView, "0.1.0");
+            presenter.Enter();
+
+            Assert.DoesNotThrow(fakeView.ClickMenuButton);
+            Assert.That(fakeView.VersionUpdates, Is.EqualTo(new[] { "v0.1.0" }));
+        }
+
+        [Test]
         public void Dispose_UnsubscribesAndBlocksSubsequentEnter()
         {
             var fakeView = new FakeTitleView();
@@ -74,20 +86,29 @@ namespace Core.Tests
             presenter.Dispose();
 
             Assert.That(fakeView.StartButtonSubscriberCount, Is.EqualTo(0));
+            Assert.That(fakeView.MenuButtonSubscriberCount, Is.EqualTo(0));
             Assert.Throws<ObjectDisposedException>(presenter.Enter);
         }
 
         private sealed class FakeTitleView : ITitleView
         {
             private Action _startButtonClicked;
+            private Action _menuButtonClicked;
 
             public List<string> VersionUpdates { get; } = new List<string>();
             public int StartButtonSubscriberCount => _startButtonClicked?.GetInvocationList().Length ?? 0;
+            public int MenuButtonSubscriberCount => _menuButtonClicked?.GetInvocationList().Length ?? 0;
 
             public event Action StartButtonClicked
             {
                 add => _startButtonClicked += value;
                 remove => _startButtonClicked -= value;
+            }
+
+            public event Action MenuButtonClicked
+            {
+                add => _menuButtonClicked += value;
+                remove => _menuButtonClicked -= value;
             }
 
             public void SetVersionText(string versionText)
@@ -98,6 +119,11 @@ namespace Core.Tests
             public void ClickStartButton()
             {
                 _startButtonClicked?.Invoke();
+            }
+
+            public void ClickMenuButton()
+            {
+                _menuButtonClicked?.Invoke();
             }
         }
     }

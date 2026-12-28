@@ -3,6 +3,9 @@
     <ui:VisualElement name="title-root" class="title-root">
         <ui:Button name="start-button" class="title-start-button" text="" />
         <app:SafeAreaContainer name="safe-area" class="title-safe-area" picking-mode="Ignore">
+            <ui:Button name="menu-button" class="title-menu-button" text="">
+                <ui:VisualElement name="menu-button-icon" class="title-menu-button-icon" picking-mode="Ignore" />
+            </ui:Button>
             <ui:Label name="version-label" class="title-version-label" picking-mode="Ignore" />
         </app:SafeAreaContainer>
     </ui:VisualElement>

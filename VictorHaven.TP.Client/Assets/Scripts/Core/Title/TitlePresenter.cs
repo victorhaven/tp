@@ -28,6 +28,7 @@ namespace Core.Title
             }
 
             _view.StartButtonClicked += OnStartButtonClicked;
+            _view.MenuButtonClicked += OnMenuButtonClicked;
             _view.SetVersionText(FormatVersionText(_appVersion));
             _isEntered = true;
         }
@@ -42,6 +43,7 @@ namespace Core.Title
             if (_isEntered)
             {
                 _view.StartButtonClicked -= OnStartButtonClicked;
+                _view.MenuButtonClicked -= OnMenuButtonClicked;
                 _isEntered = false;
             }
 
@@ -68,6 +70,11 @@ namespace Core.Title
         private void OnStartButtonClicked()
         {
             // Why: Start button navigation is intentionally deferred until the next screen is introduced.
+        }
+
+        private void OnMenuButtonClicked()
+        {
+            // Why: Menu presentation is intentionally deferred until the menu feature is introduced.
         }
     }
 }

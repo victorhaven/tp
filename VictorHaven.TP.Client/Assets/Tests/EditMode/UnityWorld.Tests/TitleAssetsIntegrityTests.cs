@@ -24,6 +24,10 @@ namespace UnityWorld.Tests
         private const string LoadingIndicatorClipPath = "Assets/UI/Boot/LoadingIndicator.asset";
         private const string BootUISpriteAtlasPath = "Assets/UI/Boot/BootUISpriteAtlas.spriteatlasv2";
         private const string TitleScreenUxmlPath = "Assets/UI/Title/TitleScreen.uxml";
+        private const string TitleUISpriteAtlasPath = "Assets/UI/Title/TitleUISpriteAtlas.spriteatlasv2";
+        private const string TitleSpriteFolder = "Assets/UI/Title/Sprites";
+        private const string MenuButtonBackgroundSpriteName = "Button_02_White_Bg.png";
+        private const string MenuButtonIconSpriteName = "Icon_Menu.png";
         private const string LoadingSpriteFolder = "Assets/UI/Boot/Sprites";
         private const int ExpectedLoadingFrameCount = 5;
         private const float ExpectedLoadingClipLengthSeconds = 0.625f;
@@ -128,13 +132,62 @@ namespace UnityWorld.Tests
         [Test]
         public void BootUISpriteAtlas_PacksAllInternalizedLoadingSprites()
         {
+            string[] spritePaths = new string[ExpectedLoadingFrameCount];
+            for (int i = 0; i < ExpectedLoadingFrameCount; i++)
+            {
+                spritePaths[i] = $"{LoadingSpriteFolder}/Loading_01_{i + 1}.png";
+            }
+
+            AssertSpriteAtlasPacksSprites(BootUISpriteAtlasPath, spritePaths);
+        }
+
+        [Test]
+        public void TitleUISpriteAtlas_PacksAllInternalizedTitleSprites()
+        {
+            string bgSpritePath = $"{TitleSpriteFolder}/{MenuButtonBackgroundSpriteName}";
+            string iconSpritePath = $"{TitleSpriteFolder}/{MenuButtonIconSpriteName}";
+
+            AssertSpriteAtlasPacksSprites(TitleUISpriteAtlasPath, bgSpritePath, iconSpritePath);
+
+            Sprite bgSprite = AssetDatabase.LoadAssetAtPath<Sprite>(bgSpritePath);
+            Assert.That(bgSprite.border, Is.EqualTo(new Vector4(30f, 30f, 30f, 30f)));
+        }
+
+        [Test]
+        public void TitleScreenUxml_ContainsStartButtonMenuButtonAndVersionLabel()
+        {
+            VisualTreeAsset uxml = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(TitleScreenUxmlPath);
+            Assert.That(uxml, Is.Not.Null);
+
+            TemplateContainer instance = uxml.Instantiate();
+            Button startButton = instance.Q<Button>("start-button");
+            SafeAreaContainer safeArea = instance.Q<SafeAreaContainer>("safe-area");
+            Button menuButton = safeArea?.Q<Button>("menu-button");
+            VisualElement menuButtonIcon = menuButton?.Q<VisualElement>("menu-button-icon");
+            Label versionLabel = safeArea?.Q<Label>("version-label");
+
+            Assert.That(startButton, Is.Not.Null);
+            Assert.That(startButton.text, Is.Empty);
+            Assert.That(safeArea, Is.Not.Null);
+            Assert.That(safeArea.pickingMode, Is.EqualTo(PickingMode.Ignore));
+            Assert.That(menuButton, Is.Not.Null);
+            Assert.That(menuButton.text, Is.Empty);
+            Assert.That(menuButton.pickingMode, Is.EqualTo(PickingMode.Position));
+            Assert.That(menuButtonIcon, Is.Not.Null);
+            Assert.That(menuButtonIcon.pickingMode, Is.EqualTo(PickingMode.Ignore));
+            Assert.That(versionLabel, Is.Not.Null);
+            Assert.That(versionLabel.pickingMode, Is.EqualTo(PickingMode.Ignore));
+        }
+
+        private static void AssertSpriteAtlasPacksSprites(string atlasPath, params string[] spritePaths)
+        {
             Assert.That(EditorSettings.spritePackerMode, Is.EqualTo(SpritePackerMode.SpriteAtlasV2));
 
-            SpriteAtlas atlas = AssetDatabase.LoadAssetAtPath<SpriteAtlas>(BootUISpriteAtlasPath);
+            SpriteAtlas atlas = AssetDatabase.LoadAssetAtPath<SpriteAtlas>(atlasPath);
             Assert.That(atlas, Is.Not.Null);
-            Assert.That(atlas.spriteCount, Is.EqualTo(ExpectedLoadingFrameCount));
+            Assert.That(atlas.spriteCount, Is.EqualTo(spritePaths.Length));
 
-            SpriteAtlasImporter atlasImporter = AssetImporter.GetAtPath(BootUISpriteAtlasPath) as SpriteAtlasImporter;
+            SpriteAtlasImporter atlasImporter = AssetImporter.GetAtPath(atlasPath) as SpriteAtlasImporter;
             Assert.That(atlasImporter, Is.Not.Null);
             Assert.That(atlasImporter.includeInBuild, Is.True);
 
@@ -142,32 +195,13 @@ namespace UnityWorld.Tests
             Assert.That(packingSettings.enableRotation, Is.False);
             Assert.That(packingSettings.enableTightPacking, Is.False);
 
-            for (int i = 1; i <= ExpectedLoadingFrameCount; i++)
+            for (int i = 0; i < spritePaths.Length; i++)
             {
-                string spritePath = $"{LoadingSpriteFolder}/Loading_01_{i}.png";
+                string spritePath = spritePaths[i];
                 Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(spritePath);
                 Assert.That(sprite, Is.Not.Null, $"Sprite missing at '{spritePath}'.");
-                Assert.That(atlas.CanBindTo(sprite), Is.True, $"Sprite '{sprite.name}' must belong to '{BootUISpriteAtlasPath}'.");
+                Assert.That(atlas.CanBindTo(sprite), Is.True, $"Sprite '{sprite.name}' must belong to '{atlasPath}'.");
             }
-        }
-
-        [Test]
-        public void TitleScreenUxml_ContainsStartButtonAndVersionLabel()
-        {
-            VisualTreeAsset uxml = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(TitleScreenUxmlPath);
-            Assert.That(uxml, Is.Not.Null);
-
-            TemplateContainer instance = uxml.Instantiate();
-            Button startButton = instance.Q<Button>("start-button");
-            Label versionLabel = instance.Q<Label>("version-label");
-            SafeAreaContainer safeArea = instance.Q<SafeAreaContainer>("safe-area");
-
-            Assert.That(startButton, Is.Not.Null);
-            Assert.That(startButton.text, Is.Empty);
-            Assert.That(versionLabel, Is.Not.Null);
-            Assert.That(versionLabel.pickingMode, Is.EqualTo(PickingMode.Ignore));
-            Assert.That(safeArea, Is.Not.Null);
-            Assert.That(safeArea.pickingMode, Is.EqualTo(PickingMode.Ignore));
         }
 
         private static void AssertSceneUiDocumentAssigned<TView>(string scenePath)

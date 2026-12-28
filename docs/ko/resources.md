@@ -1,6 +1,6 @@
 # 리소스 및 씬 전환 원칙
 
-> **상태**: `com.unity.addressables`(`4.2.0`), `SpriteAtlasV2` 패킹(`Assets/UI/Boot/BootUISpriteAtlas.spriteatlasv2`) 및 서드파티 에셋 내재화(`Assets/UI/Boot/Sprites/Loading_01_1.png`–`Loading_01_5.png`, 벤더 패키지 미수정)가 활성화되어 있다. 내장 부트 씬: `Assets/Scenes/Boot.unity`. Addressables `Scenes` 그룹(`PackSeparately`): `Assets/Addressables/Scenes/Title.unity`(`Default Local Group` 비어 있음). 씬 외 Addressables 그룹 패키징(`Assets/Addressables/<Group>/`)은 **도입 시 확정 원칙 (Apply Upon Introduction)**으로 유지한다.
+> **상태**: `com.unity.addressables`(`4.2.0`), `SpriteAtlasV2` 패킹(`Assets/UI/Boot/BootUISpriteAtlas.spriteatlasv2`, `Assets/UI/Title/TitleUISpriteAtlas.spriteatlasv2`) 및 서드파티 에셋 내재화(`Assets/UI/Boot/Sprites/Loading_01_1.png`–`Loading_01_5.png`, `Assets/UI/Title/Sprites/Button_02_White_Bg.png`, `Assets/UI/Title/Sprites/Icon_Menu.png`; 벤더 패키지 미수정)가 활성화되어 있다. 내장 부트 씬: `Assets/Scenes/Boot.unity`. Addressables `Scenes` 그룹(`PackSeparately`): `Assets/Addressables/Scenes/Title.unity`(`Default Local Group` 비어 있음). 씬 외 Addressables 그룹 패키징(`Assets/Addressables/<Group>/`)은 **도입 시 확정 원칙 (Apply Upon Introduction)**으로 유지한다.
 
 ## 1. Addressables 및 핸들 수명주기
 
