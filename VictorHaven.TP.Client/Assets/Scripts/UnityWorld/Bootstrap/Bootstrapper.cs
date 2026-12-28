@@ -7,6 +7,7 @@ using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.AddressableAssets.ResourceLocators;
 using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityWorld.Language;
 using UnityWorld.Logging;
 using UnityWorld.Resources;
 using UnityWorld.Scenes;
@@ -16,11 +17,14 @@ namespace UnityWorld.Bootstrap
 {
     public sealed class Bootstrapper : IDisposable
     {
-        private const string FatalErrorNotice = "Unable to start the app. Please restart.";
+        private const string UiStringsTableName = "UI_Strings";
+        private const string FatalErrorEntryKey = "Boot.FatalError";
+        private const string FatalErrorFallbackNotice = "Unable to start the app. Please restart.";
 
         private readonly TransitionCoverView _transitionCover;
         private readonly AssetReferenceScene _titleScene;
         private readonly Core.Logging.ILogger _logger;
+        private readonly LocalizationLanguageSwitcher _languageSwitcher;
         private readonly SessionContext _sessionContext;
         private readonly SceneTransitioner _sceneTransitioner;
 
@@ -59,7 +63,8 @@ namespace UnityWorld.Bootstrap
                 JsonGameSettingsRepository.DefaultFileName);
             var gameSettingsRepository = new JsonGameSettingsRepository(gameSettingsPath, _logger);
             GameSettings gameSettings = GameSettings.Load(gameSettingsRepository);
-            _sessionContext = new SessionContext(appVersion, gameSettings);
+            _languageSwitcher = new LocalizationLanguageSwitcher(_logger);
+            _sessionContext = new SessionContext(appVersion, gameSettings, _languageSwitcher);
             _sceneTransitioner = new SceneTransitioner(_transitionCover, fallbackCamera);
         }
 
@@ -83,12 +88,7 @@ namespace UnityWorld.Bootstrap
             }
 
             cancellationToken.ThrowIfCancellationRequested();
-            if (!LocalizationSettings.HasSettings)
-            {
-                throw new InvalidOperationException("LocalizationSettings is not configured.");
-            }
-
-            await LocalizationSettings.InitializeAsync();
+            await _languageSwitcher.InitializeAsync(_sessionContext.GameSettings.LanguageCode, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             await _sceneTransitioner.TransitionToAsync(_titleScene, _sessionContext, cancellationToken);
         }
@@ -96,12 +96,36 @@ namespace UnityWorld.Bootstrap
         public void HandleFatalError(string message, Exception exception)
         {
             _logger.LogFatal(message, exception);
-            _transitionCover.ShowError(FatalErrorNotice);
+            _transitionCover.ShowError(ResolveFatalErrorNotice());
+        }
+
+        private static string ResolveFatalErrorNotice()
+        {
+            try
+            {
+                if (!LocalizationSettings.HasSettings
+                    || LocalizationSettings.Instance == null
+                    || !LocalizationSettings.Instance.IsInitialized
+                    || LocalizationSettings.ResourceDatabase == null)
+                {
+                    return FatalErrorFallbackNotice;
+                }
+
+                string localizedNotice = LocalizationSettings.ResourceDatabase.GetLocalizedString(
+                    UiStringsTableName,
+                    FatalErrorEntryKey);
+                return string.IsNullOrWhiteSpace(localizedNotice) ? FatalErrorFallbackNotice : localizedNotice;
+            }
+            catch (Exception)
+            {
+                return FatalErrorFallbackNotice;
+            }
         }
 
         public void Dispose()
         {
             _sceneTransitioner.Dispose();
+            _languageSwitcher.Dispose();
         }
     }
 }

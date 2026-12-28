@@ -61,16 +61,19 @@ namespace UnityWorld.Tests
             Assert.That(logger.Warnings, Is.Empty);
         }
 
-        [TestCase(true, true)]
-        [TestCase(true, false)]
-        [TestCase(false, true)]
-        [TestCase(false, false)]
-        public void SaveAndLoad_RoundTripsAllCombinationsWithSchemaVersion(bool isBgmEnabled, bool isSfxEnabled)
+        [TestCase(true, true, null)]
+        [TestCase(true, false, "en")]
+        [TestCase(false, true, "ko")]
+        [TestCase(false, false, "")]
+        public void SaveAndLoad_RoundTripsAllCombinationsWithSchemaVersion(
+            bool isBgmEnabled,
+            bool isSfxEnabled,
+            string languageCode)
         {
             string nestedPath = Path.Combine(_tempDirectory, "nested", JsonGameSettingsRepository.DefaultFileName);
             var logger = new RecordingLogger();
             var repository = new JsonGameSettingsRepository(nestedPath, logger);
-            var expected = new GameSettingsData(isBgmEnabled, isSfxEnabled);
+            var expected = new GameSettingsData(isBgmEnabled, isSfxEnabled, languageCode);
 
             repository.Save(expected);
             GameSettingsData loaded = repository.Load();
@@ -89,18 +92,46 @@ namespace UnityWorld.Tests
             var logger = new RecordingLogger();
             var repository = new JsonGameSettingsRepository(filePath, logger);
 
-            repository.Save(new GameSettingsData(isBgmEnabled: false, isSfxEnabled: true));
-            repository.Save(new GameSettingsData(isBgmEnabled: true, isSfxEnabled: false));
+            repository.Save(new GameSettingsData(isBgmEnabled: false, isSfxEnabled: true, languageCode: "ko"));
+            repository.Save(new GameSettingsData(isBgmEnabled: true, isSfxEnabled: false, languageCode: "en"));
 
-            Assert.That(repository.Load(), Is.EqualTo(new GameSettingsData(isBgmEnabled: true, isSfxEnabled: false)));
+            Assert.That(
+                repository.Load(),
+                Is.EqualTo(new GameSettingsData(isBgmEnabled: true, isSfxEnabled: false, languageCode: "en")));
             Assert.That(Directory.GetFiles(_tempDirectory, "*.tmp"), Is.Empty);
             Assert.That(logger.Warnings, Is.Empty);
+        }
+
+        [Test]
+        public void Load_Version1Payload_MigratesCleanlyWithNullLanguageAndResavesAsCurrentVersion()
+        {
+            string filePath = Path.Combine(_tempDirectory, JsonGameSettingsRepository.DefaultFileName);
+            File.WriteAllText(
+                filePath,
+                "{\"schemaVersion\":1,\"isBgmEnabled\":false,\"isSfxEnabled\":true}",
+                Encoding.UTF8);
+            var logger = new RecordingLogger();
+            var repository = new JsonGameSettingsRepository(filePath, logger);
+
+            GameSettingsData loaded = repository.Load();
+
+            Assert.That(loaded, Is.EqualTo(new GameSettingsData(isBgmEnabled: false, isSfxEnabled: true, languageCode: null)));
+            Assert.That(logger.Warnings, Is.Empty);
+
+            repository.Save(new GameSettingsData(loaded.IsBgmEnabled, loaded.IsSfxEnabled, "ko"));
+            string resavedJson = File.ReadAllText(filePath, Encoding.UTF8);
+
+            Assert.That(resavedJson, Does.Contain($"\"schemaVersion\":{JsonGameSettingsRepository.CurrentSchemaVersion}"));
+            Assert.That(
+                repository.Load(),
+                Is.EqualTo(new GameSettingsData(isBgmEnabled: false, isSfxEnabled: true, languageCode: "ko")));
         }
 
         [TestCase("{invalid-json")]
         [TestCase("")]
         [TestCase("{}")]
-        [TestCase("{\"schemaVersion\":99,\"isBgmEnabled\":false,\"isSfxEnabled\":false}")]
+        [TestCase("{\"schemaVersion\":0,\"isBgmEnabled\":false,\"isSfxEnabled\":false}")]
+        [TestCase("{\"schemaVersion\":99,\"isBgmEnabled\":false,\"isSfxEnabled\":false,\"languageCode\":\"ko\"}")]
         public void Load_InvalidOrUnsupportedPayload_LogsWarningAndReturnsDefault(string content)
         {
             string filePath = Path.Combine(_tempDirectory, JsonGameSettingsRepository.DefaultFileName);

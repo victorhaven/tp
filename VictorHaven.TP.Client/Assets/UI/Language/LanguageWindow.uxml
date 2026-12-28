@@ -1,14 +1,18 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:app="UnityWorld.UI" editor-extension-mode="False">
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:app="UnityWorld.UI" xmlns:loc="Unity.Localization" editor-extension-mode="False">
     <Style src="LanguageWindow.uss" />
     <ui:VisualElement name="language-window-root" class="language-window-root" picking-mode="Ignore">
         <app:SafeAreaContainer name="safe-area" class="language-window-safe-area" picking-mode="Ignore">
             <ui:VisualElement name="language-window-container" class="language-window-container" picking-mode="Ignore">
                 <ui:VisualElement name="language-window-title" class="language-window-title" picking-mode="Position">
                     <ui:VisualElement name="language-window-title-deco" class="language-window-title-deco" picking-mode="Ignore" />
-                    <ui:Label name="language-window-title-label" class="language-window-title-label" text="Language" picking-mode="Ignore" />
+                    <ui:Label name="language-window-title-label" class="language-window-title-label" text="Language" picking-mode="Ignore">
+                        <Bindings>
+                            <loc:LocalizedString property="text" table="UI_Strings" entry="Language.Title" />
+                        </Bindings>
+                    </ui:Label>
                 </ui:VisualElement>
                 <ui:VisualElement name="language-option-grid" class="language-option-grid" picking-mode="Ignore">
-                    <ui:Button name="language-english-button" class="language-option-button language-option-button--selected" text="">
+                    <ui:Button name="language-english-button" class="language-option-button" text="">
                         <ui:VisualElement name="language-english-border" class="language-option-border" picking-mode="Ignore" />
                         <ui:VisualElement name="language-english-bg" class="language-option-bg" picking-mode="Ignore" />
                         <ui:VisualElement name="language-english-label-image" class="language-option-label-image language-option-label-image--english" picking-mode="Ignore" />

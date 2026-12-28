@@ -276,6 +276,7 @@ namespace UnityWorld.Tests
             SpecificLocaleSelector fallbackSelector = (SpecificLocaleSelector)settings.StartupSelectors[1];
             Assert.That(fallbackSelector.LocaleId.Code, Is.EqualTo(EnglishLocaleCode));
 
+            Assert.That(settings.DeferInitialization, Is.True);
             Assert.That(settings.Database.AssetProvider.Selected, Is.InstanceOf<AddressablesProvider>());
             string expectedProviderId = typeof(AddressablesProvider).FullName;
 
@@ -288,6 +289,35 @@ namespace UnityWorld.Tests
                 Assert.That(collection.ProviderId, Is.EqualTo(expectedProviderId));
                 Assert.That(collection.GetTable(new LocaleIdentifier(EnglishLocaleCode)), Is.Not.Null);
                 Assert.That(collection.GetTable(new LocaleIdentifier(KoreanLocaleCode)), Is.Not.Null);
+            }
+
+            var requiredUiStringEntries = new (string Key, string English, string Korean)[]
+            {
+                ("Menu.Title", "Menu", "메뉴"),
+                ("Menu.Bgm", "BGM", "배경음"),
+                ("Menu.Sfx", "SFX", "효과음"),
+                ("Menu.Language", "Language", "언어"),
+                ("Common.On", "ON", "켜짐"),
+                ("Common.Off", "OFF", "꺼짐"),
+                ("Language.Title", "Language", "언어"),
+                ("Language.CurrentName", "English", "한국어"),
+                ("Boot.FatalError", "Unable to start the app. Please restart.", "앱을 시작할 수 없습니다. 다시 실행해 주세요.")
+            };
+
+            ResourceTableCollection uiStrings = LocalizationEditorSettings.GetCollection(UiStringsTableName);
+            ResourceTable englishStrings = uiStrings.GetTable(new LocaleIdentifier(EnglishLocaleCode));
+            ResourceTable koreanStrings = uiStrings.GetTable(new LocaleIdentifier(KoreanLocaleCode));
+            for (int i = 0; i < requiredUiStringEntries.Length; i++)
+            {
+                (string key, string expectedEnglish, string expectedKorean) = requiredUiStringEntries[i];
+                Assert.That(
+                    englishStrings.GetEntry<StringEntry>(key)?.Value,
+                    Is.EqualTo(expectedEnglish),
+                    $"Unexpected English '{UiStringsTableName}' value for '{key}'.");
+                Assert.That(
+                    koreanStrings.GetEntry<StringEntry>(key)?.Value,
+                    Is.EqualTo(expectedKorean),
+                    $"Unexpected Korean '{UiStringsTableName}' value for '{key}'.");
             }
 
             AddressableAssetSettings aaSettings = AddressableAssetSettingsDefaultObject.Settings;

@@ -29,7 +29,7 @@ MonoBehaviour:
     m_TableCollectionNameGuid: 00000000000000000000000000000000
   - m_TableCollectionName: UI_Strings
     m_TableCollectionNameGuid: 00000000000000000000000000000000
-  m_DeferInitialization: 0
+  m_DeferInitialization: 1
   references:
     version: 2
     RefIds:

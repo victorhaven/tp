@@ -1,5 +1,6 @@
 using System;
 using Core.Language;
+using Core.Settings;
 using UnityEngine.UIElements;
 using UnityWorld.UI;
 
@@ -9,12 +10,16 @@ namespace UnityWorld.Language
     {
         private readonly WindowStack _windowStack;
         private readonly VisualTreeAsset _languageWindowAsset;
+        private readonly GameSettings _gameSettings;
+        private readonly ILanguageSwitcher _languageSwitcher;
         private VisualElement _openWindowElement;
         private bool _isDisposed;
 
         public LanguageWindowOpener(
             WindowStack windowStack,
-            VisualTreeAsset languageWindowAsset)
+            VisualTreeAsset languageWindowAsset,
+            GameSettings gameSettings,
+            ILanguageSwitcher languageSwitcher)
         {
             _windowStack = windowStack ?? throw new ArgumentNullException(nameof(windowStack));
             if (languageWindowAsset == null)
@@ -23,6 +28,8 @@ namespace UnityWorld.Language
             }
 
             _languageWindowAsset = languageWindowAsset;
+            _gameSettings = gameSettings ?? throw new ArgumentNullException(nameof(gameSettings));
+            _languageSwitcher = languageSwitcher ?? throw new ArgumentNullException(nameof(languageSwitcher));
         }
 
         public void Open()
@@ -39,7 +46,7 @@ namespace UnityWorld.Language
 
             TemplateContainer windowElement = _languageWindowAsset.Instantiate();
             var view = new LanguageWindowView(windowElement, _windowStack);
-            var presenter = new LanguageWindowPresenter(view);
+            var presenter = new LanguageWindowPresenter(view, _gameSettings, _languageSwitcher);
             bool pushed = false;
             try
             {

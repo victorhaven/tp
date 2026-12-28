@@ -19,57 +19,104 @@ namespace Core.Tests
             Assert.Throws<ArgumentNullException>(() => GameSettings.Load(null));
         }
 
-        [TestCase(true, true)]
-        [TestCase(true, false)]
-        [TestCase(false, true)]
-        [TestCase(false, false)]
-        public void Load_InitializesStateFromRepository(bool isBgmEnabled, bool isSfxEnabled)
+        [TestCase(true, true, null, null)]
+        [TestCase(true, false, "en", "en")]
+        [TestCase(false, true, " ko ", "ko")]
+        [TestCase(false, false, "   ", null)]
+        [TestCase(true, true, "", null)]
+        public void Load_InitializesStateAndNormalizesLanguageFromRepository(
+            bool isBgmEnabled,
+            bool isSfxEnabled,
+            string storedLanguageCode,
+            string expectedLanguageCode)
         {
-            var repository = new FakeGameSettingsRepository(new GameSettingsData(isBgmEnabled, isSfxEnabled));
+            var repository = new FakeGameSettingsRepository(
+                new GameSettingsData(isBgmEnabled, isSfxEnabled, storedLanguageCode));
 
             GameSettings settings = GameSettings.Load(repository);
 
             Assert.That(settings.IsBgmEnabled, Is.EqualTo(isBgmEnabled));
             Assert.That(settings.IsSfxEnabled, Is.EqualTo(isSfxEnabled));
+            Assert.That(settings.LanguageCode, Is.EqualTo(expectedLanguageCode));
             Assert.That(repository.SavedSettings.Count, Is.EqualTo(0));
         }
 
         [Test]
-        public void SetBgmEnabled_WhenChanged_SavesUpdatedDataAndRaisesOnlyBgmEvent()
+        public void SetBgmEnabled_WhenChanged_SavesUpdatedDataPreservingLanguageAndRaisesOnlyBgmEvent()
         {
-            var repository = new FakeGameSettingsRepository(new GameSettingsData(isBgmEnabled: true, isSfxEnabled: false));
+            var repository = new FakeGameSettingsRepository(
+                new GameSettingsData(isBgmEnabled: true, isSfxEnabled: false, languageCode: "ko"));
             GameSettings settings = GameSettings.Load(repository);
             var bgmChanges = new List<bool>();
             var sfxChanges = new List<bool>();
+            var languageChanges = new List<string>();
             settings.BgmEnabledChanged += value => bgmChanges.Add(value);
             settings.SfxEnabledChanged += value => sfxChanges.Add(value);
+            settings.LanguageCodeChanged += value => languageChanges.Add(value);
 
             settings.SetBgmEnabled(false);
 
             Assert.That(settings.IsBgmEnabled, Is.False);
             Assert.That(settings.IsSfxEnabled, Is.False);
-            Assert.That(repository.SavedSettings, Is.EqualTo(new[] { new GameSettingsData(isBgmEnabled: false, isSfxEnabled: false) }));
+            Assert.That(settings.LanguageCode, Is.EqualTo("ko"));
+            Assert.That(
+                repository.SavedSettings,
+                Is.EqualTo(new[] { new GameSettingsData(isBgmEnabled: false, isSfxEnabled: false, languageCode: "ko") }));
             Assert.That(bgmChanges, Is.EqualTo(new[] { false }));
             Assert.That(sfxChanges, Is.Empty);
+            Assert.That(languageChanges, Is.Empty);
         }
 
         [Test]
-        public void SetSfxEnabled_WhenChanged_SavesUpdatedDataAndRaisesOnlySfxEvent()
+        public void SetSfxEnabled_WhenChanged_SavesUpdatedDataPreservingLanguageAndRaisesOnlySfxEvent()
         {
-            var repository = new FakeGameSettingsRepository(new GameSettingsData(isBgmEnabled: false, isSfxEnabled: true));
+            var repository = new FakeGameSettingsRepository(
+                new GameSettingsData(isBgmEnabled: false, isSfxEnabled: true, languageCode: "en"));
             GameSettings settings = GameSettings.Load(repository);
             var bgmChanges = new List<bool>();
             var sfxChanges = new List<bool>();
+            var languageChanges = new List<string>();
             settings.BgmEnabledChanged += value => bgmChanges.Add(value);
             settings.SfxEnabledChanged += value => sfxChanges.Add(value);
+            settings.LanguageCodeChanged += value => languageChanges.Add(value);
 
             settings.SetSfxEnabled(false);
 
             Assert.That(settings.IsBgmEnabled, Is.False);
             Assert.That(settings.IsSfxEnabled, Is.False);
-            Assert.That(repository.SavedSettings, Is.EqualTo(new[] { new GameSettingsData(isBgmEnabled: false, isSfxEnabled: false) }));
+            Assert.That(settings.LanguageCode, Is.EqualTo("en"));
+            Assert.That(
+                repository.SavedSettings,
+                Is.EqualTo(new[] { new GameSettingsData(isBgmEnabled: false, isSfxEnabled: false, languageCode: "en") }));
             Assert.That(bgmChanges, Is.Empty);
             Assert.That(sfxChanges, Is.EqualTo(new[] { false }));
+            Assert.That(languageChanges, Is.Empty);
+        }
+
+        [Test]
+        public void SetLanguageCode_WhenChanged_SavesUpdatedDataPreservingAudioAndRaisesOnlyLanguageEvent()
+        {
+            var repository = new FakeGameSettingsRepository(
+                new GameSettingsData(isBgmEnabled: false, isSfxEnabled: true, languageCode: null));
+            GameSettings settings = GameSettings.Load(repository);
+            var bgmChanges = new List<bool>();
+            var sfxChanges = new List<bool>();
+            var languageChanges = new List<string>();
+            settings.BgmEnabledChanged += value => bgmChanges.Add(value);
+            settings.SfxEnabledChanged += value => sfxChanges.Add(value);
+            settings.LanguageCodeChanged += value => languageChanges.Add(value);
+
+            settings.SetLanguageCode(" ko ");
+
+            Assert.That(settings.IsBgmEnabled, Is.False);
+            Assert.That(settings.IsSfxEnabled, Is.True);
+            Assert.That(settings.LanguageCode, Is.EqualTo("ko"));
+            Assert.That(
+                repository.SavedSettings,
+                Is.EqualTo(new[] { new GameSettingsData(isBgmEnabled: false, isSfxEnabled: true, languageCode: "ko") }));
+            Assert.That(bgmChanges, Is.Empty);
+            Assert.That(sfxChanges, Is.Empty);
+            Assert.That(languageChanges, Is.EqualTo(new[] { "ko" }));
         }
 
         [Test]
@@ -98,6 +145,33 @@ namespace Core.Tests
 
             Assert.That(repository.SavedSettings, Is.Empty);
             Assert.That(eventCount, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void SetLanguageCode_WhenUnchanged_DoesNotSaveOrRaiseEvent()
+        {
+            var repository = new FakeGameSettingsRepository(
+                new GameSettingsData(isBgmEnabled: true, isSfxEnabled: true, languageCode: "ko"));
+            GameSettings settings = GameSettings.Load(repository);
+            int eventCount = 0;
+            settings.LanguageCodeChanged += _ => eventCount++;
+
+            settings.SetLanguageCode(" ko ");
+
+            Assert.That(repository.SavedSettings, Is.Empty);
+            Assert.That(eventCount, Is.EqualTo(0));
+        }
+
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase("   ")]
+        public void SetLanguageCode_NullOrWhitespace_ThrowsArgumentException(string languageCode)
+        {
+            var repository = new FakeGameSettingsRepository(GameSettingsData.Default);
+            GameSettings settings = GameSettings.Load(repository);
+
+            Assert.Throws<ArgumentException>(() => settings.SetLanguageCode(languageCode));
+            Assert.That(repository.SavedSettings, Is.Empty);
         }
 
         private sealed class FakeGameSettingsRepository : IGameSettingsRepository

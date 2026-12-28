@@ -16,7 +16,79 @@ MonoBehaviour:
   m_SharedData: {fileID: 11400000, guid: 57189df2ff5ffaa5ab14ffa627535b27, type: 2}
   m_Metadata:
     m_Items: []
-  m_Entries: []
+  m_Entries:
+  - rid: 797114682596131119
+  - rid: 797114682596131121
+  - rid: 797114682596131122
+  - rid: 797114682596131123
+  - rid: 797114682596131124
+  - rid: 797114682596131125
+  - rid: 797114682596131126
+  - rid: 797114682596131127
+  - rid: 797114682596131128
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 797114682596131119
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 7962978762752
+        m_Metadata:
+          m_Items: []
+        m_Value: English
+    - rid: 797114682596131121
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12324992008192
+        m_Metadata:
+          m_Items: []
+        m_Value: Menu
+    - rid: 797114682596131122
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12324996202496
+        m_Metadata:
+          m_Items: []
+        m_Value: BGM
+    - rid: 797114682596131123
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12324996202497
+        m_Metadata:
+          m_Items: []
+        m_Value: SFX
+    - rid: 797114682596131124
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12324996202498
+        m_Metadata:
+          m_Items: []
+        m_Value: Language
+    - rid: 797114682596131125
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12324996202499
+        m_Metadata:
+          m_Items: []
+        m_Value: ON
+    - rid: 797114682596131126
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12324996202500
+        m_Metadata:
+          m_Items: []
+        m_Value: OFF
+    - rid: 797114682596131127
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12324996202501
+        m_Metadata:
+          m_Items: []
+        m_Value: Language
+    - rid: 797114682596131128
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12324996202502
+        m_Metadata:
+          m_Items: []
+        m_Value: Unable to start the app. Please restart.

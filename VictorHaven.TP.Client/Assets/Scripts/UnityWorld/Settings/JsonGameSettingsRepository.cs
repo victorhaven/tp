@@ -9,7 +9,7 @@ namespace UnityWorld.Settings
     public sealed class JsonGameSettingsRepository : IGameSettingsRepository
     {
         public const string DefaultFileName = "game-settings.json";
-        public const int CurrentSchemaVersion = 1;
+        public const int CurrentSchemaVersion = 2;
 
         private readonly string _filePath;
         private readonly Core.Logging.ILogger _logger;
@@ -36,14 +36,19 @@ namespace UnityWorld.Settings
             {
                 string json = File.ReadAllText(_filePath, Encoding.UTF8);
                 PersistedGameSettings persisted = JsonUtility.FromJson<PersistedGameSettings>(json);
-                if (persisted == null || persisted.schemaVersion != CurrentSchemaVersion)
+                if (persisted == null || persisted.schemaVersion < 1 || persisted.schemaVersion > CurrentSchemaVersion)
                 {
                     _logger.LogWarning(
                         $"Game settings at '{_filePath}' have missing or unsupported schema version. Using defaults.");
                     return GameSettingsData.Default;
                 }
 
-                return new GameSettingsData(persisted.isBgmEnabled, persisted.isSfxEnabled);
+                if (persisted.schemaVersion == 1)
+                {
+                    return new GameSettingsData(persisted.isBgmEnabled, persisted.isSfxEnabled, languageCode: null);
+                }
+
+                return new GameSettingsData(persisted.isBgmEnabled, persisted.isSfxEnabled, persisted.languageCode);
             }
             catch (Exception exception) when (
                 exception is IOException
@@ -62,7 +67,8 @@ namespace UnityWorld.Settings
             {
                 schemaVersion = CurrentSchemaVersion,
                 isBgmEnabled = settings.IsBgmEnabled,
-                isSfxEnabled = settings.IsSfxEnabled
+                isSfxEnabled = settings.IsSfxEnabled,
+                languageCode = settings.LanguageCode ?? string.Empty
             };
 
             string json = JsonUtility.ToJson(persisted);
@@ -127,10 +133,11 @@ namespace UnityWorld.Settings
         [Serializable]
         private sealed class PersistedGameSettings
         {
-            // Why: Default to 0 so payloads missing schemaVersion (e.g., "{}") fail validation instead of matching version 1.
+            // Why: Default to 0 so payloads missing schemaVersion (e.g., "{}") fail validation instead of matching a valid schema version.
             public int schemaVersion;
             public bool isBgmEnabled = true;
             public bool isSfxEnabled = true;
+            public string languageCode = string.Empty;
         }
     }
 }

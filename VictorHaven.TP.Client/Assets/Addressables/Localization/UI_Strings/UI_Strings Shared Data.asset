@@ -16,7 +16,52 @@ MonoBehaviour:
   m_TableCollectionNameGuid: ccf5c1db9ce588e3ca48672b2b023611
   m_KeyGenerator:
     rid: 797114682596131115
-  m_Entries: []
+  m_Entries:
+  - m_Id: 7962978762752
+    m_Key: Language.CurrentName
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12324992008192
+    m_Key: Menu.Title
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12324996202496
+    m_Key: Menu.Bgm
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12324996202497
+    m_Key: Menu.Sfx
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12324996202498
+    m_Key: Menu.Language
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12324996202499
+    m_Key: Common.On
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12324996202500
+    m_Key: Common.Off
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12324996202501
+    m_Key: Language.Title
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 12324996202502
+    m_Key: Boot.FatalError
+    m_Flags: 0
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   references:

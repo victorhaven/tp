@@ -71,7 +71,11 @@ namespace UnityWorld.Title
                 _sfxPlayer,
                 _defaultButtonClickClip);
 
-            _languageWindowOpener = new LanguageWindowOpener(_windowStack, _languageWindowAsset);
+            _languageWindowOpener = new LanguageWindowOpener(
+                _windowStack,
+                _languageWindowAsset,
+                _gameSettings,
+                sessionContext.LanguageSwitcher);
             _menuWindowOpener = new MenuWindowOpener(
                 _windowStack,
                 _menuWindowAsset,

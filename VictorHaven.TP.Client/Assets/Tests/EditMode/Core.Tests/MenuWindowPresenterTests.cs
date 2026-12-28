@@ -43,7 +43,7 @@ namespace Core.Tests
         public void Enter_SynchronizesInitialGameSettingsState(bool isBgmEnabled, bool isSfxEnabled)
         {
             var fakeView = new FakeMenuWindowView();
-            GameSettings gameSettings = CreateGameSettings(new GameSettingsData(isBgmEnabled, isSfxEnabled));
+            GameSettings gameSettings = CreateGameSettings(new GameSettingsData(isBgmEnabled, isSfxEnabled, languageCode: null));
             var languageWindowOpener = new FakeLanguageWindowOpener();
             using var presenter = new MenuWindowPresenter(fakeView, gameSettings, languageWindowOpener);
 
@@ -91,8 +91,8 @@ namespace Core.Tests
                 repository.SavedSettings,
                 Is.EqualTo(new[]
                 {
-                    new GameSettingsData(isBgmEnabled: false, isSfxEnabled: true),
-                    new GameSettingsData(isBgmEnabled: false, isSfxEnabled: false)
+                    new GameSettingsData(isBgmEnabled: false, isSfxEnabled: true, languageCode: null),
+                    new GameSettingsData(isBgmEnabled: false, isSfxEnabled: false, languageCode: null)
                 }));
         }
 

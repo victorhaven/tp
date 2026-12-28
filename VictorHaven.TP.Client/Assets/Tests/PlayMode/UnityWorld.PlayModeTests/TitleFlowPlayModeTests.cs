@@ -326,6 +326,10 @@ namespace UnityWorld.PlayModeTests
 
             SendPointerClick(koreanButton, koreanButton.worldBound.center);
             yield return null;
+            Assert.That(windowStackContainer.Q<VisualElement>("language-window-root"), Is.Not.Null);
+            Assert.That(koreanButton.ClassListContains("language-option-button--selected"), Is.True);
+            Assert.That(englishButton.ClassListContains("language-option-button--selected"), Is.False);
+
             SendPointerClick(englishButton, englishButton.worldBound.center);
             yield return null;
             Assert.That(windowStackContainer.Q<VisualElement>("language-window-root"), Is.Not.Null);
@@ -372,6 +376,92 @@ namespace UnityWorld.PlayModeTests
         }
 
         [UnityTest]
+        public IEnumerator LanguageWindowSelection_UpdatesCheckmarkSwitchesLocaleAndPersistsAcrossRestart()
+        {
+            TitleSceneContext firstLaunch = null;
+            yield return BootToTitle(result => firstLaunch = result);
+
+            Locale expectedStartupLocale = LocalizationSettings.Instance.EvaluateStartupLocale();
+            Assert.That(expectedStartupLocale, Is.Not.Null);
+            Assert.That(LocalizationSettings.SelectedLocale.Code, Is.EqualTo(expectedStartupLocale.Code));
+
+            VisualElement firstWindowStack = firstLaunch.WindowStackDocument.rootVisualElement;
+            Label firstMenuLanguageLabel = null;
+            Button firstEnglishButton = null;
+            Button firstKoreanButton = null;
+            yield return OpenMenuAndLanguageWindow(
+                firstLaunch,
+                label => firstMenuLanguageLabel = label,
+                en => firstEnglishButton = en,
+                ko => firstKoreanButton = ko);
+
+            yield return WaitForLocalizedUiTexts(firstWindowStack, expectedStartupLocale.Code == KoreanLocaleCode);
+            Assert.That(
+                firstEnglishButton.ClassListContains("language-option-button--selected"),
+                Is.EqualTo(expectedStartupLocale.Code == EnglishLocaleCode));
+            Assert.That(
+                firstKoreanButton.ClassListContains("language-option-button--selected"),
+                Is.EqualTo(expectedStartupLocale.Code == KoreanLocaleCode));
+
+            SendPointerClick(firstKoreanButton, firstKoreanButton.worldBound.center);
+            yield return null;
+            Assert.That(firstWindowStack.Q<VisualElement>("language-window-root"), Is.Not.Null);
+            Assert.That(LocalizationSettings.SelectedLocale.Code, Is.EqualTo(KoreanLocaleCode));
+            Assert.That(firstKoreanButton.ClassListContains("language-option-button--selected"), Is.True);
+            Assert.That(firstEnglishButton.ClassListContains("language-option-button--selected"), Is.False);
+            yield return WaitForLocalizedUiTexts(firstWindowStack, isKorean: true);
+            yield return WaitForFontAsset(new[] { firstMenuLanguageLabel }, KoreanFontAssetName);
+
+            yield return DestroyActiveStarter();
+
+            TitleSceneContext secondLaunch = null;
+            yield return BootToTitle(result => secondLaunch = result);
+            Assert.That(LocalizationSettings.SelectedLocale.Code, Is.EqualTo(KoreanLocaleCode));
+
+            VisualElement secondWindowStack = secondLaunch.WindowStackDocument.rootVisualElement;
+            Label secondMenuLanguageLabel = null;
+            Button secondEnglishButton = null;
+            Button secondKoreanButton = null;
+            yield return OpenMenuAndLanguageWindow(
+                secondLaunch,
+                label => secondMenuLanguageLabel = label,
+                en => secondEnglishButton = en,
+                ko => secondKoreanButton = ko);
+            yield return WaitForLocalizedUiTexts(secondWindowStack, isKorean: true);
+            yield return WaitForFontAsset(new[] { secondMenuLanguageLabel }, KoreanFontAssetName);
+            Assert.That(secondKoreanButton.ClassListContains("language-option-button--selected"), Is.True);
+            Assert.That(secondEnglishButton.ClassListContains("language-option-button--selected"), Is.False);
+
+            SendPointerClick(secondEnglishButton, secondEnglishButton.worldBound.center);
+            yield return null;
+            Assert.That(LocalizationSettings.SelectedLocale.Code, Is.EqualTo(EnglishLocaleCode));
+            Assert.That(secondEnglishButton.ClassListContains("language-option-button--selected"), Is.True);
+            Assert.That(secondKoreanButton.ClassListContains("language-option-button--selected"), Is.False);
+            yield return WaitForLocalizedUiTexts(secondWindowStack, isKorean: false);
+            yield return WaitForFontAsset(new[] { secondMenuLanguageLabel }, EnglishFontAssetName);
+
+            yield return DestroyActiveStarter();
+
+            TitleSceneContext thirdLaunch = null;
+            yield return BootToTitle(result => thirdLaunch = result);
+            Assert.That(LocalizationSettings.SelectedLocale.Code, Is.EqualTo(EnglishLocaleCode));
+
+            VisualElement thirdWindowStack = thirdLaunch.WindowStackDocument.rootVisualElement;
+            Label thirdMenuLanguageLabel = null;
+            Button thirdEnglishButton = null;
+            Button thirdKoreanButton = null;
+            yield return OpenMenuAndLanguageWindow(
+                thirdLaunch,
+                label => thirdMenuLanguageLabel = label,
+                en => thirdEnglishButton = en,
+                ko => thirdKoreanButton = ko);
+            yield return WaitForLocalizedUiTexts(thirdWindowStack, isKorean: false);
+            yield return WaitForFontAsset(new[] { thirdMenuLanguageLabel }, EnglishFontAssetName);
+            Assert.That(thirdEnglishButton.ClassListContains("language-option-button--selected"), Is.True);
+            Assert.That(thirdKoreanButton.ClassListContains("language-option-button--selected"), Is.False);
+        }
+
+        [UnityTest]
         public IEnumerator LocalizedFontAsset_SwitchesBetweenEnglishAndKoreanFontsAtRuntime()
         {
             TitleSceneContext context = null;
@@ -413,10 +503,7 @@ namespace UnityWorld.PlayModeTests
 
                 LocalizationSettings.SelectedLocale = koreanLocale;
                 yield return WaitForFontAsset(targets, KoreanFontAssetName);
-
-                languageTitleLabel.text = "언어 설정";
-                yield return null;
-                yield return null;
+                yield return WaitForLabelText(languageTitleLabel, "언어");
                 Assert.That(languageTitleLabel.resolvedStyle.unityFontDefinition.fontAsset.name, Is.EqualTo(KoreanFontAssetName));
 
                 LocalizationSettings.SelectedLocale = englishLocale;
@@ -429,6 +516,80 @@ namespace UnityWorld.PlayModeTests
                     LocalizationSettings.SelectedLocale = originalLocale;
                 }
             }
+        }
+
+        private static IEnumerator OpenMenuAndLanguageWindow(
+            TitleSceneContext context,
+            System.Action<Label> onMenuLanguageLabel,
+            System.Action<Button> onEnglishButton,
+            System.Action<Button> onKoreanButton)
+        {
+            Button menuButton = context.TitleView.GetComponent<UIDocument>().rootVisualElement.Q<Button>("menu-button");
+            Assert.That(menuButton, Is.Not.Null);
+            SendPointerClick(menuButton, menuButton.worldBound.center);
+            yield return null;
+
+            VisualElement windowStackRoot = context.WindowStackDocument.rootVisualElement;
+            Button menuLanguageButton = windowStackRoot.Q<Button>("language-button");
+            Label menuLanguageLabel = windowStackRoot.Q<Label>("language-button-label");
+            Assert.That(menuLanguageButton, Is.Not.Null);
+            Assert.That(menuLanguageLabel, Is.Not.Null);
+            SendPointerClick(menuLanguageButton, menuLanguageButton.worldBound.center);
+            yield return null;
+
+            Button englishButton = windowStackRoot.Q<Button>("language-english-button");
+            Button koreanButton = windowStackRoot.Q<Button>("language-korean-button");
+            Assert.That(englishButton, Is.Not.Null);
+            Assert.That(koreanButton, Is.Not.Null);
+
+            onMenuLanguageLabel(menuLanguageLabel);
+            onEnglishButton(englishButton);
+            onKoreanButton(koreanButton);
+        }
+
+        private static IEnumerator WaitForLocalizedUiTexts(VisualElement windowStackRoot, bool isKorean)
+        {
+            var expected = new (string LabelName, string Text)[]
+            {
+                ("menu-window-title-label", isKorean ? "메뉴" : "Menu"),
+                ("bgm-label", isKorean ? "배경음" : "BGM"),
+                ("bgm-toggle-on-label", isKorean ? "켜짐" : "ON"),
+                ("bgm-toggle-off-label", isKorean ? "꺼짐" : "OFF"),
+                ("sfx-label", isKorean ? "효과음" : "SFX"),
+                ("sfx-toggle-on-label", isKorean ? "켜짐" : "ON"),
+                ("sfx-toggle-off-label", isKorean ? "꺼짐" : "OFF"),
+                ("language-label", isKorean ? "언어" : "Language"),
+                ("language-button-label", isKorean ? "한국어" : "English"),
+                ("language-window-title-label", isKorean ? "언어" : "Language")
+            };
+
+            for (int i = 0; i < expected.Length; i++)
+            {
+                Label label = windowStackRoot.Q<Label>(expected[i].LabelName);
+                Assert.That(label, Is.Not.Null, $"Missing label '{expected[i].LabelName}'.");
+                yield return WaitForLabelText(label, expected[i].Text);
+            }
+        }
+
+        private static IEnumerator WaitForLabelText(Label label, string expectedText)
+        {
+            float deadline = Time.realtimeSinceStartup + FontSwitchTimeoutSeconds;
+            while (true)
+            {
+                if (label.text == expectedText)
+                {
+                    yield break;
+                }
+
+                if (Time.realtimeSinceStartup >= deadline)
+                {
+                    break;
+                }
+
+                yield return null;
+            }
+
+            Assert.Fail($"Timed out waiting for label '{label.name}' text '{expectedText}'. Actual: '{label.text}'.");
         }
 
         private static IEnumerator WaitForFontAsset(Label[] labels, string expectedFontAssetName)
