@@ -15,7 +15,7 @@
 
 ## 3. Tooling & Context Efficiency
 
-* **Unity CLI First**: Use `unity` CLI (`unity recompile`, `unity test`, `unity cmd`, `unity status`) by default. `.agents/mcp_config.json` keeps Unity MCP disabled to avoid per-turn prompt token overhead; copy `.agents/mcp_config.unity.json` into `.agents/mcp_config.json` only when a task specifically requires MCP-only capabilities, then restore `{ "mcpServers": {} }` immediately after.
+* **Unity CLI Only**: Use `unity` CLI (`unity recompile`, `unity test`, `unity cmd`, `unity status`) for all Unity Editor operations; Unity MCP is not used.
 * **Search Exclusions**: Exclude `VictorHaven.TP.Client/Assets/Layer Lab/` (15,600+ vendor files) from broad searches and scans.
 * **Session Hygiene**: After completing a feature unit or accumulating Game View screenshot captures, recommend `/compact` or a fresh session so images and prior logs are not resent every turn.
 
