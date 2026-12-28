@@ -1,6 +1,7 @@
 using System;
-using Core.Settings;
+using Core.Language;
 using Core.Menu;
+using Core.Settings;
 using UnityEngine.UIElements;
 using UnityWorld.UI;
 
@@ -11,13 +12,15 @@ namespace UnityWorld.Menu
         private readonly WindowStack _windowStack;
         private readonly VisualTreeAsset _menuWindowAsset;
         private readonly GameSettings _gameSettings;
+        private readonly ILanguageWindowOpener _languageWindowOpener;
         private VisualElement _openWindowElement;
         private bool _isDisposed;
 
         public MenuWindowOpener(
             WindowStack windowStack,
             VisualTreeAsset menuWindowAsset,
-            GameSettings gameSettings)
+            GameSettings gameSettings,
+            ILanguageWindowOpener languageWindowOpener)
         {
             _windowStack = windowStack ?? throw new ArgumentNullException(nameof(windowStack));
             if (menuWindowAsset == null)
@@ -27,6 +30,7 @@ namespace UnityWorld.Menu
 
             _menuWindowAsset = menuWindowAsset;
             _gameSettings = gameSettings ?? throw new ArgumentNullException(nameof(gameSettings));
+            _languageWindowOpener = languageWindowOpener ?? throw new ArgumentNullException(nameof(languageWindowOpener));
         }
 
         public void Open()
@@ -43,7 +47,7 @@ namespace UnityWorld.Menu
 
             TemplateContainer windowElement = _menuWindowAsset.Instantiate();
             var view = new MenuWindowView(windowElement, _windowStack);
-            var presenter = new MenuWindowPresenter(view, _gameSettings);
+            var presenter = new MenuWindowPresenter(view, _gameSettings, _languageWindowOpener);
             bool pushed = false;
             try
             {

@@ -1,4 +1,5 @@
 using System;
+using Core.Language;
 using Core.Settings;
 
 namespace Core.Menu
@@ -7,13 +8,18 @@ namespace Core.Menu
     {
         private readonly IMenuWindowView _view;
         private readonly GameSettings _gameSettings;
+        private readonly ILanguageWindowOpener _languageWindowOpener;
         private bool _isEntered;
         private bool _isDisposed;
 
-        public MenuWindowPresenter(IMenuWindowView view, GameSettings gameSettings)
+        public MenuWindowPresenter(
+            IMenuWindowView view,
+            GameSettings gameSettings,
+            ILanguageWindowOpener languageWindowOpener)
         {
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _gameSettings = gameSettings ?? throw new ArgumentNullException(nameof(gameSettings));
+            _languageWindowOpener = languageWindowOpener ?? throw new ArgumentNullException(nameof(languageWindowOpener));
         }
 
         public void Enter()
@@ -32,6 +38,7 @@ namespace Core.Menu
             _view.SetSfxEnabled(_gameSettings.IsSfxEnabled);
             _view.BgmToggleChanged += OnBgmToggleChanged;
             _view.SfxToggleChanged += OnSfxToggleChanged;
+            _view.LanguageButtonClicked += OnLanguageButtonClicked;
             _view.CloseButtonClicked += OnCloseButtonClicked;
             _gameSettings.BgmEnabledChanged += OnBgmEnabledChanged;
             _gameSettings.SfxEnabledChanged += OnSfxEnabledChanged;
@@ -49,6 +56,7 @@ namespace Core.Menu
             {
                 _view.BgmToggleChanged -= OnBgmToggleChanged;
                 _view.SfxToggleChanged -= OnSfxToggleChanged;
+                _view.LanguageButtonClicked -= OnLanguageButtonClicked;
                 _view.CloseButtonClicked -= OnCloseButtonClicked;
                 _gameSettings.BgmEnabledChanged -= OnBgmEnabledChanged;
                 _gameSettings.SfxEnabledChanged -= OnSfxEnabledChanged;
@@ -76,6 +84,11 @@ namespace Core.Menu
         private void OnSfxEnabledChanged(bool isEnabled)
         {
             _view.SetSfxEnabled(isEnabled);
+        }
+
+        private void OnLanguageButtonClicked()
+        {
+            _languageWindowOpener.Open();
         }
 
         private void OnCloseButtonClicked()

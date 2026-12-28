@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Core.Language;
 using Core.Menu;
 using Core.Settings;
 using NUnit.Framework;
@@ -12,16 +13,27 @@ namespace Core.Tests
         public void Constructor_NullView_ThrowsArgumentNullException()
         {
             GameSettings gameSettings = CreateGameSettings(GameSettingsData.Default);
+            var languageWindowOpener = new FakeLanguageWindowOpener();
 
-            Assert.Throws<ArgumentNullException>(() => new MenuWindowPresenter(null, gameSettings));
+            Assert.Throws<ArgumentNullException>(() => new MenuWindowPresenter(null, gameSettings, languageWindowOpener));
         }
 
         [Test]
         public void Constructor_NullGameSettings_ThrowsArgumentNullException()
         {
             var fakeView = new FakeMenuWindowView();
+            var languageWindowOpener = new FakeLanguageWindowOpener();
 
-            Assert.Throws<ArgumentNullException>(() => new MenuWindowPresenter(fakeView, null));
+            Assert.Throws<ArgumentNullException>(() => new MenuWindowPresenter(fakeView, null, languageWindowOpener));
+        }
+
+        [Test]
+        public void Constructor_NullLanguageWindowOpener_ThrowsArgumentNullException()
+        {
+            var fakeView = new FakeMenuWindowView();
+            GameSettings gameSettings = CreateGameSettings(GameSettingsData.Default);
+
+            Assert.Throws<ArgumentNullException>(() => new MenuWindowPresenter(fakeView, gameSettings, null));
         }
 
         [TestCase(true, true)]
@@ -32,7 +44,8 @@ namespace Core.Tests
         {
             var fakeView = new FakeMenuWindowView();
             GameSettings gameSettings = CreateGameSettings(new GameSettingsData(isBgmEnabled, isSfxEnabled));
-            using var presenter = new MenuWindowPresenter(fakeView, gameSettings);
+            var languageWindowOpener = new FakeLanguageWindowOpener();
+            using var presenter = new MenuWindowPresenter(fakeView, gameSettings, languageWindowOpener);
 
             presenter.Enter();
 
@@ -45,7 +58,8 @@ namespace Core.Tests
         {
             var fakeView = new FakeMenuWindowView();
             GameSettings gameSettings = CreateGameSettings(GameSettingsData.Default);
-            using var presenter = new MenuWindowPresenter(fakeView, gameSettings);
+            var languageWindowOpener = new FakeLanguageWindowOpener();
+            using var presenter = new MenuWindowPresenter(fakeView, gameSettings, languageWindowOpener);
 
             presenter.Enter();
             presenter.Enter();
@@ -54,6 +68,7 @@ namespace Core.Tests
             Assert.That(fakeView.SfxUpdates.Count, Is.EqualTo(1));
             Assert.That(fakeView.BgmToggleSubscriberCount, Is.EqualTo(1));
             Assert.That(fakeView.SfxToggleSubscriberCount, Is.EqualTo(1));
+            Assert.That(fakeView.LanguageButtonSubscriberCount, Is.EqualTo(1));
             Assert.That(fakeView.CloseButtonSubscriberCount, Is.EqualTo(1));
         }
 
@@ -63,7 +78,8 @@ namespace Core.Tests
             var fakeView = new FakeMenuWindowView();
             var repository = new FakeGameSettingsRepository(GameSettingsData.Default);
             var gameSettings = GameSettings.Load(repository);
-            using var presenter = new MenuWindowPresenter(fakeView, gameSettings);
+            var languageWindowOpener = new FakeLanguageWindowOpener();
+            using var presenter = new MenuWindowPresenter(fakeView, gameSettings, languageWindowOpener);
             presenter.Enter();
 
             fakeView.ChangeBgmToggle(false);
@@ -85,7 +101,8 @@ namespace Core.Tests
         {
             var fakeView = new FakeMenuWindowView();
             GameSettings gameSettings = CreateGameSettings(GameSettingsData.Default);
-            using var presenter = new MenuWindowPresenter(fakeView, gameSettings);
+            var languageWindowOpener = new FakeLanguageWindowOpener();
+            using var presenter = new MenuWindowPresenter(fakeView, gameSettings, languageWindowOpener);
             presenter.Enter();
 
             gameSettings.SetBgmEnabled(false);
@@ -96,11 +113,26 @@ namespace Core.Tests
         }
 
         [Test]
+        public void LanguageButtonClicked_AfterEnter_OpensLanguageWindow()
+        {
+            var fakeView = new FakeMenuWindowView();
+            GameSettings gameSettings = CreateGameSettings(GameSettingsData.Default);
+            var languageWindowOpener = new FakeLanguageWindowOpener();
+            using var presenter = new MenuWindowPresenter(fakeView, gameSettings, languageWindowOpener);
+            presenter.Enter();
+
+            fakeView.ClickLanguageButton();
+
+            Assert.That(languageWindowOpener.OpenCallCount, Is.EqualTo(1));
+        }
+
+        [Test]
         public void CloseButtonClicked_AfterEnter_ClosesViewOnce()
         {
             var fakeView = new FakeMenuWindowView();
             GameSettings gameSettings = CreateGameSettings(GameSettingsData.Default);
-            using var presenter = new MenuWindowPresenter(fakeView, gameSettings);
+            var languageWindowOpener = new FakeLanguageWindowOpener();
+            using var presenter = new MenuWindowPresenter(fakeView, gameSettings, languageWindowOpener);
             presenter.Enter();
 
             fakeView.ClickCloseButton();
@@ -113,11 +145,13 @@ namespace Core.Tests
         {
             var fakeView = new FakeMenuWindowView();
             GameSettings gameSettings = CreateGameSettings(GameSettingsData.Default);
-            var presenter = new MenuWindowPresenter(fakeView, gameSettings);
+            var languageWindowOpener = new FakeLanguageWindowOpener();
+            var presenter = new MenuWindowPresenter(fakeView, gameSettings, languageWindowOpener);
 
             Assert.DoesNotThrow(presenter.Dispose);
             Assert.That(fakeView.BgmToggleSubscriberCount, Is.EqualTo(0));
             Assert.That(fakeView.SfxToggleSubscriberCount, Is.EqualTo(0));
+            Assert.That(fakeView.LanguageButtonSubscriberCount, Is.EqualTo(0));
             Assert.That(fakeView.CloseButtonSubscriberCount, Is.EqualTo(0));
             Assert.Throws<ObjectDisposedException>(presenter.Enter);
         }
@@ -127,17 +161,21 @@ namespace Core.Tests
         {
             var fakeView = new FakeMenuWindowView();
             GameSettings gameSettings = CreateGameSettings(GameSettingsData.Default);
-            var presenter = new MenuWindowPresenter(fakeView, gameSettings);
+            var languageWindowOpener = new FakeLanguageWindowOpener();
+            var presenter = new MenuWindowPresenter(fakeView, gameSettings, languageWindowOpener);
             presenter.Enter();
 
             presenter.Dispose();
             presenter.Dispose();
             gameSettings.SetBgmEnabled(false);
             gameSettings.SetSfxEnabled(false);
+            fakeView.ClickLanguageButton();
 
             Assert.That(fakeView.BgmToggleSubscriberCount, Is.EqualTo(0));
             Assert.That(fakeView.SfxToggleSubscriberCount, Is.EqualTo(0));
+            Assert.That(fakeView.LanguageButtonSubscriberCount, Is.EqualTo(0));
             Assert.That(fakeView.CloseButtonSubscriberCount, Is.EqualTo(0));
+            Assert.That(languageWindowOpener.OpenCallCount, Is.EqualTo(0));
             Assert.That(fakeView.BgmUpdates, Is.EqualTo(new[] { true }));
             Assert.That(fakeView.SfxUpdates, Is.EqualTo(new[] { true }));
             Assert.Throws<ObjectDisposedException>(presenter.Enter);
@@ -170,10 +208,21 @@ namespace Core.Tests
             }
         }
 
+        private sealed class FakeLanguageWindowOpener : ILanguageWindowOpener
+        {
+            public int OpenCallCount { get; private set; }
+
+            public void Open()
+            {
+                OpenCallCount++;
+            }
+        }
+
         private sealed class FakeMenuWindowView : IMenuWindowView
         {
             private Action<bool> _bgmToggleChanged;
             private Action<bool> _sfxToggleChanged;
+            private Action _languageButtonClicked;
             private Action _closeButtonClicked;
 
             public List<bool> BgmUpdates { get; } = new List<bool>();
@@ -181,6 +230,7 @@ namespace Core.Tests
             public int CloseCallCount { get; private set; }
             public int BgmToggleSubscriberCount => _bgmToggleChanged?.GetInvocationList().Length ?? 0;
             public int SfxToggleSubscriberCount => _sfxToggleChanged?.GetInvocationList().Length ?? 0;
+            public int LanguageButtonSubscriberCount => _languageButtonClicked?.GetInvocationList().Length ?? 0;
             public int CloseButtonSubscriberCount => _closeButtonClicked?.GetInvocationList().Length ?? 0;
 
             public event Action<bool> BgmToggleChanged
@@ -193,6 +243,12 @@ namespace Core.Tests
             {
                 add => _sfxToggleChanged += value;
                 remove => _sfxToggleChanged -= value;
+            }
+
+            public event Action LanguageButtonClicked
+            {
+                add => _languageButtonClicked += value;
+                remove => _languageButtonClicked -= value;
             }
 
             public event Action CloseButtonClicked
@@ -224,6 +280,11 @@ namespace Core.Tests
             public void ChangeSfxToggle(bool isEnabled)
             {
                 _sfxToggleChanged?.Invoke(isEnabled);
+            }
+
+            public void ClickLanguageButton()
+            {
+                _languageButtonClicked?.Invoke();
             }
 
             public void ClickCloseButton()

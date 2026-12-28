@@ -9,17 +9,20 @@ namespace UnityWorld.Menu
     {
         private const string BgmToggleName = "bgm-toggle";
         private const string SfxToggleName = "sfx-toggle";
+        private const string LanguageButtonName = "language-button";
         private const string CloseButtonName = "close-button";
 
         private readonly VisualElement _rootElement;
         private readonly WindowStack _windowStack;
         private readonly Toggle _bgmToggle;
         private readonly Toggle _sfxToggle;
+        private readonly Button _languageButton;
         private readonly Button _closeButton;
         private bool _isDisposed;
 
         public event Action<bool> BgmToggleChanged;
         public event Action<bool> SfxToggleChanged;
+        public event Action LanguageButtonClicked;
         public event Action CloseButtonClicked;
 
         public MenuWindowView(VisualElement rootElement, WindowStack windowStack)
@@ -30,11 +33,14 @@ namespace UnityWorld.Menu
                 ?? throw new InvalidOperationException($"Missing required UXML element '{BgmToggleName}'.");
             _sfxToggle = _rootElement.Q<Toggle>(SfxToggleName)
                 ?? throw new InvalidOperationException($"Missing required UXML element '{SfxToggleName}'.");
+            _languageButton = _rootElement.Q<Button>(LanguageButtonName)
+                ?? throw new InvalidOperationException($"Missing required UXML element '{LanguageButtonName}'.");
             _closeButton = _rootElement.Q<Button>(CloseButtonName)
                 ?? throw new InvalidOperationException($"Missing required UXML element '{CloseButtonName}'.");
 
             _bgmToggle.RegisterValueChangedCallback(OnBgmToggleValueChanged);
             _sfxToggle.RegisterValueChangedCallback(OnSfxToggleValueChanged);
+            _languageButton.clicked += OnLanguageButtonClicked;
             _closeButton.clicked += OnCloseButtonClicked;
         }
 
@@ -62,6 +68,7 @@ namespace UnityWorld.Menu
 
             _bgmToggle.UnregisterValueChangedCallback(OnBgmToggleValueChanged);
             _sfxToggle.UnregisterValueChangedCallback(OnSfxToggleValueChanged);
+            _languageButton.clicked -= OnLanguageButtonClicked;
             _closeButton.clicked -= OnCloseButtonClicked;
             _isDisposed = true;
         }
@@ -74,6 +81,11 @@ namespace UnityWorld.Menu
         private void OnSfxToggleValueChanged(ChangeEvent<bool> changeEvent)
         {
             SfxToggleChanged?.Invoke(changeEvent.newValue);
+        }
+
+        private void OnLanguageButtonClicked()
+        {
+            LanguageButtonClicked?.Invoke();
         }
 
         private void OnCloseButtonClicked()

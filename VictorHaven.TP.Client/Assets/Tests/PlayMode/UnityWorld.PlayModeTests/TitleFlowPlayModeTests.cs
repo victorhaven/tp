@@ -108,8 +108,8 @@ namespace UnityWorld.PlayModeTests
                 Assert.That(context.SfxAudioSource.isPlaying, Is.True);
 
                 VisualElement menuWindowRoot = windowStackRoot.Q<VisualElement>("menu-window-root");
-                Button closeButton = windowStackRoot.Q<Button>("close-button");
                 Assert.That(menuWindowRoot, Is.Not.Null);
+                Button closeButton = menuWindowRoot.Q<Button>("close-button");
                 Assert.That(closeButton, Is.Not.Null);
                 Assert.That(dimBackdrop.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
 
@@ -240,6 +240,122 @@ namespace UnityWorld.PlayModeTests
             VisualElement thirdWindowStackRoot = thirdLaunch.WindowStackDocument.rootVisualElement;
             Assert.That(thirdWindowStackRoot.Q<Toggle>("bgm-toggle").value, Is.True);
             Assert.That(thirdWindowStackRoot.Q<Toggle>("sfx-toggle").value, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator MenuLanguageButton_OpensLanguageWindowAboveDimBlockingBehindWindowAndCloses()
+        {
+            TitleSceneContext context = null;
+            yield return BootToTitle(result => context = result);
+
+            Button menuButton = context.TitleView.GetComponent<UIDocument>().rootVisualElement.Q<Button>("menu-button");
+            VisualElement windowStackRoot = context.WindowStackDocument.rootVisualElement;
+            VisualElement windowStackContainer = windowStackRoot.Q<VisualElement>("window-stack-root");
+            VisualElement dimBackdrop = windowStackContainer.Q<VisualElement>("window-stack-dim");
+
+            SendPointerClick(menuButton, menuButton.worldBound.center);
+            yield return null;
+
+            VisualElement menuWindowRoot = windowStackContainer.Q<VisualElement>("menu-window-root");
+            Assert.That(menuWindowRoot, Is.Not.Null);
+            VisualElement menuWindowEntry = menuWindowRoot.parent;
+            Button menuLanguageButton = menuWindowRoot.Q<Button>("language-button");
+            Button menuCloseButton = menuWindowRoot.Q<Button>("close-button");
+            Toggle bgmToggle = menuWindowRoot.Q<Toggle>("bgm-toggle");
+            Assert.That(menuLanguageButton, Is.Not.Null);
+            Assert.That(menuCloseButton, Is.Not.Null);
+            Assert.That(bgmToggle, Is.Not.Null);
+            Assert.That(windowStackContainer.IndexOf(dimBackdrop), Is.EqualTo(0));
+            Assert.That(windowStackContainer.IndexOf(menuWindowEntry), Is.EqualTo(1));
+
+            context.SfxAudioSource.Stop();
+            yield return null;
+
+            SendPointerClick(menuLanguageButton, menuLanguageButton.worldBound.center);
+            yield return null;
+
+            Assert.That(context.SfxAudioSource.isPlaying, Is.True);
+            VisualElement languageWindowRoot = windowStackContainer.Q<VisualElement>("language-window-root");
+            Assert.That(languageWindowRoot, Is.Not.Null);
+            VisualElement languageWindowEntry = languageWindowRoot.parent;
+            Assert.That(windowStackContainer.Q<VisualElement>("menu-window-root"), Is.SameAs(menuWindowRoot));
+            Assert.That(dimBackdrop.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+            Assert.That(windowStackContainer.IndexOf(menuWindowEntry), Is.EqualTo(0));
+            Assert.That(windowStackContainer.IndexOf(dimBackdrop), Is.EqualTo(1));
+            Assert.That(windowStackContainer.IndexOf(languageWindowEntry), Is.EqualTo(2));
+
+            context.SfxAudioSource.Stop();
+            yield return null;
+
+            Vector2 menuCloseCenter = menuCloseButton.worldBound.center;
+            Assert.That(windowStackRoot.panel.Pick(menuCloseCenter), Is.SameAs(dimBackdrop));
+            SendPointerClick(dimBackdrop, menuCloseCenter);
+            yield return null;
+            Assert.That(context.SfxAudioSource.isPlaying, Is.False);
+            Assert.That(windowStackContainer.Q<VisualElement>("menu-window-root"), Is.Not.Null);
+            Assert.That(windowStackContainer.Q<VisualElement>("language-window-root"), Is.Not.Null);
+
+            Vector2 bgmToggleCenter = bgmToggle.worldBound.center;
+            VisualElement bgmPickedTarget = windowStackRoot.panel.Pick(bgmToggleCenter);
+            Assert.That(bgmPickedTarget, Is.Not.Null);
+            Assert.That(menuWindowRoot.Contains(bgmPickedTarget), Is.False);
+            SendPointerClick(bgmPickedTarget, bgmToggleCenter);
+            yield return null;
+            Assert.That(bgmToggle.value, Is.True);
+            Assert.That(context.BgmAudioSource.isPlaying, Is.True);
+
+            Button englishButton = languageWindowRoot.Q<Button>("language-english-button");
+            Button koreanButton = languageWindowRoot.Q<Button>("language-korean-button");
+            Button languageCloseButton = languageWindowRoot.Q<Button>("close-button");
+            Assert.That(englishButton, Is.Not.Null);
+            Assert.That(koreanButton, Is.Not.Null);
+            Assert.That(languageCloseButton, Is.Not.Null);
+
+            SendPointerClick(koreanButton, koreanButton.worldBound.center);
+            yield return null;
+            SendPointerClick(englishButton, englishButton.worldBound.center);
+            yield return null;
+            Assert.That(windowStackContainer.Q<VisualElement>("language-window-root"), Is.Not.Null);
+            Assert.That(englishButton.ClassListContains("language-option-button--selected"), Is.True);
+            Assert.That(koreanButton.ClassListContains("language-option-button--selected"), Is.False);
+
+            context.SfxAudioSource.Stop();
+            yield return null;
+
+            SendPointerClick(languageCloseButton, languageCloseButton.worldBound.center);
+            yield return null;
+            Assert.That(context.SfxAudioSource.isPlaying, Is.True);
+            Assert.That(windowStackContainer.Q<VisualElement>("language-window-root"), Is.Null);
+            Assert.That(windowStackContainer.Q<VisualElement>("menu-window-root"), Is.SameAs(menuWindowRoot));
+            Assert.That(dimBackdrop.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+            Assert.That(windowStackContainer.IndexOf(dimBackdrop), Is.EqualTo(0));
+            Assert.That(windowStackContainer.IndexOf(menuWindowEntry), Is.EqualTo(1));
+
+            context.SfxAudioSource.Stop();
+            yield return null;
+
+            SendPointerClick(menuCloseButton, menuCloseButton.worldBound.center);
+            yield return null;
+            Assert.That(context.SfxAudioSource.isPlaying, Is.True);
+            Assert.That(windowStackContainer.Q<VisualElement>("menu-window-root"), Is.Null);
+            Assert.That(dimBackdrop.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+
+            SendPointerClick(menuButton, menuButton.worldBound.center);
+            yield return null;
+            menuWindowRoot = windowStackContainer.Q<VisualElement>("menu-window-root");
+            Assert.That(menuWindowRoot, Is.Not.Null);
+            SendPointerClick(menuWindowRoot.Q<Button>("language-button"), menuWindowRoot.Q<Button>("language-button").worldBound.center);
+            yield return null;
+            Assert.That(windowStackContainer.Q<VisualElement>("language-window-root"), Is.Not.Null);
+
+            TitleSceneLoader titleSceneLoader = Object.FindAnyObjectByType<TitleSceneLoader>();
+            Assert.That(titleSceneLoader, Is.Not.Null);
+            Object.Destroy(titleSceneLoader.gameObject);
+            yield return null;
+
+            Assert.That(windowStackContainer.Q<VisualElement>("language-window-root"), Is.Null);
+            Assert.That(windowStackContainer.Q<VisualElement>("menu-window-root"), Is.Null);
+            Assert.That(dimBackdrop.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
         }
 
         private static IEnumerator DestroyActiveStarter()

@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using UnityWorld.Audio;
 using UnityWorld.Bootstrap;
+using UnityWorld.Language;
 using UnityWorld.Menu;
 using UnityWorld.Scenes;
 using UnityWorld.UI;
@@ -16,6 +17,7 @@ namespace UnityWorld.Title
         [SerializeField] private TitleView _titleView;
         [SerializeField] private UIDocument _windowStackDocument;
         [SerializeField] private VisualTreeAsset _menuWindowAsset;
+        [SerializeField] private VisualTreeAsset _languageWindowAsset;
         [SerializeField] private AudioSource _bgmAudioSource;
         [SerializeField] private AudioSource _sfxAudioSource;
         [SerializeField] private AudioClip _defaultButtonClickClip;
@@ -25,6 +27,7 @@ namespace UnityWorld.Title
         private SfxPlayer _sfxPlayer;
         private WindowStack _windowStack;
         private TitlePresenter _presenter;
+        private LanguageWindowOpener _languageWindowOpener;
         private MenuWindowOpener _menuWindowOpener;
         private UiSfxHandler _titleUiSfxHandler;
         private UiSfxHandler _windowStackUiSfxHandler;
@@ -68,7 +71,12 @@ namespace UnityWorld.Title
                 _sfxPlayer,
                 _defaultButtonClickClip);
 
-            _menuWindowOpener = new MenuWindowOpener(_windowStack, _menuWindowAsset, _gameSettings);
+            _languageWindowOpener = new LanguageWindowOpener(_windowStack, _languageWindowAsset);
+            _menuWindowOpener = new MenuWindowOpener(
+                _windowStack,
+                _menuWindowAsset,
+                _gameSettings,
+                _languageWindowOpener);
             _presenter = new TitlePresenter(_titleView, _menuWindowOpener, sessionContext.AppVersion);
             _presenter.Enter();
         }
@@ -89,6 +97,7 @@ namespace UnityWorld.Title
             }
 
             _presenter?.Dispose();
+            _languageWindowOpener?.Dispose();
             _menuWindowOpener?.Dispose();
             _windowStack?.CloseAll();
             _windowStackUiSfxHandler?.Dispose();

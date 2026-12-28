@@ -351,6 +351,7 @@ MonoBehaviour:
   _titleView: {fileID: 787191548}
   _windowStackDocument: {fileID: 1759266884}
   _menuWindowAsset: {fileID: 9197481963319205126, guid: 08cd8a814f43b2bcd8a7aa318e98ea05, type: 3}
+  _languageWindowAsset: {fileID: 9197481963319205126, guid: d6e1ae36c45a9f04e9603081e8e5dc4f, type: 3}
   _bgmAudioSource: {fileID: 1456507151}
   _sfxAudioSource: {fileID: 324087421}
   _defaultButtonClickClip: {fileID: 8300000, guid: 27d0c0db8446598419cc20935c462509, type: 3}

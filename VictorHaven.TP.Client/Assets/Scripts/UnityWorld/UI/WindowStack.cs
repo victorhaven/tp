@@ -52,6 +52,12 @@ namespace UnityWorld.UI
             _stackRoot.Add(windowElement);
             _entries.Add(new WindowEntry(windowElement, previousPickingMode, onClosed));
             UpdateDimBackdrop();
+
+            FocusController focusController = _stackRoot.panel?.focusController;
+            if (focusController != null && focusController.focusedElement != null)
+            {
+                focusController.focusedElement.Blur();
+            }
         }
 
         public bool Close(VisualElement windowElement)
