@@ -1,7 +1,52 @@
 # Agent Bootstrap Directive
 
-* **Mandatory Pre-Read**: Before starting any task that creates, modifies, or deletes any project artifact (code, scenes, assets, data, scripts, specs, or documentation), always read [README.md](./README.md) first.
-* **Context Routing**: Follow the AI Context Directives and Document Index in [README.md](./README.md) to read only the primary documents relevant to the current task; never read `docs/ko/**` for context gathering.
+## 1. Scope & Project Essentials
+
 * **Scope & Approval Discipline**: When asked for an opinion, review, analysis, or plan revision, respond strictly within that scope without modifying code or Unity assets until instructed to implement.
-* **Decision & Change Synchronization**: Whenever conversation settles a decision or a task alters specifications, rules, or adopted-system status, update the authoritative document and its `docs/ko/**` translation per [docs/ai-principles.md](./docs/ai-principles.md).
-* **Verification Before Handover**: Do not report an implementation or refactoring task complete until all applicable criteria in [docs/verification.md](./docs/verification.md) reach `0` unresolved violations; present completion concisely via observable results and Unity Editor check points rather than requesting code review.
+* **Project Essentials**: `tp` (`VictorHaven.TP.Client`), Unity 6 (`6000.7.0f1`), URP 2D, Mobile Portrait (`9:16`), UI Toolkit (`UIElements`) only (no uGUI), monster enhancement concept, long-term live service.
+
+## 2. Core Architecture & Coding Rules (Always-On Summary)
+
+* **MVP Split**: `Core` (pure C#, zero `UnityEngine`/`UnityEditor`/`Debug` refs) ↔ `UnityWorld` (Views, adapters, composition).
+* **Unidirectional Bootstrap**: `Starter` (`DontDestroyOnLoad` strictly limited to `TransitionCover` and `BootFallbackCamera`) → `Bootstrapper` (session state + `SceneTransitioner`) → `*SceneLoader` (assembles & disposes scene-scoped `WindowStack`, audio players, UI SFX handlers, Presenters, Views).
+* **DI & Style**: Manual DI, pure C# by default (`MonoBehaviour` only for Inspector refs/lifecycle), fail-fast preconditions and required `[SerializeField]`/UXML lookups, no speculative `UnityWorld` interfaces, top-level type name matches filename 1:1.
+* **Async & Hygiene**: Use `Task` (`Core`) / `Awaitable` (`UnityWorld`); prohibit `StartCoroutine`, `Task.Run`, `TODO` comments, and `What`/`How` comments (English last-resort `Why` comments only).
+* **UI & Vendor Isolation**: Use standard UI Toolkit controls (`ui:Button`, `ui:Toggle`), constrain critical UI to `Screen.safeArea`, keep vendor roots (`Assets/Layer Lab/`, `Assets/Plugins/`) strictly immutable, and internalize used sprites into owning `Assets/UI/<Feature>/Sprites/` + `SpriteAtlasV2`.
+
+## 3. Tooling & Context Efficiency
+
+* **Unity CLI First**: Use `unity` CLI (`unity recompile`, `unity test`, `unity cmd`, `unity status`) by default. `.agents/mcp_config.json` keeps Unity MCP disabled to avoid per-turn prompt token overhead; copy `.agents/mcp_config.unity.json` into `.agents/mcp_config.json` only when a task specifically requires MCP-only capabilities, then restore `{ "mcpServers": {} }` immediately after.
+* **Search Exclusions**: Exclude `VictorHaven.TP.Client/Assets/Layer Lab/` (15,600+ vendor files) from broad searches and scans.
+* **Session Hygiene**: After completing a feature unit or accumulating Game View screenshot captures, recommend `/compact` or a fresh session so images and prior logs are not resent every turn.
+
+## 4. On-Demand Document Routing
+
+Do **not** pre-read `README.md` or unrelated `docs/*.md` on every task. Read only the relevant English primary doc(s):
+
+| Need | Primary Document |
+| :--- | :--- |
+| Feature behavior, controls, settled decisions | Relevant `docs/specs/<topic>.md` (check [README.md](./README.md) only to discover specs/scripts) |
+| MVP boundaries, bootstrap, `WindowStack`, persistence | [docs/architecture.md](./docs/architecture.md) |
+| Detailed C# / DI / `Id` / UI Toolkit / async / logging | [docs/implementation.md](./docs/implementation.md) |
+| Addressables, `SpriteAtlasV2`, internalization, scene transitions | [docs/resources.md](./docs/resources.md) |
+| External `GameData` tables / `com.unity.localization` (upon intro) | [docs/game-data.md](./docs/game-data.md), [docs/localization.md](./docs/localization.md) |
+| Verification criteria & convergence runbook | [docs/verification.md](./docs/verification.md), [.agents/skills/verify-convergence/SKILL.md](./.agents/skills/verify-convergence/SKILL.md) |
+| Documentation authoring & on-demand Korean sync rules | [docs/ai-principles.md](./docs/ai-principles.md) |
+| Git commit messages (Korean Conventional Commits) | [docs/commit-convention.md](./docs/commit-convention.md) |
+
+## 5. Documentation Policy (English Single Source of Truth)
+
+* Update **only** English primary docs (`AGENTS.md`, `README.md`, `docs/**`) when conversation decisions or implementation changes affect specs, rules, or adopted-system status.
+* Keep `docs/specs/**` focused on behavioral contracts, UX intent, settled decisions (`Why`), and deferred scope—do not mirror pixel sizes, HEX colors, asset inventories, import settings, or internal event mechanics readable from source/assets.
+* **Never read `docs/ko/**` for context gathering**, and do **not** update `docs/ko/**` unless the user explicitly requests a Korean translation sync.
+
+## 6. Verification & Handover
+
+Run applicable deterministic gates before completing implementation or refactoring tasks:
+
+* `unity recompile --project-path VictorHaven.TP.Client --strict --format json`
+* `unity test VictorHaven.TP.Client --mode EditMode --format json -o /tmp/tp-editmode.xml`
+* `unity test VictorHaven.TP.Client --mode PlayMode --format json -o /tmp/tp-playmode.xml`
+* `python3 scripts/verify-hygiene.py` (add `--check-ko-parity` only during explicit `docs/ko/**` sync)
+
+Follow [.agents/skills/verify-convergence/SKILL.md](./.agents/skills/verify-convergence/SKILL.md) and [docs/verification.md](./docs/verification.md) to reach `0` unresolved violations; report completion concisely via observable results and Unity Editor check points without asking for code review.

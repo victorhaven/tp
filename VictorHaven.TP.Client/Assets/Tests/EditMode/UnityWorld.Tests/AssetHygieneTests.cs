@@ -2,16 +2,33 @@ using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEditor.AddressableAssets;
+using UnityEditor.AddressableAssets.Settings;
+using UnityEditor.AddressableAssets.Settings.GroupSchemas;
+using UnityEditor.SceneManagement;
 using UnityEditor.U2D;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.U2D;
+using UnityEngine.UIElements;
+using UnityWorld.Bootstrap;
 
 namespace UnityWorld.Tests
 {
     public sealed class AssetHygieneTests
     {
         private const string VendorLayerLabPrefix = "Assets/Layer Lab/";
+        private const string BootScenePath = "Assets/Scenes/Boot.unity";
+        private const string ScenesRoot = "Assets/Scenes";
+        private const string AddressableScenesRoot = "Assets/Addressables/Scenes";
+        private const string ScenesGroupName = "Scenes";
         private const string UiAssetRoot = "Assets/UI";
+        private const string AudioRoot = "Assets/Audio";
+        private const string BgmAudioRoot = "Assets/Audio/Bgm";
+        private const string SfxAudioRoot = "Assets/Audio/Sfx";
+        private const int PortraitReferenceWidth = 1080;
+        private const int PortraitReferenceHeight = 1920;
+        private const float PortraitMatch = 0.5f;
 
         private static readonly string[] ProjectOwnedRoots =
         {
@@ -69,20 +86,171 @@ namespace UnityWorld.Tests
                 $"UI SpriteAtlas/Sprite hygiene violations found:\n{string.Join("\n", violations)}");
         }
 
+        [Test]
+        public void BuildSettings_ContainsOnlyBootScene()
+        {
+            EditorBuildSettingsScene[] scenes = EditorBuildSettings.scenes;
+
+            Assert.That(scenes.Length, Is.EqualTo(1));
+            Assert.That(scenes[0].path, Is.EqualTo(BootScenePath));
+            Assert.That(scenes[0].enabled, Is.True);
+        }
+
+        [Test]
+        public void AddressableScenes_AreRegisteredInPackSeparatelyScenesGroupWithEmptyDefaultGroup()
+        {
+            AddressableAssetSettings settings = AddressableAssetSettingsDefaultObject.Settings;
+            Assert.That(settings, Is.Not.Null);
+
+            AddressableAssetGroup defaultGroup = settings.DefaultGroup;
+            Assert.That(defaultGroup, Is.Not.Null);
+            Assert.That(defaultGroup.entries.Count, Is.EqualTo(0));
+
+            AddressableAssetGroup scenesGroup = settings.FindGroup(ScenesGroupName);
+            Assert.That(scenesGroup, Is.Not.Null);
+
+            BundledAssetGroupSchema bundleSchema = scenesGroup.GetSchema<BundledAssetGroupSchema>();
+            Assert.That(bundleSchema, Is.Not.Null);
+            Assert.That(bundleSchema.BundleMode, Is.EqualTo(BundledAssetGroupSchema.BundlePackingMode.PackSeparately));
+
+            List<string> scenePaths = FindAssetPaths("t:Scene", AddressableScenesRoot);
+            Assert.That(scenePaths, Is.Not.Empty, $"Expected at least one scene under '{AddressableScenesRoot}'.");
+
+            List<string> violations = new List<string>();
+            for (int i = 0; i < scenePaths.Count; i++)
+            {
+                string scenePath = scenePaths[i];
+                string guid = AssetDatabase.AssetPathToGUID(scenePath);
+                AddressableAssetEntry entry = settings.FindAssetEntry(guid);
+                if (entry == null)
+                {
+                    violations.Add($"{scenePath}: Missing Addressables entry.");
+                }
+                else if (entry.parentGroup != scenesGroup)
+                {
+                    violations.Add($"{scenePath}: Assigned to group '{entry.parentGroup.Name}' instead of '{ScenesGroupName}'.");
+                }
+            }
+
+            Assert.That(
+                violations,
+                Is.Empty,
+                $"Addressable scene hygiene violations found:\n{string.Join("\n", violations)}");
+        }
+
+        [Test]
+        public void ProjectScenes_AssignUiDocumentAssetsUsePortraitPanelSettingsAndKeepBootMinimal()
+        {
+            List<string> violations = new List<string>();
+            HashSet<PanelSettings> validatedPanelSettings = new HashSet<PanelSettings>();
+            ValidatePortraitPanelSettings(validatedPanelSettings, violations);
+
+            List<string> scenePaths = FindAssetPaths("t:Scene", ScenesRoot, AddressableScenesRoot);
+            Assert.That(scenePaths, Is.Not.Empty);
+
+            for (int i = 0; i < scenePaths.Count; i++)
+            {
+                string scenePath = scenePaths[i];
+                WithLoadedScene(scenePath, openedScene =>
+                {
+                    List<UIDocument> documents = FindComponentsInScene<UIDocument>(openedScene);
+                    for (int j = 0; j < documents.Count; j++)
+                    {
+                        UIDocument document = documents[j];
+                        if (document.panelSettings == null)
+                        {
+                            violations.Add($"{scenePath} ({document.name}): UIDocument is missing PanelSettings.");
+                        }
+                        else if (validatedPanelSettings.Add(document.panelSettings))
+                        {
+                            ValidatePanelSettings(
+                                document.panelSettings,
+                                AssetDatabase.GetAssetPath(document.panelSettings),
+                                violations);
+                        }
+
+                        if (document.visualTreeAsset == null)
+                        {
+                            violations.Add($"{scenePath} ({document.name}): UIDocument is missing VisualTreeAsset.");
+                        }
+                    }
+
+                    if (string.Equals(scenePath, BootScenePath, StringComparison.Ordinal))
+                    {
+                        ValidateBootSceneMinimalism(scenePath, openedScene, documents.Count, violations);
+                    }
+                });
+            }
+
+            Assert.That(
+                violations,
+                Is.Empty,
+                $"Scene/PanelSettings hygiene violations found:\n{string.Join("\n", violations)}");
+        }
+
+        [Test]
+        public void ProjectAudioClips_UseExpectedImportSettingsForBgmAndSfx()
+        {
+            List<string> violations = new List<string>();
+
+            if (!AssetDatabase.IsValidFolder(BgmAudioRoot))
+            {
+                violations.Add($"{BgmAudioRoot}: Expected BGM audio folder is missing.");
+            }
+            else
+            {
+                ValidateAudioFolder(
+                    BgmAudioRoot,
+                    AudioClipLoadType.Streaming,
+                    AudioCompressionFormat.Vorbis,
+                    requirePreloadAudioData: false,
+                    forbidLoadInBackground: false,
+                    violations);
+            }
+
+            if (!AssetDatabase.IsValidFolder(SfxAudioRoot))
+            {
+                violations.Add($"{SfxAudioRoot}: Expected SFX audio folder is missing.");
+            }
+            else
+            {
+                ValidateAudioFolder(
+                    SfxAudioRoot,
+                    AudioClipLoadType.DecompressOnLoad,
+                    AudioCompressionFormat.PCM,
+                    requirePreloadAudioData: true,
+                    forbidLoadInBackground: true,
+                    violations);
+            }
+
+            if (AssetDatabase.IsValidFolder(AudioRoot))
+            {
+                List<string> allClipPaths = FindAssetPaths("t:AudioClip", AudioRoot);
+                for (int i = 0; i < allClipPaths.Count; i++)
+                {
+                    string clipPath = allClipPaths[i];
+                    if (!clipPath.StartsWith(BgmAudioRoot + "/", StringComparison.Ordinal)
+                        && !clipPath.StartsWith(SfxAudioRoot + "/", StringComparison.Ordinal))
+                    {
+                        violations.Add($"{clipPath}: AudioClip must be placed under '{BgmAudioRoot}/' or '{SfxAudioRoot}/'.");
+                    }
+                }
+            }
+
+            Assert.That(
+                violations,
+                Is.Empty,
+                $"Audio import hygiene violations found:\n{string.Join("\n", violations)}");
+        }
+
         private static List<SpriteAtlas> CollectAndValidateSpriteAtlases(List<string> violations)
         {
-            string[] atlasGuids = AssetDatabase.FindAssets("t:SpriteAtlas", new[] { UiAssetRoot });
-            HashSet<string> visitedPaths = new HashSet<string>(StringComparer.Ordinal);
+            List<string> atlasPaths = FindAssetPaths("t:SpriteAtlas", UiAssetRoot);
             List<SpriteAtlas> atlases = new List<SpriteAtlas>();
 
-            for (int i = 0; i < atlasGuids.Length; i++)
+            for (int i = 0; i < atlasPaths.Count; i++)
             {
-                string atlasPath = AssetDatabase.GUIDToAssetPath(atlasGuids[i]);
-                if (!visitedPaths.Add(atlasPath))
-                {
-                    continue;
-                }
-
+                string atlasPath = atlasPaths[i];
                 SpriteAtlas atlas = AssetDatabase.LoadAssetAtPath<SpriteAtlas>(atlasPath);
                 if (atlas == null)
                 {
@@ -126,17 +294,11 @@ namespace UnityWorld.Tests
 
         private static void ValidateUiSprites(List<SpriteAtlas> atlases, List<string> violations)
         {
-            string[] spriteGuids = AssetDatabase.FindAssets("t:Sprite", new[] { UiAssetRoot });
-            HashSet<string> visitedPaths = new HashSet<string>(StringComparer.Ordinal);
+            List<string> spritePaths = FindAssetPaths("t:Sprite", UiAssetRoot);
 
-            for (int i = 0; i < spriteGuids.Length; i++)
+            for (int i = 0; i < spritePaths.Count; i++)
             {
-                string spritePath = AssetDatabase.GUIDToAssetPath(spriteGuids[i]);
-                if (!visitedPaths.Add(spritePath))
-                {
-                    continue;
-                }
-
+                string spritePath = spritePaths[i];
                 UnityEngine.Object[] subAssets = AssetDatabase.LoadAllAssetsAtPath(spritePath);
                 int spriteCount = 0;
                 for (int j = 0; j < subAssets.Length; j++)
@@ -181,6 +343,185 @@ namespace UnityWorld.Tests
                     violations.Add($"{spritePath}: Failed to load any Sprite sub-asset.");
                 }
             }
+        }
+
+        private static void ValidatePortraitPanelSettings(HashSet<PanelSettings> validatedPanelSettings, List<string> violations)
+        {
+            List<string> panelSettingsPaths = FindAssetPaths("t:PanelSettings", UiAssetRoot);
+            Assert.That(panelSettingsPaths, Is.Not.Empty, $"Expected at least one PanelSettings asset under '{UiAssetRoot}'.");
+
+            for (int i = 0; i < panelSettingsPaths.Count; i++)
+            {
+                string path = panelSettingsPaths[i];
+                PanelSettings panelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>(path);
+                if (panelSettings == null)
+                {
+                    violations.Add($"{path}: Failed to load PanelSettings asset.");
+                    continue;
+                }
+
+                if (validatedPanelSettings.Add(panelSettings))
+                {
+                    ValidatePanelSettings(panelSettings, path, violations);
+                }
+            }
+        }
+
+        private static void ValidatePanelSettings(PanelSettings panelSettings, string path, List<string> violations)
+        {
+            Vector2Int expectedResolution = new Vector2Int(PortraitReferenceWidth, PortraitReferenceHeight);
+            if (panelSettings.scaleMode != PanelScaleMode.ScaleWithScreenSize)
+            {
+                violations.Add($"{path}: scaleMode must be ScaleWithScreenSize.");
+            }
+
+            if (panelSettings.referenceResolution != expectedResolution)
+            {
+                violations.Add($"{path}: referenceResolution must be {PortraitReferenceWidth}x{PortraitReferenceHeight}.");
+            }
+
+            if (Mathf.Abs(panelSettings.match - PortraitMatch) > 0.001f)
+            {
+                violations.Add($"{path}: match must be {PortraitMatch:0.0}.");
+            }
+        }
+
+        private static void ValidateBootSceneMinimalism(string scenePath, Scene bootScene, int uiDocumentCount, List<string> violations)
+        {
+            if (FindComponentsInScene<Starter>(bootScene).Count != 1)
+            {
+                violations.Add($"{scenePath}: Boot scene must contain exactly one Starter.");
+            }
+
+            if (FindComponentsInScene<TransitionCoverView>(bootScene).Count != 1)
+            {
+                violations.Add($"{scenePath}: Boot scene must contain exactly one TransitionCoverView.");
+            }
+
+            if (FindComponentsInScene<AudioSource>(bootScene).Count != 0)
+            {
+                violations.Add($"{scenePath}: Boot scene must not contain AudioSource components.");
+            }
+
+            if (FindComponentsInScene<AudioListener>(bootScene).Count != 0)
+            {
+                violations.Add($"{scenePath}: Boot scene must not contain AudioListener components.");
+            }
+
+            if (uiDocumentCount != 1)
+            {
+                violations.Add($"{scenePath}: Boot scene must contain only TransitionCoverView's UIDocument (found {uiDocumentCount}).");
+            }
+        }
+
+        private static void ValidateAudioFolder(
+            string folderPath,
+            AudioClipLoadType expectedLoadType,
+            AudioCompressionFormat expectedCompressionFormat,
+            bool requirePreloadAudioData,
+            bool forbidLoadInBackground,
+            List<string> violations)
+        {
+            List<string> clipPaths = FindAssetPaths("t:AudioClip", folderPath);
+            for (int i = 0; i < clipPaths.Count; i++)
+            {
+                string clipPath = clipPaths[i];
+                AudioImporter importer = AssetImporter.GetAtPath(clipPath) as AudioImporter;
+                if (importer == null)
+                {
+                    violations.Add($"{clipPath}: Missing AudioImporter.");
+                    continue;
+                }
+
+                if (importer.forceToMono)
+                {
+                    violations.Add($"{clipPath}: forceToMono must be false.");
+                }
+
+                if (importer.ambisonic)
+                {
+                    violations.Add($"{clipPath}: ambisonic must be false.");
+                }
+
+                AudioImporterSampleSettings settings = importer.defaultSampleSettings;
+                if (settings.loadType != expectedLoadType)
+                {
+                    violations.Add($"{clipPath}: loadType must be {expectedLoadType}.");
+                }
+
+                if (settings.compressionFormat != expectedCompressionFormat)
+                {
+                    violations.Add($"{clipPath}: compressionFormat must be {expectedCompressionFormat}.");
+                }
+
+                if (settings.sampleRateSetting != AudioSampleRateSetting.PreserveSampleRate)
+                {
+                    violations.Add($"{clipPath}: sampleRateSetting must be PreserveSampleRate.");
+                }
+
+                if (forbidLoadInBackground && importer.loadInBackground)
+                {
+                    violations.Add($"{clipPath}: loadInBackground must be false.");
+                }
+
+                if (requirePreloadAudioData && !settings.preloadAudioData)
+                {
+                    violations.Add($"{clipPath}: preloadAudioData must be true.");
+                }
+            }
+        }
+
+        private static List<string> FindAssetPaths(string filter, params string[] searchFolders)
+        {
+            string[] guids = AssetDatabase.FindAssets(filter, searchFolders);
+            HashSet<string> visited = new HashSet<string>(StringComparer.Ordinal);
+            List<string> paths = new List<string>(guids.Length);
+
+            for (int i = 0; i < guids.Length; i++)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guids[i]);
+                if (visited.Add(path))
+                {
+                    paths.Add(path);
+                }
+            }
+
+            return paths;
+        }
+
+        private static void WithLoadedScene(string scenePath, Action<Scene> assertAction)
+        {
+            Scene openedScene = SceneManager.GetSceneByPath(scenePath);
+            bool openedByTest = !openedScene.isLoaded;
+            if (openedByTest)
+            {
+                openedScene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Additive);
+            }
+
+            try
+            {
+                assertAction(openedScene);
+            }
+            finally
+            {
+                if (openedByTest && openedScene.isLoaded)
+                {
+                    EditorSceneManager.CloseScene(openedScene, removeScene: true);
+                }
+            }
+        }
+
+        private static List<TComponent> FindComponentsInScene<TComponent>(Scene scene)
+            where TComponent : Component
+        {
+            List<TComponent> results = new List<TComponent>();
+            GameObject[] rootObjects = scene.GetRootGameObjects();
+            for (int i = 0; i < rootObjects.Length; i++)
+            {
+                results.AddRange(rootObjects[i].GetComponentsInChildren<TComponent>(includeInactive: true));
+            }
+
+            return results;
         }
     }
 }

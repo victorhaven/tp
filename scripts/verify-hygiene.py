@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import argparse
 import re
 import subprocess
 import sys
@@ -76,13 +77,16 @@ def check_git_whitespace(errors: list[str]) -> None:
         errors.append(f"[whitespace] git diff HEAD --check failed:\n{output}")
 
 
-def check_text_files(errors: list[str]) -> None:
+def check_text_files(errors: list[str], include_ko: bool) -> None:
+    ko_root = ROOT / "docs" / "ko"
     targets: list[Path] = [ROOT / "AGENTS.md", ROOT / "README.md"]
     for scan_root in TEXT_SCAN_ROOTS:
         if not scan_root.exists():
             continue
         for path in sorted(scan_root.rglob("*")):
             if path.is_file() and path.suffix in TEXT_EXTENSIONS:
+                if not include_ko and ko_root in path.parents:
+                    continue
                 targets.append(path)
 
     for path in targets:
@@ -192,7 +196,7 @@ def heading_levels(path: Path) -> list[int]:
     return levels
 
 
-def check_docs_parity(errors: list[str]) -> None:
+def check_ko_parity(errors: list[str]) -> None:
     docs_root = ROOT / "docs"
     ko_root = docs_root / "ko"
     primaries: list[Path] = [ROOT / "AGENTS.md", ROOT / "README.md"]
@@ -224,6 +228,9 @@ def check_docs_parity(errors: list[str]) -> None:
             if ko_file not in expected_ko:
                 errors.append(f"[docs-parity] Orphaned Korean translation: {rel(ko_file)}")
 
+
+def check_readme_links(errors: list[str]) -> None:
+    docs_root = ROOT / "docs"
     readme = ROOT / "README.md"
     if readme.exists():
         readme_text = readme.read_text(encoding="utf-8")
@@ -251,14 +258,29 @@ def check_docs_parity(errors: list[str]) -> None:
                         errors.append(f"[readme-link] Unindexed script in README.md: {rel(script_file)}")
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Verify repository hygiene, Unity .meta/GUID integrity, vendor isolation, and README links."
+    )
+    parser.add_argument(
+        "--check-ko-parity",
+        action="store_true",
+        help="Also verify LF/EOF newlines in docs/ko/** and 1:1 file/heading parity against English primary docs.",
+    )
+    return parser.parse_args()
+
+
 def main() -> int:
+    args = parse_args()
     errors: list[str] = []
     check_git_whitespace(errors)
-    check_text_files(errors)
+    check_text_files(errors, include_ko=args.check_ko_parity)
     check_meta_and_guids(errors)
     check_vendor_immutability(errors)
     check_forbidden_code_patterns(errors)
-    check_docs_parity(errors)
+    check_readme_links(errors)
+    if args.check_ko_parity:
+        check_ko_parity(errors)
 
     if errors:
         for error in errors:

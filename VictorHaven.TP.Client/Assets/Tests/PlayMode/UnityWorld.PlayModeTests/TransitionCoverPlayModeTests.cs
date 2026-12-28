@@ -66,8 +66,6 @@ namespace UnityWorld.PlayModeTests
             Assert.That(loadingIndicator.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
             Assert.That(loadingIndicator.resolvedStyle.visibility, Is.EqualTo(Visibility.Visible));
             Assert.That(errorLabel.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
-            Assert.That(loadingIndicator.layout.width, Is.EqualTo(104f).Within(1f));
-            Assert.That(loadingIndicator.layout.height, Is.EqualTo(105f).Within(1f));
 
             Rect rootBounds = root.worldBound;
             Rect indicatorBounds = loadingIndicator.worldBound;
@@ -78,7 +76,6 @@ namespace UnityWorld.PlayModeTests
 
             Sprite initialSprite = loadingIndicator.resolvedStyle.backgroundImage.sprite;
             Assert.That(initialSprite, Is.Not.Null);
-            Assert.That(initialSprite.name, Does.StartWith("Loading_01_"));
 
             Sprite advancedSprite;
             Time.timeScale = 0f;

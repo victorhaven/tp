@@ -6,8 +6,8 @@
 | :--- | :--- | :--- |
 | **`Core` Domain Behavior (`Model`, `Presenter`)** | EditMode TDD (`Core.Tests`) | Write behavior-driven tests first for stateful transitions, enhancement/progression calculations, and use-case flows; wire real `Model`s with minimal View doubles and consolidate variations with `[TestCase]`. |
 | **`Core` Simple Data (DTOs, Constants)** | Excluded | Omit tests for pure data structures without domain logic or branching. |
-| **`UnityWorld` Engine Adapters & Assets** | EditMode (`UnityWorld.Tests`) | Verify deterministic adapters (save migration/atomic writes, data loading) and repository asset integrity, cleaning up temporary Unity objects (`DestroyImmediate`) and files in `[TearDown]`. |
-| **Consumer Flows (Screen, Controls, Audio)** | PlayMode (`UnityWorld.PlayModeTests`) | Verify real runtime UI Toolkit visibility, button/control interactions, SFX/BGM triggers, modal flows, and zero Console errors for player-facing features. |
+| **`UnityWorld` Engine Adapters & Assets** | EditMode (`UnityWorld.Tests`) | Verify deterministic adapters (save migration/atomic writes, data loading) and **global reusable asset hygiene invariants** (`AssetHygieneTests`), cleaning up temporary Unity objects (`DestroyImmediate`) and files in `[TearDown]`. Omit per-screen asset, UXML, pixel-dimension, sprite-name, or import-setting mirroring tests. |
+| **Consumer Flows (Screen, Controls, Audio)** | PlayMode (`UnityWorld.PlayModeTests`) | Keep concise smoke tests verifying real runtime UI Toolkit visibility, primary user interactions, SFX/BGM triggers, modal/teardown flows, and zero Console errors. Omit hardcoded pixel dimensions, sprite filenames, scene object child counts, and exhaustive low-level pointer-event permutations. |
 | **Visual-Only UI & Layout Assets (No C# Behavior)** | Excluded | Omit per-screen C# tests for visual-only UXML/USS or layout tasks without runtime C# behavior; verify via existing global hygiene gates, Mobile Portrait `9:16` Game View / UI Builder inspection, and zero Console errors. |
 
 ---
@@ -26,6 +26,8 @@ Every code change must pass all 7 criteria with `0` violations from the perspect
 | **6** | **Exhaustive Sibling Consistency** | Refactored or fixed patterns are applied consistently across all equivalent occurrences in the codebase with no leftover partial migrations. |
 | **7** | **Architecture, Spec & Hygiene Alignment** | Full compliance with [architecture.md](./architecture.md), [implementation.md](./implementation.md), active [docs/specs/**](../README.md), and clean working-tree/asset hygiene. |
 
+* **Blocker vs. Non-Blocking**: All 7 criteria above are enforced as **Blockers**. In particular, self-documenting code violations are non-negotiable Blockers when a name contradicts behavior or hides side effects, uses opaque/generic terms whose responsibility or action cannot be understood without reading the body, or bundles hidden compound responsibilities into one type, method, or boolean flag. Pure synonym preferences on already-clear code, unnecessary micro-splitting, and speculative extra guards are non-blocking and do not trigger convergence re-iterations.
+
 ---
 
 ## 3. Verification Pipeline & Completion Criteria
@@ -34,13 +36,13 @@ Execute all applicable steps in order before considering a task complete:
 
 | Step | Target | Method / Command | Completion Criteria |
 | :--- | :--- | :--- | :--- |
-| **1. Compilation** | All C# assemblies | `unity recompile VictorHaven.TP.Client --strict --format json` | `success: true`, `0` errors, `0` warnings (`.editorconfig` enforced) |
-| **2. Automated Tests** | EditMode & PlayMode suites | `unity test VictorHaven.TP.Client --mode EditMode --format json` and `--mode PlayMode --format json` (when installed) | `success: true`, `0` failing tests |
+| **1. Compilation** | All C# assemblies | `unity recompile --project-path VictorHaven.TP.Client --strict --format json` | `success: true`, `0` errors, `0` warnings (`.editorconfig` enforced) |
+| **2. Automated Tests** | EditMode & PlayMode suites | `unity test VictorHaven.TP.Client --mode EditMode --format json -o /tmp/tp-editmode.xml` and `--mode PlayMode --format json -o /tmp/tp-playmode.xml` | `success: true`, `0` failing tests (no stray report files in repo) |
 | **3. Runtime & Visual Check** | Modified scenes, UI, and gameplay | Run PlayMode, inspect Mobile Portrait (`9:16`) Game View capture, exercise controls/audio/edge flows, check Unity Console | Visible/unclipped layout, expected controls and results, `0` Console errors or warnings |
 | **4. External Data Validation** | Modified `GameData` tables | Run active static validation script ([game-data.md](./game-data.md)) | Exit code `0` with `0` format, reference, or invariant errors |
-| **5. Code Quality & Self-Doc Audit** | Modified C# and sibling files | Audit full `git diff` and related files against Section 2 criteria | `0` unresolved violations across all 7 criteria |
-| **6. Doc & Translation Sync** | `AGENTS.md`, `README.md`, `docs/**`, `docs/ko/**` | Inspect against [ai-principles.md](./ai-principles.md) | All conversation and work-time changes reflected, `README.md` index synced, strict 1:1 `docs/ko/**` file and structure parity |
-| **7. Working Tree & Asset Hygiene** | `git status`, `git diff`, `.meta`/GUID, vendor isolation, forbidden patterns, `docs/ko/**` parity | Run `python3 scripts/verify-hygiene.py` and inspect `git status` / `git diff` | Exit code `0` with `0` hygiene, `.meta`/GUID, vendor-isolation, forbidden-pattern, or `docs/ko/**` structural parity errors |
+| **5. Code Quality & Self-Doc Audit** | Modified code/UI/doc/script files (and affected siblings) | Audit code/doc-only diff (`git diff -- '*.cs' '*.uxml' '*.uss' '*.md' '*.py'`) against Section 2 Blocker criteria; inspect sibling files selectively when cross-file contracts are affected | `0` unresolved Blocker violations across all 7 criteria |
+| **6. Doc Sync** | `AGENTS.md`, `README.md`, `docs/**` | Inspect against [ai-principles.md](./ai-principles.md) | All conversation and work-time changes reflected in English primary docs and `README.md` index (`docs/ko/**` updated only when explicitly requested) |
+| **7. Working Tree & Asset Hygiene** | `git status`, `git diff`, `.meta`/GUID, vendor isolation, forbidden patterns, `README.md` links | Run `python3 scripts/verify-hygiene.py` (add `--check-ko-parity` only when explicitly syncing `docs/ko/**`) and inspect `git status` / `git diff` | Exit code `0` with `0` hygiene, `.meta`/GUID, vendor-isolation, forbidden-pattern, or link errors |
 
 ---
 
