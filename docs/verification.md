@@ -39,7 +39,7 @@ Execute all applicable steps in order before considering a task complete:
 | **4. External Data Validation** | Modified `GameData` tables | Run active static validation script ([game-data.md](./game-data.md)) | Exit code `0` with `0` format, reference, or invariant errors |
 | **5. Code Quality & Self-Doc Audit** | Modified C# and sibling files | Audit full `git diff` and related files against Section 2 criteria | `0` unresolved violations across all 7 criteria |
 | **6. Doc & Translation Sync** | `AGENTS.md`, `README.md`, `docs/**`, `docs/ko/**` | Inspect against [ai-principles.md](./ai-principles.md) | All conversation and work-time changes reflected, `README.md` index synced, strict 1:1 `docs/ko/**` file and structure parity |
-| **7. Working Tree & Asset Hygiene** | `git status` and `git diff` | Inspect modified and untracked paths | `0` orphaned or temporary files and `0` unintended Unity asset mutations |
+| **7. Working Tree & Asset Hygiene** | `git status`, `git diff`, `.meta`/GUID, vendor isolation, forbidden patterns, `docs/ko/**` parity | Run `python3 scripts/verify-hygiene.py` and inspect `git status` / `git diff` | Exit code `0` with `0` hygiene, `.meta`/GUID, vendor-isolation, forbidden-pattern, or `docs/ko/**` structural parity errors |
 
 ---
 

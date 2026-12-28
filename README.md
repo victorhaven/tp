@@ -5,6 +5,7 @@
 * **Selective Reading**: Read only the documents from the **Document Index** below that are relevant to the current instruction. Never read `docs/ko/**` for context gathering.
 * **Documentation & Decision Sync**: Before creating, updating, or deleting any documentation or recording settled conversation decisions, always read [docs/ai-principles.md](./docs/ai-principles.md) first and follow its living-spec and 1:1 Korean translation workflow.
 * **Living Feature Specifications (`docs/specs/**`)**: Always read every relevant specification listed in Section 2.2 before planning or implementing a feature, and keep Section 2.2 synchronized whenever a spec is added or removed.
+* **Project Scripts (`scripts/**`)**: Check Section 2.3 before writing one-off checks, keep Section 2.3 synchronized whenever a script is added or removed, and add `--help` to any script that accepts arguments.
 
 ---
 
@@ -29,3 +30,9 @@
 | Specification | Scope & When to Read |
 | :--- | :--- |
 | [docs/specs/title-screen.md](./docs/specs/title-screen.md) | **Title Screen Specification**: Read when changing the Boot-to-Title entry flow, transparent full-screen Start button, Safe Area placement, or bottom-right app version display. |
+
+### 2.3 Project Scripts
+
+| Script | Scope & Usage |
+| :--- | :--- |
+| [scripts/verify-hygiene.py](./scripts/verify-hygiene.py) | **Repository Hygiene Gate**: Run `python3 scripts/verify-hygiene.py` (exit `0` on pass) to verify `git diff HEAD --check`, LF/EOF newlines, Unity `.meta`/GUID pairing & uniqueness, vendor immutability, forbidden C# patterns, `docs/**` ↔ `docs/ko/**` structural parity, and `README.md` links. |

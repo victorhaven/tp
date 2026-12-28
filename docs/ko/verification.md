@@ -39,7 +39,7 @@
 | **4. 외부 데이터 검증** | 수정된 `GameData` 테이블 | 현행 정적 검증 스크립트 실행([game-data.md](./game-data.md)) | 종료 코드 `0`, 형식·참조·불변식 오류 `0`건 |
 | **5. 코드 품질·자기 문서화 점검** | 수정된 C# 및 유사 파일 | 전체 `git diff`와 관련 파일을 2절 기준표와 대조 점검 | 7개 기준 전반 미해소 위반 `0`건 |
 | **6. 문서 및 번역 동기화** | `AGENTS.md`, `README.md`, `docs/**`, `docs/ko/**` | [ai-principles.md](./ai-principles.md) 기준 점검 | 대화·작업 중 변경 사항 전부 반영, `README.md` 색인 동기화, `docs/ko/**` 파일·구조 엄격한 1:1 일치 |
-| **7. 작업 트리 및 에셋 위생** | `git status` 및 `git diff` | 수정 및 추적되지 않은 경로 점검 | 고아·임시 파일 `0`건, 의도치 않은 Unity 에셋 변경 `0`건 |
+| **7. 작업 트리 및 에셋 위생** | `git status`, `git diff`, `.meta`/GUID, 벤더 격리, 금지 패턴, `docs/ko/**` 패리티 | `python3 scripts/verify-hygiene.py` 실행 및 `git status` / `git diff` 점검 | 종료 코드 `0`, 위생·`.meta`/GUID·벤더 격리·금지 패턴·`docs/ko/**` 구조 패리티 오류 `0`건 |
 
 ---
 
