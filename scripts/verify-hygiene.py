@@ -30,6 +30,17 @@ TEXT_SCAN_ROOTS = [
     ASSETS / "UI",
 ]
 TEXT_EXTENSIONS = {".cs", ".uxml", ".uss", ".md", ".asmdef", ".py"}
+UNITY_YAML_WHITESPACE_EXCLUDES = (
+    ":(exclude)*.meta",
+    ":(exclude)*.unity",
+    ":(exclude)*.prefab",
+    ":(exclude)*.asset",
+    ":(exclude)*.spriteatlasv2",
+    ":(exclude)*.mat",
+    ":(exclude)*.controller",
+    ":(exclude)*.anim",
+    ":(exclude)*.overrideController",
+)
 
 GUID_PATTERN = re.compile(r"^guid:\s*([0-9a-fA-F]{32})\s*$", re.MULTILINE)
 TODO_COMMENT_PATTERN = re.compile(r"(?://|/\*)\s*TODO\b", re.IGNORECASE)
@@ -53,7 +64,7 @@ def read_guid(meta_path: Path) -> str | None:
 
 def check_git_whitespace(errors: list[str]) -> None:
     result = subprocess.run(
-        ["git", "diff", "HEAD", "--check"],
+        ["git", "diff", "HEAD", "--check", "--", ".", *UNITY_YAML_WHITESPACE_EXCLUDES],
         cwd=ROOT,
         capture_output=True,
         text=True,
