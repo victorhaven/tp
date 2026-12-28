@@ -26,7 +26,7 @@ namespace UnityWorld.PlayModeTests
         }
 
         [UnityTest]
-        public IEnumerator BootScene_TransitionsToTitleScreenWithStartButtonMenuButtonAndVersion()
+        public IEnumerator BootScene_TransitionsToTitleScreenWithExpectedUiAndBgm()
         {
             SceneManager.LoadScene("Boot", LoadSceneMode.Single);
 
@@ -73,6 +73,31 @@ namespace UnityWorld.PlayModeTests
             Assert.That(versionLabel.text, Is.EqualTo($"v{Application.version}"));
             Assert.That(versionLabel.resolvedStyle.display, Is.Not.EqualTo(DisplayStyle.None));
             Assert.That(versionLabel.resolvedStyle.visibility, Is.EqualTo(Visibility.Visible));
+
+            AudioListener[] audioListeners = Object.FindObjectsByType<AudioListener>();
+            int enabledListenerCount = 0;
+            for (int i = 0; i < audioListeners.Length; i++)
+            {
+                if (audioListeners[i].enabled)
+                {
+                    enabledListenerCount++;
+                }
+            }
+
+            Assert.That(enabledListenerCount, Is.EqualTo(1));
+
+            Starter starter = Object.FindAnyObjectByType<Starter>();
+            Assert.That(starter, Is.Not.Null);
+            Transform bgmTransform = starter.transform.Find("BgmAudioSource");
+            Assert.That(bgmTransform, Is.Not.Null);
+
+            AudioSource bgmAudioSource = bgmTransform.GetComponent<AudioSource>();
+            Assert.That(bgmAudioSource, Is.Not.Null);
+            Assert.That(bgmAudioSource.isPlaying, Is.True);
+            Assert.That(bgmAudioSource.loop, Is.True);
+            Assert.That(bgmAudioSource.spatialBlend, Is.EqualTo(0f));
+            Assert.That(bgmAudioSource.clip, Is.Not.Null);
+            Assert.That(bgmAudioSource.clip.name, Is.EqualTo("bgm_title"));
 
             Assert.That(menuButton.text, Is.Empty);
             Assert.That(menuButton.resolvedStyle.display, Is.Not.EqualTo(DisplayStyle.None));
@@ -149,6 +174,14 @@ namespace UnityWorld.PlayModeTests
                 titleView.StartButtonClicked -= OnStartButtonClicked;
                 titleView.MenuButtonClicked -= OnMenuButtonClicked;
             }
+
+            TitleSceneLoader titleSceneLoader = Object.FindAnyObjectByType<TitleSceneLoader>();
+            Assert.That(titleSceneLoader, Is.Not.Null);
+            Object.Destroy(titleSceneLoader.gameObject);
+            yield return null;
+
+            Assert.That(bgmAudioSource.isPlaying, Is.False);
+            Assert.That(bgmAudioSource.clip, Is.Null);
         }
     }
 }

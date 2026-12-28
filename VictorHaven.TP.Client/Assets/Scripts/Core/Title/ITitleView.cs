@@ -7,5 +7,7 @@ namespace Core.Title
         event Action StartButtonClicked;
         event Action MenuButtonClicked;
         void SetVersionText(string versionText);
+        void PlayBgm();
+        void StopBgm();
     }
 }

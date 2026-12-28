@@ -1,6 +1,6 @@
 # 프로젝트 아키텍처
 
-> **상태 안내**: 어셈블리 정의(`Core`, `UnityWorld`)와 단방향 부트스트랩(`Starter`, `Bootstrapper`, `TitleSceneLoader`)은 `VictorHaven.TP.Client/Assets/Scripts/`에서 활성 상태다. `WindowStack`, SFX/BGM 오디오 재생 및 장기 라이브 서비스 세이브 영속화는 **도입 시 확정 원칙 (Apply Upon Introduction)**으로 유지한다.
+> **상태 안내**: 어셈블리 정의(`Core`, `UnityWorld`), 단방향 부트스트랩(`Starter`, `Bootstrapper`, `TitleSceneLoader`) 및 세션 범위 BGM 재생(`UnityWorld.Audio`의 `BgmPlayer`)은 `VictorHaven.TP.Client/Assets/Scripts/`에서 활성 상태다. `WindowStack`, UI/게임플레이 SFX 재생(`SfxPlayer`) 및 장기 라이브 서비스 세이브 영속화는 **도입 시 확정 원칙 (Apply Upon Introduction)**으로 유지한다.
 
 ## 1. 개요
 

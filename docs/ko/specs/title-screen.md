@@ -17,6 +17,7 @@
 | **메뉴 버튼 동작** | 클릭 시 `ITitleView.MenuButtonClicked`가 `TitlePresenter`로 전달되며, 메뉴 기능 도입 전까지 의도적으로 아무 동작도 수행하지 않음. |
 | **앱 버전 라벨** | `SafeAreaContainer`(`Screen.safeArea`) 내부 우하단 `Label`(`name="version-label"`)에 `v<Application.version>`(현재 `v0.1.0`) 형식으로 표시. |
 | **포인터 통과** | `menu-button` 내부 탭은 메뉴 버튼으로, 그 외 화면 어디를 탭해도 시작하기 버튼으로 전달되도록 `SafeAreaContainer`, `menu-button-icon`, `version-label`에 `picking-mode="Ignore"` 적용. |
+| **배경음 (BGM)** | 타이틀 화면 진입 시 세션 범위 `BgmPlayer`(`Starter/BgmAudioSource`)로 `Assets/Audio/Bgm/bgm_title.ogg`(`Streaming`, `Vorbis`, 스테레오, 샘플레이트 유지)를 반복 재생하며, `TitlePresenter.Enter()`(`ITitleView.PlayBgm()`)에서 시작하고 `TitlePresenter.Dispose()`(`ITitleView.StopBgm()`)에서 정지한다. |
 | **버전 포맷팅** | 공백을 제거하고 소문자 `v` 접두사 하나를 정규화(입력이 비어 있거나 `v`만 있으면 빈 문자열 반환). |
 
 ---
@@ -25,6 +26,7 @@
 
 * **화면 전체 투명 히트 영역**: 보이는 텍스트 버튼이나 하단 중앙 영역 대신 화면 전체를 시작하기 버튼으로 사용하도록 확정했다.
 * **`v` 접두사 버전 표기**: `Application.version` 원문(`0.1.0`) 대신 `v0.1.0` 형식으로 표기하도록 확정했다.
-* **표준 `ui:Button` 및 UI SFX 보류**: 커스텀 `SfxButton` 상속이나 UXML `AudioClip` 바인딩 대신 Unity 표준 `ui:Button`을 사용하도록 확정했다. UI SFX 재생(`SfxPlayer` 및 루트 레벨 이벤트 처리)은 오디오 에셋 도입 시까지 보류한다([implementation.md](../implementation.md)).
+* **표준 `ui:Button` 및 UI SFX 보류**: 커스텀 `SfxButton` 상속이나 UXML `AudioClip` 바인딩 대신 Unity 표준 `ui:Button`을 사용하도록 확정했다. UI SFX 재생(`SfxPlayer` 및 루트 레벨 이벤트 처리)은 UI SFX 연동 요청 시까지 보류하며([implementation.md](../implementation.md)), 타이틀 BGM(`Assets/Audio/Bgm/bgm_title.ogg`를 사용하는 `BgmPlayer`)은 활성 상태다.
+* **타이틀 BGM 직접 번들링**: Addressable `Title` 씬 번들에 함께 패킹되어 씬 진입 시 동기적으로 재생되도록(`Assets/UI/Title/` 방식과 동일) `Assets/Addressables/Scenes/Title.unity`의 `TitleView`에서 `Assets/Audio/Bgm/bgm_title.ogg`를 직접 참조하고, 활성화된 `AudioListener`는 `Title.unity`의 `Main Camera`에만 단일로 두며 `Boot.unity`의 `BootFallbackCamera`에는 두지 않는다.
 * **보류된 전환 및 메뉴**: 클릭 후 화면 전환, 메뉴 UI/동작, 타이틀 아트, 현지화 문구는 보류하며 최소 패키지 위생 원칙([implementation.md](../implementation.md))에 따라 `com.unity.localization`은 아직 설치하지 않는다.
 * **내재화된 `Button_Menu` 비주얼**: 벤더 패키지 불변성을 유지하기 위해 `Assets/Layer Lab/`을 직접 참조하지 않고 `Button_02_White_Bg.png`와 `Icon_Menu.png`를 `Assets/UI/Title/Sprites/`로 복사하여 `TitleUISpriteAtlas.spriteatlasv2`에 패킹했다([resources.md](../resources.md)).

@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.AddressableAssets.ResourceLocators;
 using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityWorld.Audio;
 using UnityWorld.Logging;
 using UnityWorld.Resources;
 using UnityWorld.Scenes;
@@ -23,6 +24,7 @@ namespace UnityWorld.Bootstrap
         public Bootstrapper(
             TransitionCoverView transitionCover,
             Camera fallbackCamera,
+            AudioSource bgmAudioSource,
             AssetReferenceScene titleScene,
             string appVersion)
         {
@@ -36,6 +38,11 @@ namespace UnityWorld.Bootstrap
                 throw new ArgumentNullException(nameof(fallbackCamera));
             }
 
+            if (bgmAudioSource == null)
+            {
+                throw new ArgumentNullException(nameof(bgmAudioSource));
+            }
+
             _transitionCover = transitionCover;
             _titleScene = titleScene ?? throw new ArgumentNullException(nameof(titleScene));
             if (appVersion == null)
@@ -44,7 +51,8 @@ namespace UnityWorld.Bootstrap
             }
 
             _logger = new UnityLogger();
-            _sessionServices = new SessionServices(appVersion);
+            var bgmPlayer = new BgmPlayer(bgmAudioSource);
+            _sessionServices = new SessionServices(appVersion, bgmPlayer);
             _sceneTransitioner = new SceneTransitioner(_transitionCover, fallbackCamera);
         }
 

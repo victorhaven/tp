@@ -13,6 +13,7 @@ namespace UnityWorld.Tests
         {
             "Assets/Scenes",
             "Assets/Addressables",
+            "Assets/Audio",
             "Assets/UI",
             "Assets/Scripts"
         };

@@ -25,6 +25,7 @@ namespace UnityWorld.Tests
         private const string BootUISpriteAtlasPath = "Assets/UI/Boot/BootUISpriteAtlas.spriteatlasv2";
         private const string TitleScreenUxmlPath = "Assets/UI/Title/TitleScreen.uxml";
         private const string TitleUISpriteAtlasPath = "Assets/UI/Title/TitleUISpriteAtlas.spriteatlasv2";
+        private const string TitleBgmClipPath = "Assets/Audio/Bgm/bgm_title.ogg";
         private const string TitleSpriteFolder = "Assets/UI/Title/Sprites";
         private const string MenuButtonBackgroundSpriteName = "Button_02_White_Bg.png";
         private const string MenuButtonIconSpriteName = "Icon_Menu.png";
@@ -151,6 +152,69 @@ namespace UnityWorld.Tests
 
             Sprite bgSprite = AssetDatabase.LoadAssetAtPath<Sprite>(bgSpritePath);
             Assert.That(bgSprite.border, Is.EqualTo(new Vector4(30f, 30f, 30f, 30f)));
+        }
+
+        [Test]
+        public void TitleBgmClip_UsesStreamingVorbisStereoImportSettings()
+        {
+            AudioClip clip = AssetDatabase.LoadAssetAtPath<AudioClip>(TitleBgmClipPath);
+            Assert.That(clip, Is.Not.Null);
+
+            AudioImporter importer = AssetImporter.GetAtPath(TitleBgmClipPath) as AudioImporter;
+            Assert.That(importer, Is.Not.Null);
+            Assert.That(importer.forceToMono, Is.False);
+            Assert.That(importer.ambisonic, Is.False);
+
+            AudioImporterSampleSettings settings = importer.defaultSampleSettings;
+            Assert.That(settings.loadType, Is.EqualTo(AudioClipLoadType.Streaming));
+            Assert.That(settings.compressionFormat, Is.EqualTo(AudioCompressionFormat.Vorbis));
+            Assert.That(settings.sampleRateSetting, Is.EqualTo(AudioSampleRateSetting.PreserveSampleRate));
+        }
+
+        [Test]
+        public void BootScene_AssignsBgmAudioSourceAndHasNoAudioListener()
+        {
+            WithLoadedScene(BootScenePath, openedScene =>
+            {
+                Starter starter = FindComponentInScene<Starter>(openedScene);
+                Assert.That(starter, Is.Not.Null);
+
+                var serializedStarter = new SerializedObject(starter);
+                SerializedProperty bgmSourceProperty = serializedStarter.FindProperty("_bgmAudioSource");
+                Assert.That(bgmSourceProperty, Is.Not.Null);
+
+                AudioSource bgmAudioSource = bgmSourceProperty.objectReferenceValue as AudioSource;
+                Assert.That(bgmAudioSource, Is.Not.Null);
+                Assert.That(bgmAudioSource.playOnAwake, Is.False);
+                Assert.That(bgmAudioSource.loop, Is.True);
+                Assert.That(bgmAudioSource.spatialBlend, Is.EqualTo(0f));
+                Assert.That(bgmAudioSource.clip, Is.Null);
+
+                AudioListener listener = FindComponentInScene<AudioListener>(openedScene);
+                Assert.That(listener, Is.Null);
+            });
+        }
+
+        [Test]
+        public void TitleScene_AssignsTitleBgmClipAndHasEnabledAudioListener()
+        {
+            WithLoadedScene(TitleScenePath, openedScene =>
+            {
+                TitleView titleView = FindComponentInScene<TitleView>(openedScene);
+                Assert.That(titleView, Is.Not.Null);
+
+                var serializedTitleView = new SerializedObject(titleView);
+                SerializedProperty bgmClipProperty = serializedTitleView.FindProperty("_bgmClip");
+                Assert.That(bgmClipProperty, Is.Not.Null);
+
+                AudioClip bgmClip = bgmClipProperty.objectReferenceValue as AudioClip;
+                Assert.That(bgmClip, Is.Not.Null);
+                Assert.That(AssetDatabase.GetAssetPath(bgmClip), Is.EqualTo(TitleBgmClipPath));
+
+                AudioListener listener = FindComponentInScene<AudioListener>(openedScene);
+                Assert.That(listener, Is.Not.Null);
+                Assert.That(listener.enabled, Is.True);
+            });
         }
 
         [Test]

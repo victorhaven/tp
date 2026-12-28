@@ -150,6 +150,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityWorld::UnityWorld.Title.TitleView
   _uiDocument: {fileID: 787191549}
+  _bgmClip: {fileID: 8300000, guid: a7194d831e2a9760aaeb2a9ab46f627e, type: 3}
 --- !u!114 &787191549
 MonoBehaviour:
   m_ObjectHideFlags: 0

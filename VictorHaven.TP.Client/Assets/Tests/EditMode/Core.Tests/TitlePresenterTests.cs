@@ -40,7 +40,7 @@ namespace Core.Tests
         }
 
         [Test]
-        public void Enter_CalledTwice_UpdatesVersionAndSubscribesOnce()
+        public void Enter_CalledTwice_UpdatesVersionStartsBgmAndSubscribesOnce()
         {
             var fakeView = new FakeTitleView();
             using var presenter = new TitlePresenter(fakeView, "0.1.0");
@@ -49,6 +49,7 @@ namespace Core.Tests
             presenter.Enter();
 
             Assert.That(fakeView.VersionUpdates.Count, Is.EqualTo(1));
+            Assert.That(fakeView.PlayBgmCallCount, Is.EqualTo(1));
             Assert.That(fakeView.StartButtonSubscriberCount, Is.EqualTo(1));
             Assert.That(fakeView.MenuButtonSubscriberCount, Is.EqualTo(1));
         }
@@ -76,7 +77,30 @@ namespace Core.Tests
         }
 
         [Test]
-        public void Dispose_UnsubscribesAndBlocksSubsequentEnter()
+        public void Enter_CallsPlayBgm()
+        {
+            var fakeView = new FakeTitleView();
+            using var presenter = new TitlePresenter(fakeView, "0.1.0");
+
+            presenter.Enter();
+
+            Assert.That(fakeView.PlayBgmCallCount, Is.EqualTo(1));
+            Assert.That(fakeView.StopBgmCallCount, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Dispose_BeforeEnter_DoesNotStopBgm()
+        {
+            var fakeView = new FakeTitleView();
+            var presenter = new TitlePresenter(fakeView, "0.1.0");
+
+            presenter.Dispose();
+
+            Assert.That(fakeView.StopBgmCallCount, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Dispose_UnsubscribesStopsBgmAndBlocksSubsequentEnter()
         {
             var fakeView = new FakeTitleView();
             var presenter = new TitlePresenter(fakeView, "0.1.0");
@@ -87,6 +111,7 @@ namespace Core.Tests
 
             Assert.That(fakeView.StartButtonSubscriberCount, Is.EqualTo(0));
             Assert.That(fakeView.MenuButtonSubscriberCount, Is.EqualTo(0));
+            Assert.That(fakeView.StopBgmCallCount, Is.EqualTo(1));
             Assert.Throws<ObjectDisposedException>(presenter.Enter);
         }
 
@@ -96,6 +121,8 @@ namespace Core.Tests
             private Action _menuButtonClicked;
 
             public List<string> VersionUpdates { get; } = new List<string>();
+            public int PlayBgmCallCount { get; private set; }
+            public int StopBgmCallCount { get; private set; }
             public int StartButtonSubscriberCount => _startButtonClicked?.GetInvocationList().Length ?? 0;
             public int MenuButtonSubscriberCount => _menuButtonClicked?.GetInvocationList().Length ?? 0;
 
@@ -114,6 +141,16 @@ namespace Core.Tests
             public void SetVersionText(string versionText)
             {
                 VersionUpdates.Add(versionText);
+            }
+
+            public void PlayBgm()
+            {
+                PlayBgmCallCount++;
+            }
+
+            public void StopBgm()
+            {
+                StopBgmCallCount++;
             }
 
             public void ClickStartButton()

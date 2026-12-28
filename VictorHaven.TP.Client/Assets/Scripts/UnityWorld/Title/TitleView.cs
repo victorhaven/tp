@@ -2,6 +2,7 @@ using System;
 using Core.Title;
 using UnityEngine;
 using UnityEngine.UIElements;
+using UnityWorld.Audio;
 
 namespace UnityWorld.Title
 {
@@ -12,11 +13,14 @@ namespace UnityWorld.Title
         private const string VersionLabelName = "version-label";
 
         [SerializeField] private UIDocument _uiDocument;
+        [SerializeField] private AudioClip _bgmClip;
 
         private Button _startButton;
         private Button _menuButton;
         private Label _versionLabel;
         private bool _isInitialized;
+
+        public BgmPlayer BgmPlayer { private get; set; }
 
         public event Action StartButtonClicked;
         public event Action MenuButtonClicked;
@@ -39,6 +43,16 @@ namespace UnityWorld.Title
         public void SetVersionText(string versionText)
         {
             _versionLabel.text = versionText;
+        }
+
+        public void PlayBgm()
+        {
+            BgmPlayer.Play(_bgmClip);
+        }
+
+        public void StopBgm()
+        {
+            BgmPlayer.Stop();
         }
 
         private void OnStartButtonClicked()

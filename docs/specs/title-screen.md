@@ -17,6 +17,7 @@ Launching `tp` runs `Boot` (`Assets/Scenes/Boot.unity`), initializes Addressable
 | **Menu Button Action** | Clicking dispatches `ITitleView.MenuButtonClicked` to `TitlePresenter`, which intentionally performs no action until the menu feature is introduced. |
 | **App Version Label** | Bottom-right `Label` (`name="version-label"`) constrained within `SafeAreaContainer` (`Screen.safeArea`), displaying `v<Application.version>` (currently `v0.1.0`). |
 | **Pointer Pass-Through** | `SafeAreaContainer`, `menu-button-icon`, and `version-label` use `picking-mode="Ignore"` so taps inside `menu-button` target the Menu button and taps everywhere else on screen reach the Start button. |
+| **Background Music (BGM)** | Entering the Title screen loops `Assets/Audio/Bgm/bgm_title.ogg` (`Streaming`, `Vorbis`, stereo, preserved sample rate) via session-scoped `BgmPlayer` (`Starter/BgmAudioSource`), started on `TitlePresenter.Enter()` (`ITitleView.PlayBgm()`) and stopped on `TitlePresenter.Dispose()` (`ITitleView.StopBgm()`). |
 | **Version Formatting** | Trims whitespace and normalizes a single lowercase `v` prefix (returns empty text when the input is blank or only `v`). |
 
 ---
@@ -25,6 +26,7 @@ Launching `tp` runs `Boot` (`Assets/Scenes/Boot.unity`), initializes Addressable
 
 * **Full-Screen Invisible Hit Area**: Confirmed over a visible labeled button or lower-center hit zone so the entire screen acts as the Start button.
 * **`v` Prefix Version Display**: Confirmed (`v0.1.0`) over raw `Application.version` (`0.1.0`).
-* **Standard `ui:Button` & Deferred UI SFX**: Settled on Unity standard `ui:Button` over custom `SfxButton` subclassing or UXML `AudioClip` binding; UI SFX playback (`SfxPlayer` and root-level event handling) is deferred until audio assets are introduced ([implementation.md](../implementation.md)).
+* **Standard `ui:Button` & Deferred UI SFX**: Settled on Unity standard `ui:Button` over custom `SfxButton` subclassing or UXML `AudioClip` binding; UI SFX playback (`SfxPlayer` and root-level event handling) remains deferred until UI SFX integration is requested ([implementation.md](../implementation.md)), while Title BGM (`BgmPlayer` with `Assets/Audio/Bgm/bgm_title.ogg`) is active.
+* **Direct Title BGM Bundling**: Referenced `Assets/Audio/Bgm/bgm_title.ogg` directly from `TitleView` in `Assets/Addressables/Scenes/Title.unity` so it packs with the Addressable `Title` scene bundle and starts synchronously on scene entry (matching `Assets/UI/Title/`), with a single enabled `AudioListener` kept on `Title.unity`'s `Main Camera` and none on `Boot.unity`'s `BootFallbackCamera`.
 * **Deferred Navigation & Menu**: Post-click scene transition, menu UI/actions, title artwork, and localized copy are deferred; `com.unity.localization` is intentionally not installed yet per minimal package hygiene ([implementation.md](../implementation.md)).
 * **Internalized `Button_Menu` Visuals**: Copied `Button_02_White_Bg.png` and `Icon_Menu.png` into `Assets/UI/Title/Sprites/` and packed them into `TitleUISpriteAtlas.spriteatlasv2` instead of referencing `Assets/Layer Lab/` directly, preserving vendor immutability ([resources.md](../resources.md)).

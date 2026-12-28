@@ -1,6 +1,6 @@
 # Project Architecture
 
-> **Status Note**: Assembly definitions (`Core`, `UnityWorld`) and unidirectional bootstrap (`Starter`, `Bootstrapper`, `TitleSceneLoader`) are active under `VictorHaven.TP.Client/Assets/Scripts/`. `WindowStack`, SFX/BGM audio playback, and live-service save persistence remain **Adopted Principles (Apply Upon Introduction)**.
+> **Status Note**: Assembly definitions (`Core`, `UnityWorld`), unidirectional bootstrap (`Starter`, `Bootstrapper`, `TitleSceneLoader`), and session-scoped BGM playback (`BgmPlayer` under `UnityWorld.Audio`) are active under `VictorHaven.TP.Client/Assets/Scripts/`. `WindowStack`, UI/gameplay SFX playback (`SfxPlayer`), and live-service save persistence remain **Adopted Principles (Apply Upon Introduction)**.
 
 ## 1. Overview
 

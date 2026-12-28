@@ -27,9 +27,10 @@ namespace Core.Title
                 return;
             }
 
+            _view.SetVersionText(FormatVersionText(_appVersion));
+            _view.PlayBgm();
             _view.StartButtonClicked += OnStartButtonClicked;
             _view.MenuButtonClicked += OnMenuButtonClicked;
-            _view.SetVersionText(FormatVersionText(_appVersion));
             _isEntered = true;
         }
 
@@ -44,6 +45,7 @@ namespace Core.Title
             {
                 _view.StartButtonClicked -= OnStartButtonClicked;
                 _view.MenuButtonClicked -= OnMenuButtonClicked;
+                _view.StopBgm();
                 _isEntered = false;
             }
 

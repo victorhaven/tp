@@ -11,6 +11,7 @@ ASSETS = CLIENT / "Assets"
 PROJECT_ASSET_ROOTS = [
     ASSETS / "Scenes",
     ASSETS / "Addressables",
+    ASSETS / "Audio",
     ASSETS / "UI",
     ASSETS / "Scripts",
     ASSETS / "Tests",

@@ -19,6 +19,7 @@ namespace UnityWorld.Title
                 throw new ArgumentNullException(nameof(sessionServices));
             }
 
+            _titleView.BgmPlayer = sessionServices.BgmPlayer;
             _titleView.Initialize();
 
             _presenter = new TitlePresenter(_titleView, sessionServices.AppVersion);
