@@ -1,0 +1,366 @@
+.menu-window-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.menu-window-safe-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    justify-content: center;
+    align-items: center;
+}
+
+.menu-window-container {
+    flex-direction: column;
+    align-items: center;
+    margin-top: 45px;
+}
+
+.menu-window-panel {
+    position: relative;
+    width: 865px;
+    height: 548px;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 108px;
+    padding-bottom: 84px;
+    padding-left: 87px;
+    padding-right: 87px;
+    overflow: visible;
+}
+
+.menu-window-panel-border {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-image: url("Sprites/Popup_Box_01_White_Border.png");
+    -unity-background-image-tint-color: #000000;
+}
+
+.menu-window-panel-bg {
+    position: absolute;
+    left: 2px;
+    top: 2px;
+    right: 2px;
+    bottom: 2px;
+    background-image: url("Sprites/Popup_Box_01_White_Bg.png");
+    -unity-background-image-tint-color: #343434;
+}
+
+.menu-window-panel-inner-border {
+    position: absolute;
+    left: 7px;
+    top: 7px;
+    right: 7px;
+    bottom: 10px;
+    background-image: url("Sprites/Popup_Box_01_White_InnerBorder.png");
+    -unity-background-image-tint-color: #2C2C2C;
+}
+
+.menu-window-title {
+    position: absolute;
+    top: -45px;
+    width: 554px;
+    height: 98px;
+    align-self: center;
+    justify-content: center;
+    align-items: center;
+    background-image: url("Sprites/Title_Tapered_01.png");
+}
+
+.menu-window-title-label {
+    margin: 0;
+    margin-bottom: 4px;
+    padding: 0;
+    font-size: 50px;
+    -unity-font-style: bold;
+    color: #D7D3D6;
+    -unity-text-align: middle-center;
+}
+
+.menu-window-content {
+    width: 691px;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.menu-row {
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    height: 85px;
+    margin-bottom: 46px;
+}
+
+.menu-row--last {
+    height: 94px;
+    margin-bottom: 0;
+}
+
+.menu-row-icon {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    margin-right: 24px;
+    -unity-background-image-tint-color: #D6D4D3;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.menu-row-icon--bgm {
+    background-image: url("Sprites/Icon_Music.png");
+}
+
+.menu-row-icon--sfx {
+    background-image: url("Sprites/Icon_Sound.png");
+}
+
+.menu-row-icon--language {
+    background-image: url("Sprites/Icon_Globe.png");
+}
+
+.menu-row-label {
+    flex-grow: 1;
+    margin: 0;
+    padding: 0;
+    font-size: 40px;
+    -unity-font-style: bold;
+    color: #D6D4D3;
+    -unity-text-align: middle-left;
+}
+
+.menu-switch {
+    position: relative;
+    width: 210px;
+    height: 85px;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+}
+
+.menu-switch > .unity-toggle__label {
+    display: none;
+}
+
+.menu-switch > .unity-toggle__input {
+    width: 210px;
+    height: 82px;
+    flex-basis: auto;
+    flex-grow: 0;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    background-image: url("Sprites/Switch_01_Bg_Off.png");
+    overflow: visible;
+}
+
+.menu-switch:checked > .unity-toggle__input {
+    justify-content: flex-end;
+    background-image: url("Sprites/Switch_01_Bg_On.png");
+}
+
+.menu-switch > .unity-toggle__input > .unity-toggle__checkmark,
+.menu-switch:checked > .unity-toggle__input > .unity-toggle__checkmark,
+.menu-switch:hover > .unity-toggle__input > .unity-toggle__checkmark,
+.menu-switch:hover:checked > .unity-toggle__input > .unity-toggle__checkmark,
+.menu-switch:active > .unity-toggle__input > .unity-toggle__checkmark,
+.menu-switch:active:checked > .unity-toggle__input > .unity-toggle__checkmark,
+.menu-switch:focus > .unity-toggle__input > .unity-toggle__checkmark,
+.menu-switch:focus:checked > .unity-toggle__input > .unity-toggle__checkmark {
+    width: 81px;
+    height: 85px;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    border-color: rgba(0, 0, 0, 0);
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("Sprites/Switch_01_Handle.png");
+    -unity-background-image-tint-color: #FFFFFF;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.menu-switch:focus > .unity-toggle__input {
+    border-width: 0;
+    border-color: rgba(0, 0, 0, 0);
+}
+
+.menu-switch-state-label {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 129px;
+    margin: 0;
+    padding: 0;
+    font-size: 36px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.menu-switch-state-label--on {
+    display: none;
+    left: 0;
+    padding-left: 8px;
+    color: #FFFFFF;
+}
+
+.menu-switch-state-label--off {
+    display: flex;
+    right: 0;
+    padding-right: 8px;
+    color: #636263;
+}
+
+.menu-switch:checked > .menu-switch-state-label--on {
+    display: flex;
+}
+
+.menu-switch:checked > .menu-switch-state-label--off {
+    display: none;
+}
+
+.menu-language-button {
+    position: relative;
+    width: 321px;
+    height: 94px;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-color: rgba(0, 0, 0, 0);
+    justify-content: center;
+    align-items: center;
+}
+
+.menu-language-button:hover,
+.menu-language-button:focus {
+    background-color: rgba(0, 0, 0, 0);
+    border-color: rgba(0, 0, 0, 0);
+}
+
+.menu-language-button:hover > .menu-language-button-bg {
+    -unity-background-image-tint-color: #2E2E2E;
+}
+
+.menu-language-button:active {
+    background-color: rgba(0, 0, 0, 0);
+    border-color: rgba(0, 0, 0, 0);
+    scale: 0.97 0.97;
+}
+
+.menu-language-button:active > .menu-language-button-bg {
+    -unity-background-image-tint-color: #1C1C1C;
+}
+
+.menu-language-button-border {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-image: url("Sprites/Tab_03_White_Border.png");
+    -unity-background-image-tint-color: #000000;
+}
+
+.menu-language-button-bg {
+    position: absolute;
+    left: 1px;
+    top: 1px;
+    right: 1px;
+    bottom: 1px;
+    background-image: url("Sprites/Tab_03_White_Bg.png");
+    -unity-background-image-tint-color: #242424;
+}
+
+.menu-language-button-inner-border {
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    right: 4px;
+    bottom: 7px;
+    background-image: url("Sprites/Tab_03_White_InnerBorder.png");
+    -unity-background-image-tint-color: #4A4139;
+}
+
+.menu-language-button-label {
+    margin: 0;
+    margin-bottom: 4px;
+    padding: 0;
+    font-size: 41px;
+    -unity-font-style: bold;
+    color: #D7D3D6;
+    -unity-text-align: middle-center;
+}
+
+.menu-close-button {
+    position: relative;
+    width: 103px;
+    height: 106px;
+    margin: 0;
+    margin-top: 39px;
+    padding: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-color: rgba(0, 0, 0, 0);
+    background-image: url("Sprites/Button_02_White_Bg.png");
+    -unity-background-image-tint-color: #5A2B2C;
+    justify-content: center;
+    align-items: center;
+}
+
+.menu-close-button:hover {
+    background-color: rgba(0, 0, 0, 0);
+    border-color: rgba(0, 0, 0, 0);
+    -unity-background-image-tint-color: #6B3335;
+}
+
+.menu-close-button:active {
+    background-color: rgba(0, 0, 0, 0);
+    border-color: rgba(0, 0, 0, 0);
+    -unity-background-image-tint-color: #492223;
+    scale: 0.96 0.96;
+}
+
+.menu-close-button:focus {
+    background-color: rgba(0, 0, 0, 0);
+    border-color: rgba(0, 0, 0, 0);
+}
+
+.menu-close-button-inner-border {
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    right: 4px;
+    bottom: 8px;
+    background-image: url("Sprites/Button_01_White_InnerBorder2.png");
+    -unity-background-image-tint-color: #6E292A;
+}
+
+.menu-close-button-icon {
+    width: 60px;
+    height: 61px;
+    margin-bottom: 3px;
+    background-image: url("Sprites/Icon_Close.png");
+    -unity-background-image-tint-color: #BDA389;
+    -unity-background-scale-mode: scale-to-fit;
+}

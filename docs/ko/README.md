@@ -30,6 +30,7 @@
 | 사양 문서 | 범위 및 읽는 시점 |
 | :--- | :--- |
 | [docs/specs/title-screen.md](./specs/title-screen.md) | **타이틀 화면 사양**: Boot→Title 진입 흐름, 화면 전체 투명 시작하기 버튼, 우상단 메뉴 버튼, 메뉴 버튼 클릭 효과음, Safe Area 배치, 우하단 앱 버전 표시 또는 타이틀 BGM 재생을 변경할 때 읽는다. |
+| [docs/specs/menu-window.md](./specs/menu-window.md) | **메뉴 창 사양**: 시각 전용 `MenuWindow` 레이아웃, 타이틀 배너, BGM/SFX 토글, 언어 버튼, 닫기 버튼 또는 `MenuUISpriteAtlas` 스프라이트를 변경할 때 읽는다. |
 
 ### 2.3 프로젝트 스크립트
 

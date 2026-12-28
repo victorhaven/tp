@@ -1,6 +1,6 @@
 # 리소스 및 씬 전환 원칙
 
-> **상태**: `com.unity.addressables`(`4.2.0`), `SpriteAtlasV2` 패킹(`Assets/UI/Boot/BootUISpriteAtlas.spriteatlasv2`, `Assets/UI/Title/TitleUISpriteAtlas.spriteatlasv2`) 및 서드파티 에셋 내재화(`Assets/UI/Boot/Sprites/Loading_01_1.png`–`Loading_01_5.png`, `Assets/UI/Title/Sprites/Button_02_White_Bg.png`, `Assets/UI/Title/Sprites/Icon_Menu.png`; 벤더 패키지 미수정)가 활성화되어 있다. 내장 부트 씬: `Assets/Scenes/Boot.unity`. Addressables `Scenes` 그룹(`PackSeparately`): `Assets/Addressables/Scenes/Title.unity`(`Default Local Group` 비어 있음). 씬 외 Addressables 그룹 패키징(`Assets/Addressables/<Group>/`)은 **도입 시 확정 원칙 (Apply Upon Introduction)**으로 유지한다.
+> **상태**: `com.unity.addressables`(`4.2.0`), `SpriteAtlasV2` 패킹(`Assets/UI/Boot/BootUISpriteAtlas.spriteatlasv2`, `Assets/UI/Title/TitleUISpriteAtlas.spriteatlasv2`, `Assets/UI/Menu/MenuUISpriteAtlas.spriteatlasv2`) 및 서드파티 에셋 내재화(`Assets/UI/Boot/Sprites/Loading_01_1.png`–`Loading_01_5.png`, `Assets/UI/Title/Sprites/Button_02_White_Bg.png`, `Assets/UI/Title/Sprites/Icon_Menu.png`, `Assets/UI/Menu/Sprites/*.png` [16종]; 벤더 패키지 미수정)가 활성화되어 있다. 내장 부트 씬: `Assets/Scenes/Boot.unity`. Addressables `Scenes` 그룹(`PackSeparately`): `Assets/Addressables/Scenes/Title.unity`(`Default Local Group` 비어 있음). 씬 외 Addressables 그룹 패키징(`Assets/Addressables/<Group>/`)은 **도입 시 확정 원칙 (Apply Upon Introduction)**으로 유지한다.
 
 ## 1. Addressables 및 핸들 수명주기
 
@@ -15,7 +15,7 @@
 
 * **폴더 정렬 그룹**: 씬 외 Addressable 에셋은 `Assets/Addressables/<Group>/` 아래에 배치해 그룹 폴더를 직접 등록하고 `Default Local Group`은 비워 둔다.
 * **서드파티 내재화**: 가져온 서드파티 벤더 패키지는 원본 그대로 유지하고, 프로덕션에 사용하는 스프라이트·애니메이션·머티리얼만 소유 프로젝트 폴더(내장 Boot 또는 소유 Addressables 그룹 폴더)로 복제해 소유 `SpriteAtlas`로 패킹하며 벤더 데모 스크립트를 제거한다.
-* **UI Toolkit `SpriteAtlas` 패킹**: UI용 `SpriteAtlas`(`SpriteAtlasV2`, `SpriteAtlasImporter` 기준)는 UI 쿼드 왜곡과 가장자리 번짐을 막기 위해 `enableRotation = false`, `enableTightPacking = false`로 설정하고, 빌드 타임 `SpriteAtlas`로 패킹된 스프라이트에 대해서는 `PanelSettings` Dynamic Atlas 크기를 기본값으로 유지한다.
+* **UI Toolkit `SpriteAtlas` 패킹**: UI용 `SpriteAtlas`(`SpriteAtlasV2`, `SpriteAtlasImporter` 기준)는 UI 쿼드 왜곡과 가장자리 번짐을 막기 위해 `includeInBuild = true`, `enableRotation = false`, `enableTightPacking = false`로 설정하고, 9-슬라이스 스프라이트 경계는 텍스처 크기보다 작게(`left + right < width`, `top + bottom < height`) 유지하며, 빌드 타임 `SpriteAtlas`로 패킹된 스프라이트에 대해서는 `PanelSettings` Dynamic Atlas 크기를 기본값으로 유지한다.
 
 ---
 

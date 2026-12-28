@@ -1,0 +1,49 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:app="UnityWorld.UI" editor-extension-mode="False">
+    <Style src="MenuWindow.uss" />
+    <ui:VisualElement name="menu-window-root" class="menu-window-root" picking-mode="Ignore">
+        <app:SafeAreaContainer name="safe-area" class="menu-window-safe-area" picking-mode="Ignore">
+            <ui:VisualElement name="menu-window-container" class="menu-window-container" picking-mode="Ignore">
+                <ui:VisualElement name="menu-window-panel" class="menu-window-panel" picking-mode="Position">
+                    <ui:VisualElement name="menu-window-panel-border" class="menu-window-panel-border" picking-mode="Ignore" />
+                    <ui:VisualElement name="menu-window-panel-bg" class="menu-window-panel-bg" picking-mode="Ignore" />
+                    <ui:VisualElement name="menu-window-panel-inner-border" class="menu-window-panel-inner-border" picking-mode="Ignore" />
+                    <ui:VisualElement name="menu-window-title" class="menu-window-title" picking-mode="Position">
+                        <ui:Label name="menu-window-title-label" class="menu-window-title-label" text="Menu" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="menu-window-content" class="menu-window-content" picking-mode="Ignore">
+                        <ui:VisualElement name="bgm-row" class="menu-row" picking-mode="Ignore">
+                            <ui:VisualElement name="bgm-icon" class="menu-row-icon menu-row-icon--bgm" picking-mode="Ignore" />
+                            <ui:Label name="bgm-label" class="menu-row-label" text="BGM" picking-mode="Ignore" />
+                            <ui:Toggle name="bgm-toggle" class="menu-switch" value="true">
+                                <ui:Label name="bgm-toggle-on-label" class="menu-switch-state-label menu-switch-state-label--on" text="ON" picking-mode="Ignore" />
+                                <ui:Label name="bgm-toggle-off-label" class="menu-switch-state-label menu-switch-state-label--off" text="OFF" picking-mode="Ignore" />
+                            </ui:Toggle>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="sfx-row" class="menu-row" picking-mode="Ignore">
+                            <ui:VisualElement name="sfx-icon" class="menu-row-icon menu-row-icon--sfx" picking-mode="Ignore" />
+                            <ui:Label name="sfx-label" class="menu-row-label" text="SFX" picking-mode="Ignore" />
+                            <ui:Toggle name="sfx-toggle" class="menu-switch" value="true">
+                                <ui:Label name="sfx-toggle-on-label" class="menu-switch-state-label menu-switch-state-label--on" text="ON" picking-mode="Ignore" />
+                                <ui:Label name="sfx-toggle-off-label" class="menu-switch-state-label menu-switch-state-label--off" text="OFF" picking-mode="Ignore" />
+                            </ui:Toggle>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="language-row" class="menu-row menu-row--last" picking-mode="Ignore">
+                            <ui:VisualElement name="language-icon" class="menu-row-icon menu-row-icon--language" picking-mode="Ignore" />
+                            <ui:Label name="language-label" class="menu-row-label" text="Language" picking-mode="Ignore" />
+                            <ui:Button name="language-button" class="menu-language-button" text="">
+                                <ui:VisualElement name="language-button-border" class="menu-language-button-border" picking-mode="Ignore" />
+                                <ui:VisualElement name="language-button-bg" class="menu-language-button-bg" picking-mode="Ignore" />
+                                <ui:VisualElement name="language-button-inner-border" class="menu-language-button-inner-border" picking-mode="Ignore" />
+                                <ui:Label name="language-button-label" class="menu-language-button-label" text="English" picking-mode="Ignore" />
+                            </ui:Button>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Button name="close-button" class="menu-close-button" text="">
+                    <ui:VisualElement name="close-button-inner-border" class="menu-close-button-inner-border" picking-mode="Ignore" />
+                    <ui:VisualElement name="close-button-icon" class="menu-close-button-icon" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
+        </app:SafeAreaContainer>
+    </ui:VisualElement>
+</ui:UXML>

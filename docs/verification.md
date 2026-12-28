@@ -8,6 +8,7 @@
 | **`Core` Simple Data (DTOs, Constants)** | Excluded | Omit tests for pure data structures without domain logic or branching. |
 | **`UnityWorld` Engine Adapters & Assets** | EditMode (`UnityWorld.Tests`) | Verify deterministic adapters (save migration/atomic writes, data loading) and repository asset integrity, cleaning up temporary Unity objects (`DestroyImmediate`) and files in `[TearDown]`. |
 | **Consumer Flows (Screen, Controls, Audio)** | PlayMode (`UnityWorld.PlayModeTests`) | Verify real runtime UI Toolkit visibility, button/control interactions, SFX/BGM triggers, modal flows, and zero Console errors for player-facing features. |
+| **Visual-Only UI & Layout Assets (No C# Behavior)** | Excluded | Omit per-screen C# tests for visual-only UXML/USS or layout tasks without runtime C# behavior; verify via existing global hygiene gates, Mobile Portrait `9:16` Game View / UI Builder inspection, and zero Console errors. |
 
 ---
 

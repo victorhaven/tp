@@ -30,7 +30,7 @@
 * **Fact-Reporting View Events**: Name View events after concrete UI interactions or lifecycle facts (e.g., `EnhanceButtonClicked`, `Destroyed`) rather than presupposing `Core` business intent.
 * **Incremental View Mutations**: Expose granular item or property update methods on View interfaces rather than rebuilding entire lists or re-instantiating elements on incremental state changes.
 * **View-Owned Audio Playback**: Bind `AudioClip` assets and trigger `SfxPlayer` or `BgmPlayer` playback strictly within `UnityWorld` Views and root-level UI handlers while `Core` manages only user audio preferences.
-* **Single Window Stack & Modal Isolation**: Manage modal stacking and dim backdrops through a single `WindowStack`, opening peer or child windows via dedicated window openers without direct peer-window references or domain callbacks stored in Views.
+* **Single Window Stack & Modal Isolation**: Manage modal stacking and a single shared solid-color dim/touch-blocking backdrop (without a texture image) exclusively inside `WindowStack`, activating it when at least one window is open and deactivating it when none remain; individual windows must not own dim backdrops, direct peer-window references, or domain callbacks, and must open peer or child windows via dedicated window openers.
 
 ---
 

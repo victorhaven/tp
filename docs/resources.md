@@ -1,6 +1,6 @@
 # Resources & Scene Transition Principles
 
-> **Status**: `com.unity.addressables` (`4.2.0`), `SpriteAtlasV2` packing (`Assets/UI/Boot/BootUISpriteAtlas.spriteatlasv2`, `Assets/UI/Title/TitleUISpriteAtlas.spriteatlasv2`), and third-party asset internalization (`Assets/UI/Boot/Sprites/Loading_01_1.png`–`Loading_01_5.png`, `Assets/UI/Title/Sprites/Button_02_White_Bg.png`, `Assets/UI/Title/Sprites/Icon_Menu.png`; vendor packages unmodified) are active. Built-in boot scene: `Assets/Scenes/Boot.unity`. Addressables `Scenes` group (`PackSeparately`): `Assets/Addressables/Scenes/Title.unity` (`Default Local Group` empty). Non-scene Addressables group packaging (`Assets/Addressables/<Group>/`) remains an **Adopted Principle (Apply Upon Introduction)**.
+> **Status**: `com.unity.addressables` (`4.2.0`), `SpriteAtlasV2` packing (`Assets/UI/Boot/BootUISpriteAtlas.spriteatlasv2`, `Assets/UI/Title/TitleUISpriteAtlas.spriteatlasv2`, `Assets/UI/Menu/MenuUISpriteAtlas.spriteatlasv2`), and third-party asset internalization (`Assets/UI/Boot/Sprites/Loading_01_1.png`–`Loading_01_5.png`, `Assets/UI/Title/Sprites/Button_02_White_Bg.png`, `Assets/UI/Title/Sprites/Icon_Menu.png`, `Assets/UI/Menu/Sprites/*.png` [16 sprites]; vendor packages unmodified) are active. Built-in boot scene: `Assets/Scenes/Boot.unity`. Addressables `Scenes` group (`PackSeparately`): `Assets/Addressables/Scenes/Title.unity` (`Default Local Group` empty). Non-scene Addressables group packaging (`Assets/Addressables/<Group>/`) remains an **Adopted Principle (Apply Upon Introduction)**.
 
 ## 1. Addressables & Handle Lifecycle
 
@@ -15,7 +15,7 @@
 
 * **Folder-Aligned Groups**: Place non-scene Addressable assets under `Assets/Addressables/<Group>/` and register group folders directly while keeping `Default Local Group` empty.
 * **Third-Party Internalization**: Leave imported third-party vendor packages unmodified, duplicate production-used sprites, animations, and materials into the owning project folder (built-in Boot or owning Addressables group folder), pack 2D sprites into owning `SpriteAtlas` assets, and strip vendor demo scripts.
-* **UI Toolkit `SpriteAtlas` Packing**: Configure UI `SpriteAtlas` assets (`SpriteAtlasV2` via `SpriteAtlasImporter`) with `enableRotation = false` and `enableTightPacking = false` to prevent UI quad distortion or edge bleed, and keep `PanelSettings` Dynamic Atlas sizes at defaults for sprites already packed into build-time `SpriteAtlas` assets.
+* **UI Toolkit `SpriteAtlas` Packing**: Configure UI `SpriteAtlas` assets (`SpriteAtlasV2` via `SpriteAtlasImporter`) with `includeInBuild = true`, `enableRotation = false`, and `enableTightPacking = false` to prevent UI quad distortion or edge bleed; keep 9-slice sprite borders strictly within texture bounds (`left + right < width`, `top + bottom < height`); and keep `PanelSettings` Dynamic Atlas sizes at defaults for sprites already packed into build-time `SpriteAtlas` assets.
 
 ---
 
