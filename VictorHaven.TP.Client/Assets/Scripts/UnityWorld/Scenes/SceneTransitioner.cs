@@ -21,6 +21,9 @@ namespace UnityWorld.Scenes
         private bool _isTransitioning;
         private bool _isDisposed;
 
+        public bool IsTransitioning => _isTransitioning;
+        public bool IsDisposed => _isDisposed;
+
         public SceneTransitioner(TransitionCoverView transitionCover, Camera fallbackCamera, Scene hostScene)
         {
             if (transitionCover == null)

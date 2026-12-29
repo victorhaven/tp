@@ -355,6 +355,12 @@ MonoBehaviour:
   _bgmAudioSource: {fileID: 1456507151}
   _sfxAudioSource: {fileID: 324087421}
   _defaultButtonClickClip: {fileID: 8300000, guid: 27d0c0db8446598419cc20935c462509, type: 3}
+  _homeScene:
+    m_AssetGUID: 2145d933254b45dc9a80430869c7e4dd
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
 --- !u!4 &1155707419
 Transform:
   m_ObjectHideFlags: 0

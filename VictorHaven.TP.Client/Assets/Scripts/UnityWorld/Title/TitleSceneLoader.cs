@@ -5,8 +5,10 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using UnityWorld.Audio;
 using UnityWorld.Bootstrap;
+using UnityWorld.Home;
 using UnityWorld.Language;
 using UnityWorld.Menu;
+using UnityWorld.Resources;
 using UnityWorld.Scenes;
 using UnityWorld.UI;
 
@@ -21,6 +23,7 @@ namespace UnityWorld.Title
         [SerializeField] private AudioSource _bgmAudioSource;
         [SerializeField] private AudioSource _sfxAudioSource;
         [SerializeField] private AudioClip _defaultButtonClickClip;
+        [SerializeField] private AssetReferenceScene _homeScene;
 
         private GameSettings _gameSettings;
         private BgmPlayer _bgmPlayer;
@@ -61,6 +64,11 @@ namespace UnityWorld.Title
                 throw new InvalidOperationException("TitleSceneLoader requires a serialized WindowStack UIDocument reference.");
             }
 
+            if (_homeScene == null || !_homeScene.RuntimeKeyIsValid())
+            {
+                throw new InvalidOperationException("TitleSceneLoader requires a valid serialized Home AssetReferenceScene.");
+            }
+
             VisualElement windowStackRoot = _windowStackDocument.rootVisualElement
                 ?? throw new InvalidOperationException("WindowStack UIDocument has no rootVisualElement.");
 
@@ -93,7 +101,13 @@ namespace UnityWorld.Title
                 _menuWindowAsset,
                 _gameSettings,
                 _languageWindowOpener);
-            _presenter = new TitlePresenter(_titleView, _menuWindowOpener, sessionContext.AppVersion);
+            var homeSceneNavigator = new HomeSceneNavigator(sessionContext, _homeScene);
+            _presenter = new TitlePresenter(
+                _titleView,
+                _menuWindowOpener,
+                homeSceneNavigator,
+                sessionContext.FatalErrorReporter,
+                sessionContext.AppVersion);
             _presenter.Enter();
             _isInitialized = true;
         }

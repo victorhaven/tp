@@ -28,7 +28,8 @@ namespace UnityWorld.Bootstrap
                 _hostScene,
                 _titleScene,
                 Application.version,
-                Application.persistentDataPath);
+                Application.persistentDataPath,
+                destroyCancellationToken);
             try
             {
                 await _bootstrapper.RunAsync(destroyCancellationToken);

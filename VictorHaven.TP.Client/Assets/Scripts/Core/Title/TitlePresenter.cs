@@ -1,4 +1,6 @@
 using System;
+using Core.Home;
+using Core.Logging;
 using Core.Menu;
 
 namespace Core.Title
@@ -7,14 +9,24 @@ namespace Core.Title
     {
         private readonly ITitleView _view;
         private readonly IMenuWindowOpener _menuWindowOpener;
+        private readonly IHomeSceneNavigator _homeSceneNavigator;
+        private readonly IFatalErrorReporter _fatalErrorReporter;
         private readonly string _appVersion;
         private bool _isEntered;
+        private bool _isNavigatingToHome;
         private bool _isDisposed;
 
-        public TitlePresenter(ITitleView view, IMenuWindowOpener menuWindowOpener, string appVersion)
+        public TitlePresenter(
+            ITitleView view,
+            IMenuWindowOpener menuWindowOpener,
+            IHomeSceneNavigator homeSceneNavigator,
+            IFatalErrorReporter fatalErrorReporter,
+            string appVersion)
         {
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _menuWindowOpener = menuWindowOpener ?? throw new ArgumentNullException(nameof(menuWindowOpener));
+            _homeSceneNavigator = homeSceneNavigator ?? throw new ArgumentNullException(nameof(homeSceneNavigator));
+            _fatalErrorReporter = fatalErrorReporter ?? throw new ArgumentNullException(nameof(fatalErrorReporter));
             _appVersion = appVersion ?? throw new ArgumentNullException(nameof(appVersion));
         }
 
@@ -72,13 +84,42 @@ namespace Core.Title
             return $"v{trimmed}";
         }
 
-        private void OnStartButtonClicked()
+        private async void OnStartButtonClicked()
         {
-            // Why: Start button navigation is intentionally deferred until the next screen is introduced.
+            if (_isDisposed || _isNavigatingToHome)
+            {
+                return;
+            }
+
+            _isNavigatingToHome = true;
+            try
+            {
+                bool navigated = await _homeSceneNavigator.TryNavigateToHomeAsync();
+                if (!navigated && !_isDisposed)
+                {
+                    _isNavigatingToHome = false;
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                if (!_isDisposed)
+                {
+                    _isNavigatingToHome = false;
+                }
+            }
+            catch (Exception exception)
+            {
+                _fatalErrorReporter.ReportFatal("Failed to navigate from Title to Home.", exception);
+            }
         }
 
         private void OnMenuButtonClicked()
         {
+            if (_isNavigatingToHome)
+            {
+                return;
+            }
+
             _menuWindowOpener.Open();
         }
     }

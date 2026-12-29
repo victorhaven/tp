@@ -8,6 +8,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 using UnityWorld.Bootstrap;
+using UnityWorld.Home;
 using UnityWorld.Language;
 using UnityWorld.Settings;
 using UnityWorld.Title;
@@ -44,13 +45,8 @@ namespace UnityWorld.PlayModeTests.Title
         [UnityTearDown]
         public IEnumerator TearDown()
         {
-            Starter starter = Object.FindAnyObjectByType<Starter>();
-            if (starter != null)
-            {
-                Object.Destroy(starter.gameObject);
-            }
-
-            yield return null;
+            yield return DestroyActiveStarter();
+            yield return WaitUntilNoFeatureScenesLoaded();
 
             if (_hadExistingGameSettings)
             {
@@ -63,7 +59,7 @@ namespace UnityWorld.PlayModeTests.Title
         }
 
         [UnityTest]
-        public IEnumerator BootScene_TransitionsToTitleAndHandlesStartMenuCloseAndTeardown()
+        public IEnumerator BootScene_TransitionsToTitleAndHandlesMenuCloseAndTeardown()
         {
             TitleSceneContext context = null;
             yield return BootToTitle(result => context = result);
@@ -134,21 +130,12 @@ namespace UnityWorld.PlayModeTests.Title
             Assert.That(dimBackdrop, Is.Not.Null);
             Assert.That(dimBackdrop.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
 
-            int startClickCount = 0;
             int menuClickCount = 0;
-            void OnStartButtonClicked() => startClickCount++;
             void OnMenuButtonClicked() => menuClickCount++;
 
-            context.TitleView.StartButtonClicked += OnStartButtonClicked;
             context.TitleView.MenuButtonClicked += OnMenuButtonClicked;
             try
             {
-                SendPointerClick(startButton, startButton.worldBound.center);
-                yield return null;
-                Assert.That(startClickCount, Is.EqualTo(1));
-                Assert.That(context.SfxAudioSource.isPlaying, Is.False);
-                Assert.That(windowStackRoot.Q<VisualElement>("menu-window-root"), Is.Null);
-
                 SendPointerClick(menuButton, menuButton.worldBound.center);
                 yield return null;
                 Assert.That(menuClickCount, Is.EqualTo(1));
@@ -189,7 +176,6 @@ namespace UnityWorld.PlayModeTests.Title
             }
             finally
             {
-                context.TitleView.StartButtonClicked -= OnStartButtonClicked;
                 context.TitleView.MenuButtonClicked -= OnMenuButtonClicked;
             }
 
@@ -202,6 +188,53 @@ namespace UnityWorld.PlayModeTests.Title
             Assert.That(context.BgmAudioSource.clip, Is.Null);
             Assert.That(windowStackRoot.Q<VisualElement>("menu-window-root"), Is.Null);
             Assert.That(dimBackdrop.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+        }
+
+        [UnityTest]
+        public IEnumerator TitleStartButton_TransitionsToHomeAndUnloadsTitleResources()
+        {
+            TitleSceneContext context = null;
+            yield return BootToTitle(result => context = result);
+
+            Button startButton = context.TitleView.GetComponent<UIDocument>().rootVisualElement.Q<Button>("start-button");
+            TransitionCoverView transitionCover = Object.FindAnyObjectByType<TransitionCoverView>();
+            Starter starter = Object.FindAnyObjectByType<Starter>();
+            Assert.That(startButton, Is.Not.Null);
+            Assert.That(transitionCover, Is.Not.Null);
+            Assert.That(starter, Is.Not.Null);
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Title"));
+            Assert.That(context.BgmAudioSource.isPlaying, Is.True);
+
+            SendPointerClick(startButton, startButton.worldBound.center);
+            Assert.That(context.SfxAudioSource.isPlaying, Is.False);
+
+            float deadline = Time.realtimeSinceStartup + LoadTimeoutSeconds;
+            while (Time.realtimeSinceStartup < deadline)
+            {
+                if (SceneManager.GetActiveScene().name == "Home" && !transitionCover.IsVisible)
+                {
+                    break;
+                }
+
+                yield return null;
+            }
+
+            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Home"));
+            Assert.That(transitionCover.IsVisible, Is.False);
+            Assert.That(IsSceneLoaded("Title"), Is.False);
+            Assert.That(Object.FindAnyObjectByType<TitleView>() == null, Is.True);
+            Assert.That(Object.FindAnyObjectByType<TitleSceneLoader>() == null, Is.True);
+            Assert.That(Object.FindAnyObjectByType<HomeSceneLoader>(), Is.Not.Null);
+            Assert.That(SceneManager.sceneCount, Is.EqualTo(2));
+            Assert.That(CountEnabledAudioListeners(), Is.EqualTo(1));
+            Assert.That(Camera.main, Is.Not.Null);
+            Assert.That(Camera.main.enabled, Is.True);
+
+            Transform fallbackCameraTransform = starter.transform.Find("BootFallbackCamera");
+            Assert.That(fallbackCameraTransform, Is.Not.Null);
+            Camera fallbackCamera = fallbackCameraTransform.GetComponent<Camera>();
+            Assert.That(fallbackCamera, Is.Not.Null);
+            Assert.That(fallbackCamera.enabled, Is.False);
         }
 
         [UnityTest]
@@ -687,6 +720,29 @@ namespace UnityWorld.PlayModeTests.Title
             }
 
             Assert.Fail($"Timed out waiting for font '{expectedFontAssetName}'. Actual: {string.Join(", ", actualNames)}");
+        }
+
+        private static IEnumerator WaitUntilNoFeatureScenesLoaded(float timeoutSeconds = 5f)
+        {
+            float unloadDeadline = Time.realtimeSinceStartup + timeoutSeconds;
+            while ((IsSceneLoaded("Title") || IsSceneLoaded("Home")) && Time.realtimeSinceStartup < unloadDeadline)
+            {
+                yield return null;
+            }
+        }
+
+        private static bool IsSceneLoaded(string sceneName)
+        {
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                Scene scene = SceneManager.GetSceneAt(i);
+                if (scene.isLoaded && scene.name == sceneName)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static IEnumerator DestroyActiveStarter()

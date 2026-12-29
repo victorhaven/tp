@@ -5,7 +5,6 @@ using Core.Settings;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.AddressableAssets.ResourceLocators;
-using UnityEngine.Localization.Settings;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.SceneManagement;
 using UnityWorld.Language;
@@ -18,16 +17,13 @@ namespace UnityWorld.Bootstrap
 {
     public sealed class Bootstrapper : IDisposable
     {
-        private const string UiStringsTableName = "UI_Strings";
-        private const string FatalErrorEntryKey = "Boot.FatalError";
-        private const string FatalErrorFallbackNotice = "Unable to start the app. Please restart.";
-
-        private readonly TransitionCoverView _transitionCover;
         private readonly AssetReferenceScene _titleScene;
-        private readonly Core.Logging.ILogger _logger;
+        private readonly FatalErrorReporter _fatalErrorReporter;
         private readonly LocalizationLanguageSwitcher _languageSwitcher;
         private readonly SessionContext _sessionContext;
         private readonly SceneTransitioner _sceneTransitioner;
+        private readonly CancellationTokenSource _sessionCancellationTokenSource;
+        private bool _isDisposed;
 
         public Bootstrapper(
             TransitionCoverView transitionCover,
@@ -35,7 +31,8 @@ namespace UnityWorld.Bootstrap
             Scene hostScene,
             AssetReferenceScene titleScene,
             string appVersion,
-            string persistentDataPath)
+            string persistentDataPath,
+            CancellationToken sessionCancellationToken)
         {
             if (transitionCover == null)
             {
@@ -52,7 +49,6 @@ namespace UnityWorld.Bootstrap
                 throw new ArgumentException("Host scene must be valid and loaded.", nameof(hostScene));
             }
 
-            _transitionCover = transitionCover;
             _titleScene = titleScene ?? throw new ArgumentNullException(nameof(titleScene));
             if (appVersion == null)
             {
@@ -64,19 +60,32 @@ namespace UnityWorld.Bootstrap
                 throw new ArgumentException("Persistent data path must not be null or whitespace.", nameof(persistentDataPath));
             }
 
-            _logger = new UnityLogger();
+            var logger = new UnityLogger();
             string gameSettingsPath = Path.Combine(
                 persistentDataPath,
                 JsonGameSettingsRepository.DefaultFileName);
-            var gameSettingsRepository = new JsonGameSettingsRepository(gameSettingsPath, _logger);
+            var gameSettingsRepository = new JsonGameSettingsRepository(gameSettingsPath, logger);
             GameSettings gameSettings = GameSettings.Load(gameSettingsRepository);
-            _languageSwitcher = new LocalizationLanguageSwitcher(_logger);
-            _sessionContext = new SessionContext(appVersion, gameSettings, _languageSwitcher);
-            _sceneTransitioner = new SceneTransitioner(_transitionCover, fallbackCamera, hostScene);
+            _fatalErrorReporter = new FatalErrorReporter(logger, transitionCover);
+            _languageSwitcher = new LocalizationLanguageSwitcher(logger);
+            _sessionCancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource(sessionCancellationToken);
+            _sceneTransitioner = new SceneTransitioner(transitionCover, fallbackCamera, hostScene);
+            _sessionContext = new SessionContext(
+                appVersion,
+                gameSettings,
+                _languageSwitcher,
+                _sceneTransitioner,
+                _fatalErrorReporter,
+                _sessionCancellationTokenSource.Token);
         }
 
         public async Awaitable RunAsync(CancellationToken cancellationToken)
         {
+            using CancellationTokenSource linkedCancellation = CancellationTokenSource.CreateLinkedTokenSource(
+                cancellationToken,
+                _sessionCancellationTokenSource.Token);
+            CancellationToken effectiveToken = linkedCancellation.Token;
+
             AsyncOperationHandle<IResourceLocator> initHandle = Addressables.InitializeAsync(autoReleaseHandle: false);
             try
             {
@@ -94,44 +103,29 @@ namespace UnityWorld.Bootstrap
                 }
             }
 
-            cancellationToken.ThrowIfCancellationRequested();
-            await _languageSwitcher.InitializeAsync(_sessionContext.GameSettings.LanguageCode, cancellationToken);
-            cancellationToken.ThrowIfCancellationRequested();
-            await _sceneTransitioner.TransitionToAsync(_titleScene, _sessionContext, cancellationToken);
+            effectiveToken.ThrowIfCancellationRequested();
+            await _languageSwitcher.InitializeAsync(_sessionContext.GameSettings.LanguageCode, effectiveToken);
+            effectiveToken.ThrowIfCancellationRequested();
+            await _sceneTransitioner.TransitionToAsync(_titleScene, _sessionContext, effectiveToken);
         }
 
         public void HandleFatalError(string message, Exception exception)
         {
-            _logger.LogFatal(message, exception);
-            _transitionCover.ShowError(ResolveFatalErrorNotice());
-        }
-
-        private static string ResolveFatalErrorNotice()
-        {
-            try
-            {
-                if (!LocalizationSettings.HasSettings
-                    || !LocalizationSettings.InitializationOperation.IsDone
-                    || LocalizationSettings.SelectedLocale == null)
-                {
-                    return FatalErrorFallbackNotice;
-                }
-
-                string localizedNotice = LocalizationSettings.StringDatabase.GetLocalizedString(
-                    UiStringsTableName,
-                    FatalErrorEntryKey);
-                return string.IsNullOrWhiteSpace(localizedNotice) ? FatalErrorFallbackNotice : localizedNotice;
-            }
-            catch (Exception)
-            {
-                return FatalErrorFallbackNotice;
-            }
+            _fatalErrorReporter.ReportFatal(message, exception);
         }
 
         public void Dispose()
         {
+            if (_isDisposed)
+            {
+                return;
+            }
+
+            _isDisposed = true;
+            _sessionCancellationTokenSource.Cancel();
             _sceneTransitioner.Dispose();
             _languageSwitcher.Dispose();
+            _sessionCancellationTokenSource.Dispose();
         }
     }
 }

@@ -60,7 +60,7 @@ namespace UnityWorld.PlayModeTests.Scenes
             _sceneTransitioner?.Dispose();
             _sceneTransitioner = null;
 
-            yield return WaitUntilNoTitleSceneLoaded();
+            yield return WaitUntilNoFeatureScenesLoaded();
 
             _languageSwitcher?.Dispose();
             _languageSwitcher = null;
@@ -103,7 +103,7 @@ namespace UnityWorld.PlayModeTests.Scenes
         [UnityTest]
         public IEnumerator TransitionToAsync_UnloadsOutgoingSceneAndFlushesResourcesBeforeLoadingNextScene()
         {
-            yield return WaitUntilNoTitleSceneLoaded();
+            yield return WaitUntilNoFeatureScenesLoaded();
             Scene hostScene = SceneManager.GetActiveScene();
             Assert.That(
                 CountLoadedScenes(),
@@ -249,7 +249,7 @@ namespace UnityWorld.PlayModeTests.Scenes
         [UnityTest]
         public IEnumerator Dispose_DisposesActiveSceneLoaderAndRejectsSubsequentTransitions()
         {
-            yield return WaitUntilNoTitleSceneLoaded();
+            yield return WaitUntilNoFeatureScenesLoaded();
             Scene hostScene = SceneManager.GetActiveScene();
             Assert.That(
                 CountLoadedScenes(),
@@ -320,9 +320,16 @@ namespace UnityWorld.PlayModeTests.Scenes
 
             TransitionCoverView transitionCover = CreateTransitionCover();
             Camera fallbackCamera = CreateFallbackCamera();
+            var fatalErrorReporter = new FatalErrorReporter(logger, transitionCover);
             _sceneTransitioner = new SceneTransitioner(transitionCover, fallbackCamera, hostScene);
 
-            var sessionContext = new SessionContext(TestAppVersion, gameSettings, _languageSwitcher);
+            var sessionContext = new SessionContext(
+                TestAppVersion,
+                gameSettings,
+                _languageSwitcher,
+                _sceneTransitioner,
+                fatalErrorReporter,
+                CancellationToken.None);
             return (sessionContext, transitionCover, fallbackCamera);
         }
 
@@ -414,10 +421,10 @@ namespace UnityWorld.PlayModeTests.Scenes
             await action();
         }
 
-        private static IEnumerator WaitUntilNoTitleSceneLoaded(float timeoutSeconds = 5f)
+        private static IEnumerator WaitUntilNoFeatureScenesLoaded(float timeoutSeconds = 5f)
         {
             float unloadDeadline = Time.realtimeSinceStartup + timeoutSeconds;
-            while (IsSceneLoaded("Title") && Time.realtimeSinceStartup < unloadDeadline)
+            while ((IsSceneLoaded("Title") || IsSceneLoaded("Home")) && Time.realtimeSinceStartup < unloadDeadline)
             {
                 yield return null;
             }
