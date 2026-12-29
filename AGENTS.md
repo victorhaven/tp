@@ -46,8 +46,8 @@ Do **not** pre-read `README.md` or unrelated `docs/*.md` on every task. Read onl
 Run applicable deterministic gates before completing implementation or refactoring tasks:
 
 * `unity recompile --project-path VictorHaven.TP.Client --strict --format json`
-* `unity test VictorHaven.TP.Client --mode EditMode --format json -o /tmp/tp-editmode.xml`
-* `unity test VictorHaven.TP.Client --mode PlayMode --format json -o /tmp/tp-playmode.xml`
+* `unity test VictorHaven.TP.Client --mode EditMode --format json -o /tmp/tp-editmode.xml` (or `unity cmd test run --mode editor` when the Editor is open)
+* `unity test VictorHaven.TP.Client --mode PlayMode --format json -o /tmp/tp-playmode.xml` (or `unity cmd test run --mode playmode --async-tests true`: targeted `--filter` for inner-loop iterations and localized changes; full suite once post-audit for shared-infrastructure changes or pre-commit milestones — see [docs/verification.md](./docs/verification.md))
 * `python3 scripts/verify-hygiene.py` (add `--check-ko-parity` only during explicit `docs/ko/**` sync)
 
 Follow [.agents/skills/verify-convergence/SKILL.md](./.agents/skills/verify-convergence/SKILL.md) and [docs/verification.md](./docs/verification.md) to reach `0` unresolved violations; report completion concisely via observable results and Unity Editor check points without asking for code review.

@@ -16,10 +16,10 @@ Use this procedure to run zero-token deterministic gates first, apply the right-
 1. **Run Deterministic Mechanical & Runtime Gates First (0 LLM Tokens)**
    * Execute Steps 1–4 and Step 7 of [docs/verification.md](../../../docs/verification.md):
      * Strict compilation (`unity recompile --project-path VictorHaven.TP.Client --strict --format json`)
-     * EditMode & PlayMode tests (including `AssetHygieneTests` vendor-isolation checks)
+     * Full `EditMode` tests (including `AssetHygieneTests` vendor-isolation checks) and **targeted affected `PlayMode` tests (`--filter`)** to avoid duplicate full `PlayMode` runs before audit fixes
      * Repository hygiene gate (`python3 scripts/verify-hygiene.py`)
      * External data validators (when `GameData` changed)
-     * Runtime PlayMode + Mobile Portrait `9:16` Game View capture + Console `0`-error check (when runtime UI, scenes, or gameplay changed)
+     * Runtime PlayMode state assertions + Console `0`-error check (capture Mobile Portrait `9:16` Game View screenshot **only** when visual UI, layout, fonts, sprites, shaders, or camera presentation changed; omit screenshots for logic/wiring-only changes or empty placeholder scenes without UI)
    * Fix every mechanical or runtime failure before invoking any audit subagent.
 
 2. **Select the Right-Sized Audit Tier**
@@ -34,11 +34,12 @@ Use this procedure to run zero-token deterministic gates first, apply the right-
    * Require either **`PASS (0 issues)`** or a numbered list of concrete, file-and-symbol-cited Blocker violations.
 
 3. **Iterate With Delta Re-Audits (Max 3 Rounds)**
-   * If Round 1 returns **`PASS (0 issues)`**, proceed to Step 4.
+   * If Round 1 returns **`PASS (0 issues)`**, run the **full `PlayMode` suite once** if shared infrastructure changed (`Starter`, `Bootstrapper`, `SceneTransitioner`, `WindowStack`, `UiSfxHandler`, `Localization`, persistence) or before a commit/milestone, then proceed to Step 4.
    * If `1` or more Blocker violations are reported:
      1. Fix every reported violation (including equivalent sibling occurrences).
-     2. Re-run all affected Step 1 gates.
+     2. Re-run affected fast Step 1 gates (`--strict` compile, full `EditMode`, targeted affected `PlayMode` `--filter`).
      3. For **Round 2+**, **always** launch a fresh **delta-only** `research` subagent using **`Model: "flash"`** (escalate to `"inherit"` if Tier 2 structural/architectural edits were made) whenever any fix was made—never skip Round 2 on fixes. Pass **only** the prior violation list, the code/doc-only fix diff (`git diff -- '*.cs' '*.uxml' '*.uss' '*.md' '*.py'`), and the files touched to fix them (never re-reading already-clean files or unrelated docs).
+     4. Once the audit converges to **`PASS (0 issues)`**, run the **full `PlayMode` suite once** if shared infrastructure changed or before a commit/milestone.
    * **Escalation Cap (3 Rounds)**: If unresolved conflicts or ambiguous specifications remain after **3** rounds, stop iterating and escalate only the concrete unresolved trade-offs or spec questions to the director.
 
 4. **Concise Director Handover**
