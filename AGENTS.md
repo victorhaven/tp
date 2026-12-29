@@ -29,7 +29,8 @@ Do **not** pre-read `README.md` or unrelated `docs/*.md` on every task. Read onl
 | MVP boundaries, bootstrap, `WindowStack`, persistence | [docs/architecture.md](./docs/architecture.md) |
 | Detailed C# / DI / `Id` / UI Toolkit / async / logging | [docs/implementation.md](./docs/implementation.md) |
 | Addressables, `SpriteAtlasV2`, internalization, scene transitions | [docs/resources.md](./docs/resources.md) |
-| External `GameData` tables / `com.unity.localization` (upon intro) | [docs/game-data.md](./docs/game-data.md), [docs/localization.md](./docs/localization.md) |
+| External `GameData` tables (upon intro) | [docs/game-data.md](./docs/game-data.md) |
+| Unity 6 Localization (`com.unity.localization`) & runtime language switching | [docs/localization.md](./docs/localization.md) |
 | Verification criteria & convergence runbook | [docs/verification.md](./docs/verification.md), [.agents/skills/verify-convergence/SKILL.md](./.agents/skills/verify-convergence/SKILL.md) |
 | Documentation authoring & on-demand Korean sync rules | [docs/ai-principles.md](./docs/ai-principles.md) |
 | Git commit messages (Korean Conventional Commits) | [docs/commit-convention.md](./docs/commit-convention.md) |

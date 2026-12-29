@@ -1,6 +1,6 @@
 # Project Architecture
 
-> **Status Note**: Assembly definitions (`Core`, `Core.Tests`, `UnityWorld`, `UnityWorld.Editor`, `UnityWorld.Tests`, `UnityWorld.PlayModeTests`), unidirectional bootstrap (`Starter`, `Bootstrapper`, `TitleSceneLoader`), unified device settings persistence (`Core.Settings` `GameSettings` and `IGameSettingsRepository`, `UnityWorld.Settings` `JsonGameSettingsRepository`), and scene-scoped audio and modal services (`BgmPlayer` and `SfxPlayer` under `UnityWorld.Audio`, `UiSfxHandler` and `WindowStack` under `UnityWorld.UI`, `Assets/UI/WindowStack/`, owned per `*SceneLoader`) are active under `VictorHaven.TP.Client/Assets/Scripts/`. Gameplay save-data persistence and migrations remain an **Adopted Principle (Apply Upon Introduction)**.
+> **Status Note**: Assembly definitions (`Core`, `Core.Tests`, `UnityWorld`, `UnityWorld.Tests`, `UnityWorld.PlayModeTests`), unidirectional bootstrap (`Starter`, `Bootstrapper`, `TitleSceneLoader`), unified device settings persistence (`Core.Settings` `GameSettings` and `IGameSettingsRepository`, `UnityWorld.Settings` `JsonGameSettingsRepository`), and scene-scoped audio and modal services (`BgmPlayer` and `SfxPlayer` under `UnityWorld.Audio`, `UiSfxHandler` and `WindowStack` under `UnityWorld.UI`, `Assets/UI/WindowStack/`, owned per `*SceneLoader`) are active under `VictorHaven.TP.Client/Assets/Scripts/`. Gameplay save-data persistence and migrations remain an **Adopted Principle (Apply Upon Introduction)**.
 
 ## 1. Overview
 
