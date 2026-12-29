@@ -21,38 +21,74 @@
 .language-window-container {
     flex-direction: column;
     align-items: center;
+    margin-top: 45px;
+}
+
+.language-window-panel {
+    position: relative;
+    width: 865px;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 110px;
+    padding-bottom: 70px;
+    padding-left: 60px;
+    padding-right: 60px;
+    overflow: visible;
+}
+
+.language-window-panel-border {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-image: url("Sprites/Popup_Box_01_White_Border.png");
+    -unity-background-image-tint-color: #000000;
+}
+
+.language-window-panel-bg {
+    position: absolute;
+    left: 2px;
+    top: 2px;
+    right: 2px;
+    bottom: 2px;
+    background-image: url("Sprites/Popup_Box_01_White_Bg.png");
+    -unity-background-image-tint-color: #343434;
+}
+
+.language-window-panel-inner-border {
+    position: absolute;
+    left: 7px;
+    top: 7px;
+    right: 7px;
+    bottom: 10px;
+    background-image: url("Sprites/Popup_Box_01_White_InnerBorder.png");
+    -unity-background-image-tint-color: #2C2C2C;
 }
 
 .language-window-title {
-    position: relative;
-    width: 540px;
-    height: 73px;
+    position: absolute;
+    top: -45px;
+    width: 554px;
+    height: 98px;
+    align-self: center;
     justify-content: center;
     align-items: center;
-    margin-bottom: 30px;
-}
-
-.language-window-title-deco {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 24px;
-    height: 25px;
-    background-image: url("Sprites/Title_Deco_01_White.png");
-    -unity-background-image-tint-color: #BEB2AD;
+    background-image: url("Sprites/Title_Tapered_01.png");
 }
 
 .language-window-title-label {
     margin: 0;
+    margin-bottom: 4px;
     padding: 0;
-    font-size: 46px;
+    font-size: 50px;
     -unity-font-style: bold;
-    color: #D6D4D3;
+    color: #D7D3D6;
     -unity-text-align: middle-center;
 }
 
 .language-option-grid {
-    width: 795px;
+    width: 745px;
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -61,7 +97,7 @@
 
 .language-option-button {
     position: relative;
-    width: 382px;
+    width: 358px;
     height: 115px;
     margin: 0;
     padding: 0;
@@ -166,7 +202,7 @@
     width: 103px;
     height: 106px;
     margin: 0;
-    margin-top: 56px;
+    margin-top: 39px;
     padding: 0;
     border-width: 0;
     border-radius: 0;

@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: fd3babdf0c99e0d509b07e2a909a0bb6
+guid: c0b98ea4fac2f11db9b6c87238620d06
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -4144019530739222712
-    second: Title_Deco_01_White_0
+      213: -4926294880472131717
+    second: Popup_Box_01_White_InnerBorder_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -52,7 +52,7 @@ TextureImporter:
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
   spritePixelsToUnits: 100
-  spriteBorder: {x: 53, y: 0, z: 54, w: 0}
+  spriteBorder: {x: 24, y: 24, z: 24, w: 24}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
   alphaIsTransparency: 1
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Title_Deco_01_White_0
+      name: Popup_Box_01_White_InnerBorder_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 109
-        height: 25
+        width: 60
+        height: 60
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 847f108513c7d76c0800000000000000
-      internalID: -4144019530739222712
+      spriteID: b7712a628e842abb0800000000000000
+      internalID: -4926294880472131717
       vertices: []
       indices: 
       edges: []
