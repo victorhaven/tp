@@ -2,10 +2,10 @@ using System;
 using System.IO;
 using System.Threading;
 using Core.Settings;
-using Unity.Localization;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.AddressableAssets.ResourceLocators;
+using UnityEngine.Localization.Settings;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityWorld.Language;
 using UnityWorld.Logging;
@@ -104,14 +104,13 @@ namespace UnityWorld.Bootstrap
             try
             {
                 if (!LocalizationSettings.HasSettings
-                    || LocalizationSettings.Instance == null
-                    || !LocalizationSettings.Instance.IsInitialized
-                    || LocalizationSettings.ResourceDatabase == null)
+                    || !LocalizationSettings.InitializationOperation.IsDone
+                    || LocalizationSettings.SelectedLocale == null)
                 {
                     return FatalErrorFallbackNotice;
                 }
 
-                string localizedNotice = LocalizationSettings.ResourceDatabase.GetLocalizedString(
+                string localizedNotice = LocalizationSettings.StringDatabase.GetLocalizedString(
                     UiStringsTableName,
                     FatalErrorEntryKey);
                 return string.IsNullOrWhiteSpace(localizedNotice) ? FatalErrorFallbackNotice : localizedNotice;

@@ -12,9 +12,9 @@
 | :--- | :--- |
 | **Root Overlay** | Full-viewport `VisualElement` (`menu-window-root`) with `picking-mode="Ignore"` so taps outside the panel, title banner, and close button reach `WindowStack`'s shared backdrop. |
 | **Safe Area Container** | `SafeAreaContainer` (`safe-area`, `picking-mode="Ignore"`) centers the modal within `Screen.safeArea`. |
-| **Window Panel & Banner** | Centered dark modal panel (`menu-window-panel`, blocks picking) with top-straddling title banner (`menu-window-title-label`) bound via `Unity.Localization.LocalizedString` to `UI_Strings` / `Menu.Title` (`Menu` / `메뉴`). |
+| **Window Panel & Banner** | Centered dark modal panel (`menu-window-panel`, blocks picking) with top-straddling title banner (`menu-window-title-label`) bound via `UnityEngine.Localization.LocalizedString` to `UI_Strings` / `Menu.Title` (`Menu` / `메뉴`). |
 | **BGM / SFX Toggle Rows** | Music/sound icons, localized row labels (`Menu.Bgm`, `Menu.Sfx`), and standard `ui:Toggle` controls (`bgm-toggle`, `sfx-toggle`, persisted default `true`) synchronized silently with `GameSettings`, with `ON`/`OFF` labels bound to `Common.On` / `Common.Off` and styled purely with USS `:checked` selectors. |
-| **Language Row** | Globe icon, localized `"Language"` row label (`Menu.Language`), and standard `ui:Button` (`language-button`) whose `language-button-label` binds via `Unity.Localization.LocalizedString` to `UI_Strings` / `Language.CurrentName` (`English` or `한국어`). |
+| **Language Row** | Globe icon, localized `"Language"` row label (`Menu.Language`), and standard `ui:Button` (`language-button`) whose `language-button-label` binds via `UnityEngine.Localization.LocalizedString` to `UI_Strings` / `Language.CurrentName` (`English` or `한국어`). |
 | **Close Button** | Centered `ui:Button` (`close-button`) below the panel displaying the close icon. |
 
 ---

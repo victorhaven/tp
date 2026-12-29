@@ -12,7 +12,7 @@
 | :--- | :--- |
 | **Root Overlay** | Full-viewport `VisualElement` (`language-window-root`) with `picking-mode="Ignore"` so taps outside the panel, title banner, and close button reach `WindowStack`'s shared backdrop. |
 | **Safe Area Container** | `SafeAreaContainer` (`safe-area`, `picking-mode="Ignore"`) centers the modal within `Screen.safeArea`. |
-| **Window Panel & Banner** | Centered dark modal panel (`language-window-panel`, blocks picking) matching `MenuWindow`'s outer frame, with top-straddling title banner (`language-window-title`, blocks picking; `language-window-title-label` bound via `Unity.Localization.LocalizedString` to `UI_Strings` / `Language.Title` (`Language` / `언어`)). |
+| **Window Panel & Banner** | Centered dark modal panel (`language-window-panel`, blocks picking) matching `MenuWindow`'s outer frame, with top-straddling title banner (`language-window-title`, blocks picking; `language-window-title-label` bound via `UnityEngine.Localization.LocalizedString` to `UI_Strings` / `Language.Title` (`Language` / `언어`)). |
 | **Language Option Grid** | Two-column container (`language-option-grid`, `picking-mode="Ignore"`) inside the panel holding standard `ui:Button` options (`language-english-button`, `language-korean-button`) displaying image-text labels (`English`, `한국어`). |
 | **Selection Visual State** | USS state class (`language-option-button--selected`) highlights the active option and reveals its right-aligned check indicator without runtime C# style overrides or static selection defaults in UXML. |
 | **Close Button** | Centered `ui:Button` (`close-button`) below the panel displaying the close icon. |

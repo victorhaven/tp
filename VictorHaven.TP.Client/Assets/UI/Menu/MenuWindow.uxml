@@ -1,4 +1,4 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:app="UnityWorld.UI" xmlns:loc="Unity.Localization" editor-extension-mode="False">
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:app="UnityWorld.UI" xmlns:loc="UnityEngine.Localization" editor-extension-mode="False">
     <Style src="MenuWindow.uss" />
     <ui:VisualElement name="menu-window-root" class="menu-window-root" picking-mode="Ignore">
         <app:SafeAreaContainer name="safe-area" class="menu-window-safe-area" picking-mode="Ignore">

@@ -9,65 +9,60 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 19403, guid: 0000000000000000e000000000000000, type: 0}
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
   m_Name: UI_Strings Shared Data
-  m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.SharedTableData
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
   m_TableCollectionName: UI_Strings
-  m_TableCollectionNameGuid: ccf5c1db9ce588e3ca48672b2b023611
-  m_KeyGenerator:
-    rid: 797114682596131115
+  m_TableCollectionNameGuidString: 57189df2ff5ffaa5ab14ffa627535b27
   m_Entries:
-  - m_Id: 7962978762752
-    m_Key: Language.CurrentName
-    m_Flags: 0
-    m_Metadata:
-      m_Items: []
-  - m_Id: 12324992008192
+  - m_Id: 1241247744
     m_Key: Menu.Title
-    m_Flags: 0
     m_Metadata:
       m_Items: []
-  - m_Id: 12324996202496
+  - m_Id: 1291579392
     m_Key: Menu.Bgm
-    m_Flags: 0
     m_Metadata:
       m_Items: []
-  - m_Id: 12324996202497
+  - m_Id: 1295773696
     m_Key: Menu.Sfx
-    m_Flags: 0
     m_Metadata:
       m_Items: []
-  - m_Id: 12324996202498
+  - m_Id: 1295773697
     m_Key: Menu.Language
-    m_Flags: 0
     m_Metadata:
       m_Items: []
-  - m_Id: 12324996202499
+  - m_Id: 1295773698
     m_Key: Common.On
-    m_Flags: 0
     m_Metadata:
       m_Items: []
-  - m_Id: 12324996202500
+  - m_Id: 1295773699
     m_Key: Common.Off
-    m_Flags: 0
     m_Metadata:
       m_Items: []
-  - m_Id: 12324996202501
+  - m_Id: 1295773700
     m_Key: Language.Title
-    m_Flags: 0
     m_Metadata:
       m_Items: []
-  - m_Id: 12324996202502
+  - m_Id: 1295773701
+    m_Key: Language.CurrentName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1295773702
+    m_Key: Title.TouchToStart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1295773703
     m_Key: Boot.FatalError
-    m_Flags: 0
     m_Metadata:
       m_Items: []
   m_Metadata:
     m_Items: []
+  m_KeyGenerator:
+    rid: 797114702431256682
   references:
     version: 2
     RefIds:
-    - rid: 797114682596131115
-      type: {class: DistributedUIDGenerator, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+    - rid: 797114702431256682
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
       data:
-        m_CustomEpoch: 1798461473335
+        m_CustomEpoch: 1798509462874

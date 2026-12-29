@@ -1,12 +1,14 @@
 using System.Collections;
 using System.IO;
 using NUnit.Framework;
-using Unity.Localization;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 using UnityWorld.Bootstrap;
+using UnityWorld.Language;
 using UnityWorld.Settings;
 using UnityWorld.Title;
 
@@ -72,24 +74,56 @@ namespace UnityWorld.PlayModeTests.Title
             VisualElement root = titleDocument.rootVisualElement;
             Button startButton = root.Q<Button>("start-button");
             Button menuButton = root.Q<Button>("menu-button");
+            Label startPromptLabel = root.Q<Label>("start-prompt-label");
             Label versionLabel = root.Q<Label>("version-label");
 
             Assert.That(startButton, Is.Not.Null);
             Assert.That(menuButton, Is.Not.Null);
+            Assert.That(startPromptLabel, Is.Not.Null);
             Assert.That(versionLabel, Is.Not.Null);
             Assert.That(versionLabel.text, Is.EqualTo($"v{Application.version}"));
             Assert.That(versionLabel.resolvedStyle.visibility, Is.EqualTo(Visibility.Visible));
             Assert.That(menuButton.resolvedStyle.visibility, Is.EqualTo(Visibility.Visible));
+            Assert.That(startPromptLabel.resolvedStyle.visibility, Is.EqualTo(Visibility.Visible));
+            Assert.That(startPromptLabel.worldBound.yMin, Is.GreaterThan(root.worldBound.center.y));
+            Assert.That(startPromptLabel.worldBound.xMin, Is.GreaterThanOrEqualTo(root.worldBound.xMin - 1f));
+            Assert.That(startPromptLabel.worldBound.xMax, Is.LessThanOrEqualTo(root.worldBound.xMax + 1f));
+            Assert.That(startPromptLabel.worldBound.yMax, Is.LessThanOrEqualTo(root.worldBound.yMax + 1f));
+            Assert.That(startPromptLabel.worldBound.Overlaps(versionLabel.worldBound), Is.False);
             Assert.That(root.panel.Pick(menuButton.worldBound.center), Is.SameAs(menuButton));
+            Assert.That(root.panel.Pick(startPromptLabel.worldBound.center), Is.SameAs(startButton));
             Assert.That(root.panel.Pick(root.worldBound.center), Is.SameAs(startButton));
+
+            float minOpacity = startPromptLabel.resolvedStyle.opacity;
+            float maxOpacity = minOpacity;
+            float blinkWaitDeadline = Time.realtimeSinceStartup + 2.5f;
+            while (Time.realtimeSinceStartup < blinkWaitDeadline && maxOpacity - minOpacity <= 0.1f)
+            {
+                yield return null;
+                float currentOpacity = startPromptLabel.resolvedStyle.opacity;
+                if (currentOpacity < minOpacity)
+                {
+                    minOpacity = currentOpacity;
+                }
+
+                if (currentOpacity > maxOpacity)
+                {
+                    maxOpacity = currentOpacity;
+                }
+            }
+
+            Assert.That(
+                maxOpacity - minOpacity,
+                Is.GreaterThan(0.1f),
+                $"Expected start-prompt-label opacity to animate over time (min={minOpacity}, max={maxOpacity}).");
 
             Assert.That(CountEnabledAudioListeners(), Is.EqualTo(1));
 
             Assert.That(LocalizationSettings.HasSettings, Is.True);
-            Assert.That(LocalizationSettings.Instance.IsInitialized, Is.True);
+            Assert.That(LocalizationSettings.InitializationOperation.IsDone, Is.True);
             Assert.That(LocalizationSettings.SelectedLocale, Is.Not.Null);
             Assert.That(
-                LocalizationSettings.SelectedLocale.Code,
+                LocalizationSettings.SelectedLocale.Identifier.Code,
                 Is.EqualTo("en").Or.EqualTo("ko"));
 
             Assert.That(context.BgmAudioSource.isPlaying, Is.True);
@@ -381,9 +415,11 @@ namespace UnityWorld.PlayModeTests.Title
             TitleSceneContext firstLaunch = null;
             yield return BootToTitle(result => firstLaunch = result);
 
-            Locale expectedStartupLocale = LocalizationSettings.Instance.EvaluateStartupLocale();
+            Locale expectedStartupLocale = LocalizationLanguageSwitcher.EvaluateStartupLocale(
+                LocalizationSettings.StartupLocaleSelectors,
+                LocalizationSettings.AvailableLocales);
             Assert.That(expectedStartupLocale, Is.Not.Null);
-            Assert.That(LocalizationSettings.SelectedLocale.Code, Is.EqualTo(expectedStartupLocale.Code));
+            Assert.That(LocalizationSettings.SelectedLocale.Identifier.Code, Is.EqualTo(expectedStartupLocale.Identifier.Code));
 
             VisualElement firstWindowStack = firstLaunch.WindowStackDocument.rootVisualElement;
             Label firstMenuLanguageLabel = null;
@@ -395,30 +431,36 @@ namespace UnityWorld.PlayModeTests.Title
                 en => firstEnglishButton = en,
                 ko => firstKoreanButton = ko);
 
-            yield return WaitForLocalizedUiTexts(firstWindowStack, expectedStartupLocale.Code == KoreanLocaleCode);
+            Label firstStartPromptLabel = firstLaunch.TitleView.GetComponent<UIDocument>().rootVisualElement.Q<Label>("start-prompt-label");
+            Assert.That(firstStartPromptLabel, Is.Not.Null);
+            yield return WaitForLocalizedUiTexts(firstWindowStack, expectedStartupLocale.Identifier.Code == KoreanLocaleCode);
+            yield return WaitForLabelText(firstStartPromptLabel, expectedStartupLocale.Identifier.Code == KoreanLocaleCode ? "터치하여 시작" : "Touch to Start");
             Assert.That(
                 firstEnglishButton.ClassListContains("language-option-button--selected"),
-                Is.EqualTo(expectedStartupLocale.Code == EnglishLocaleCode));
+                Is.EqualTo(expectedStartupLocale.Identifier.Code == EnglishLocaleCode));
             Assert.That(
                 firstKoreanButton.ClassListContains("language-option-button--selected"),
-                Is.EqualTo(expectedStartupLocale.Code == KoreanLocaleCode));
+                Is.EqualTo(expectedStartupLocale.Identifier.Code == KoreanLocaleCode));
 
             SendPointerClick(firstKoreanButton, firstKoreanButton.worldBound.center);
             yield return null;
             Assert.That(firstWindowStack.Q<VisualElement>("language-window-root"), Is.Not.Null);
-            Assert.That(LocalizationSettings.SelectedLocale.Code, Is.EqualTo(KoreanLocaleCode));
+            Assert.That(LocalizationSettings.SelectedLocale.Identifier.Code, Is.EqualTo(KoreanLocaleCode));
             Assert.That(firstKoreanButton.ClassListContains("language-option-button--selected"), Is.True);
             Assert.That(firstEnglishButton.ClassListContains("language-option-button--selected"), Is.False);
             yield return WaitForLocalizedUiTexts(firstWindowStack, isKorean: true);
-            yield return WaitForFontAsset(new[] { firstMenuLanguageLabel }, KoreanFontAssetName);
+            yield return WaitForLabelText(firstStartPromptLabel, "터치하여 시작");
+            yield return WaitForFontAsset(new[] { firstMenuLanguageLabel, firstStartPromptLabel }, KoreanFontAssetName);
 
             yield return DestroyActiveStarter();
 
             TitleSceneContext secondLaunch = null;
             yield return BootToTitle(result => secondLaunch = result);
-            Assert.That(LocalizationSettings.SelectedLocale.Code, Is.EqualTo(KoreanLocaleCode));
+            Assert.That(LocalizationSettings.SelectedLocale.Identifier.Code, Is.EqualTo(KoreanLocaleCode));
 
             VisualElement secondWindowStack = secondLaunch.WindowStackDocument.rootVisualElement;
+            Label secondStartPromptLabel = secondLaunch.TitleView.GetComponent<UIDocument>().rootVisualElement.Q<Label>("start-prompt-label");
+            Assert.That(secondStartPromptLabel, Is.Not.Null);
             Label secondMenuLanguageLabel = null;
             Button secondEnglishButton = null;
             Button secondKoreanButton = null;
@@ -428,25 +470,29 @@ namespace UnityWorld.PlayModeTests.Title
                 en => secondEnglishButton = en,
                 ko => secondKoreanButton = ko);
             yield return WaitForLocalizedUiTexts(secondWindowStack, isKorean: true);
-            yield return WaitForFontAsset(new[] { secondMenuLanguageLabel }, KoreanFontAssetName);
+            yield return WaitForLabelText(secondStartPromptLabel, "터치하여 시작");
+            yield return WaitForFontAsset(new[] { secondMenuLanguageLabel, secondStartPromptLabel }, KoreanFontAssetName);
             Assert.That(secondKoreanButton.ClassListContains("language-option-button--selected"), Is.True);
             Assert.That(secondEnglishButton.ClassListContains("language-option-button--selected"), Is.False);
 
             SendPointerClick(secondEnglishButton, secondEnglishButton.worldBound.center);
             yield return null;
-            Assert.That(LocalizationSettings.SelectedLocale.Code, Is.EqualTo(EnglishLocaleCode));
+            Assert.That(LocalizationSettings.SelectedLocale.Identifier.Code, Is.EqualTo(EnglishLocaleCode));
             Assert.That(secondEnglishButton.ClassListContains("language-option-button--selected"), Is.True);
             Assert.That(secondKoreanButton.ClassListContains("language-option-button--selected"), Is.False);
             yield return WaitForLocalizedUiTexts(secondWindowStack, isKorean: false);
-            yield return WaitForFontAsset(new[] { secondMenuLanguageLabel }, EnglishFontAssetName);
+            yield return WaitForLabelText(secondStartPromptLabel, "Touch to Start");
+            yield return WaitForFontAsset(new[] { secondMenuLanguageLabel, secondStartPromptLabel }, EnglishFontAssetName);
 
             yield return DestroyActiveStarter();
 
             TitleSceneContext thirdLaunch = null;
             yield return BootToTitle(result => thirdLaunch = result);
-            Assert.That(LocalizationSettings.SelectedLocale.Code, Is.EqualTo(EnglishLocaleCode));
+            Assert.That(LocalizationSettings.SelectedLocale.Identifier.Code, Is.EqualTo(EnglishLocaleCode));
 
             VisualElement thirdWindowStack = thirdLaunch.WindowStackDocument.rootVisualElement;
+            Label thirdStartPromptLabel = thirdLaunch.TitleView.GetComponent<UIDocument>().rootVisualElement.Q<Label>("start-prompt-label");
+            Assert.That(thirdStartPromptLabel, Is.Not.Null);
             Label thirdMenuLanguageLabel = null;
             Button thirdEnglishButton = null;
             Button thirdKoreanButton = null;
@@ -456,7 +502,8 @@ namespace UnityWorld.PlayModeTests.Title
                 en => thirdEnglishButton = en,
                 ko => thirdKoreanButton = ko);
             yield return WaitForLocalizedUiTexts(thirdWindowStack, isKorean: false);
-            yield return WaitForFontAsset(new[] { thirdMenuLanguageLabel }, EnglishFontAssetName);
+            yield return WaitForLabelText(thirdStartPromptLabel, "Touch to Start");
+            yield return WaitForFontAsset(new[] { thirdMenuLanguageLabel, thirdStartPromptLabel }, EnglishFontAssetName);
             Assert.That(thirdEnglishButton.ClassListContains("language-option-button--selected"), Is.True);
             Assert.That(thirdKoreanButton.ClassListContains("language-option-button--selected"), Is.False);
         }
@@ -468,8 +515,8 @@ namespace UnityWorld.PlayModeTests.Title
             yield return BootToTitle(result => context = result);
 
             Locale originalLocale = LocalizationSettings.SelectedLocale;
-            Locale englishLocale = LocalizationSettings.Instance.GetLocale(new LocaleIdentifier(EnglishLocaleCode));
-            Locale koreanLocale = LocalizationSettings.Instance.GetLocale(new LocaleIdentifier(KoreanLocaleCode));
+            Locale englishLocale = LocalizationSettings.AvailableLocales.GetLocale(new LocaleIdentifier(EnglishLocaleCode));
+            Locale koreanLocale = LocalizationSettings.AvailableLocales.GetLocale(new LocaleIdentifier(KoreanLocaleCode));
             Assert.That(englishLocale, Is.Not.Null);
             Assert.That(koreanLocale, Is.Not.Null);
 
@@ -485,6 +532,7 @@ namespace UnityWorld.PlayModeTests.Title
                 SendPointerClick(menuLanguageButton, menuLanguageButton.worldBound.center);
                 yield return null;
 
+                Label startPromptLabel = context.TitleView.GetComponent<UIDocument>().rootVisualElement.Q<Label>("start-prompt-label");
                 Label versionLabel = context.TitleView.GetComponent<UIDocument>().rootVisualElement.Q<Label>("version-label");
                 Label menuTitleLabel = windowStackRoot.Q<Label>("menu-window-title-label");
                 Label languageTitleLabel = windowStackRoot.Q<Label>("language-window-title-label");
@@ -492,7 +540,7 @@ namespace UnityWorld.PlayModeTests.Title
                 Assert.That(transitionCover, Is.Not.Null);
                 Label errorLabel = transitionCover.GetComponent<UIDocument>().rootVisualElement.Q<Label>("error-label");
 
-                Label[] targets = { versionLabel, menuTitleLabel, languageTitleLabel, errorLabel };
+                Label[] targets = { startPromptLabel, versionLabel, menuTitleLabel, languageTitleLabel, errorLabel };
                 for (int i = 0; i < targets.Length; i++)
                 {
                     Assert.That(targets[i], Is.Not.Null);
@@ -506,8 +554,18 @@ namespace UnityWorld.PlayModeTests.Title
                 yield return WaitForLabelText(languageTitleLabel, "언어");
                 Assert.That(languageTitleLabel.resolvedStyle.unityFontDefinition.fontAsset.name, Is.EqualTo(KoreanFontAssetName));
 
+                // Exercise rapid consecutive-frame locale toggling to ensure zero invalid-handle exceptions.
+                LocalizationSettings.SelectedLocale = englishLocale;
+                yield return null;
+                LocalizationSettings.SelectedLocale = koreanLocale;
+                yield return null;
+                LocalizationSettings.SelectedLocale = englishLocale;
+                yield return null;
+                LocalizationSettings.SelectedLocale = koreanLocale;
+                yield return null;
                 LocalizationSettings.SelectedLocale = englishLocale;
                 yield return WaitForFontAsset(targets, EnglishFontAssetName);
+                yield return WaitForLabelText(languageTitleLabel, "Language");
             }
             finally
             {

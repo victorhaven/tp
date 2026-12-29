@@ -15,8 +15,9 @@ Launching `tp` runs `Boot` (`Assets/Scenes/Boot.unity`), initializes Addressable
 | **Start Button Action** | Dispatches `ITitleView.StartButtonClicked` to `TitlePresenter`, which intentionally performs no action until the next screen is introduced. |
 | **Menu Button** (Korean: "메뉴 버튼") | Top-right `ui:Button` (`menu-button`) inside `SafeAreaContainer`, styled after Layer Lab `Button_Menu` using internalized `Assets/UI/Title/Sprites/` visuals. |
 | **Menu Button Action** | Dispatches `ITitleView.MenuButtonClicked` to `TitlePresenter` to open `MenuWindow` through `IMenuWindowOpener` (`WindowStack`), playing default click SFX via Title-scene-scoped `UiSfxHandler` and `SfxPlayer`. |
+| **Start Prompt Label** | Centered lower-area `Label` (`start-prompt-label`) inside `SafeAreaContainer` (above `version-label`), bound to `UI_Strings` (`Title.TouchToStart`) and continuously blinking via declarative `UIAnimationClip` (`Assets/UI/Title/StartPromptBlink.asset`) and USS animation properties. |
 | **App Version Label** | Bottom-right `Label` (`version-label`) inside `SafeAreaContainer`, displaying normalized `v<Application.version>` (e.g., `v0.1.0`; blank or bare `v` becomes empty text). |
-| **Pointer Pass-Through** | `SafeAreaContainer`, decorative menu icon, and `version-label` ignore pointer picking so taps inside `menu-button` target the Menu button and taps elsewhere reach `start-button`. |
+| **Pointer Pass-Through** | `SafeAreaContainer`, bottom layout container, `start-prompt-label`, decorative menu icon, and `version-label` ignore pointer picking so taps inside `menu-button` target the Menu button and taps elsewhere reach `start-button`. |
 | **Background Music (BGM)** | Loops Title BGM via Title-scene-scoped `BgmPlayer` starting on `TitlePresenter.Enter()` (respecting persisted `GameSettings.IsBgmEnabled`) and stopping on `TitlePresenter.Dispose()`. |
 
 ---

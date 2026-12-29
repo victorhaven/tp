@@ -1,17 +1,19 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
-using Unity.Localization;
-using Unity.Localization.Editor;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEditor.AddressableAssets.Build.AnalyzeRules;
 using UnityEditor.AddressableAssets.Settings;
 using UnityEditor.AddressableAssets.Settings.GroupSchemas;
+using UnityEditor.Localization;
 using UnityEditor.SceneManagement;
 using UnityEditor.U2D;
 using UnityEngine;
-using UnityEngine.Localization.Addressables;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Metadata;
+using UnityEngine.Localization.Settings;
+using UnityEngine.Localization.Tables;
 using UnityEngine.SceneManagement;
 using UnityEngine.TextCore.Text;
 using UnityEngine.U2D;
@@ -37,7 +39,12 @@ namespace UnityWorld.Tests
         private const string UiAssetsTableName = "UI_Assets";
         private const string PrimaryFontKeyName = "PrimaryFont";
         private const string SharedAssetsGroupName = "Localization-Assets-Shared";
-        private const string ModuleTableAnalyzeRuleTypeName = "UnityEditor.Localization.Addressables.ModuleTableAnalyzeRule, Unity.Localization.Editor";
+        private static readonly string[] LocalizationAnalyzeRuleTypeNames =
+        {
+            "UnityEditor.Localization.Addressables.LocaleAnalyzeRule, Unity.Localization.Editor",
+            "UnityEditor.Localization.Addressables.StringTableAnalyzeRule, Unity.Localization.Editor",
+            "UnityEditor.Localization.Addressables.AssetTableAnalyzeRule, Unity.Localization.Editor"
+        };
         private const int PortraitReferenceWidth = 1080;
         private const int PortraitReferenceHeight = 1920;
         private const float PortraitMatch = 0.5f;
@@ -257,39 +264,55 @@ namespace UnityWorld.Tests
         }
 
         [Test]
-        public void LocalizationSettingsAndTables_UseAddressablesProviderAndExpectedLocalePolicy()
+        public void LocalizationSettingsAndTables_UseAddressablesTablesAndExpectedLocalePolicy()
         {
-            LocalizationSettings settings = LocalizationEditorSettings.ActiveSettings;
-            Assert.That(settings, Is.Not.Null, "Active LocalizationSettings must be configured.");
-            Assert.That(settings.ProjectLocale, Is.Not.Null);
-            Assert.That(settings.ProjectLocale.Code, Is.EqualTo(EnglishLocaleCode));
+            Assert.That(
+                Unity.Localization.Editor.LocalizationEditorSettings.ActiveSettings,
+                Is.Null,
+                "Built-in Unity.Localization module settings must not remain active.");
 
-            Locale englishLocale = settings.GetLocale(new LocaleIdentifier(EnglishLocaleCode));
-            Locale koreanLocale = settings.GetLocale(new LocaleIdentifier(KoreanLocaleCode));
+            LocalizationSettings settings = UnityEditor.Localization.LocalizationEditorSettings.ActiveLocalizationSettings;
+            Assert.That(settings, Is.Not.Null, "Active LocalizationSettings must be configured.");
+            Assert.That(LocalizationSettings.ProjectLocale, Is.Not.Null);
+            Assert.That(LocalizationSettings.ProjectLocale.Identifier.Code, Is.EqualTo(EnglishLocaleCode));
+
+            Locale englishLocale = UnityEditor.Localization.LocalizationEditorSettings.GetLocale(new LocaleIdentifier(EnglishLocaleCode));
+            Locale koreanLocale = UnityEditor.Localization.LocalizationEditorSettings.GetLocale(new LocaleIdentifier(KoreanLocaleCode));
             Assert.That(englishLocale, Is.Not.Null);
             Assert.That(koreanLocale, Is.Not.Null);
-            Assert.That(koreanLocale.FallbackCode, Is.EqualTo(EnglishLocaleCode));
+            FallbackLocale koreanFallback = koreanLocale.Metadata.GetMetadata<FallbackLocale>();
+            Assert.That(koreanFallback, Is.Not.Null);
+            Assert.That(koreanFallback.Locale, Is.SameAs(englishLocale));
 
-            Assert.That(settings.StartupSelectors.Count, Is.GreaterThanOrEqualTo(2));
-            Assert.That(settings.StartupSelectors[0], Is.InstanceOf<SystemLocaleSelector>());
-            Assert.That(settings.StartupSelectors[1], Is.InstanceOf<SpecificLocaleSelector>());
-            SpecificLocaleSelector fallbackSelector = (SpecificLocaleSelector)settings.StartupSelectors[1];
+            List<IStartupLocaleSelector> startupSelectors = settings.GetStartupLocaleSelectors();
+            Assert.That(startupSelectors.Count, Is.GreaterThanOrEqualTo(2));
+            Assert.That(startupSelectors[0], Is.InstanceOf<SystemLocaleSelector>());
+            Assert.That(startupSelectors[1], Is.InstanceOf<SpecificLocaleSelector>());
+            SpecificLocaleSelector fallbackSelector = (SpecificLocaleSelector)startupSelectors[1];
             Assert.That(fallbackSelector.LocaleId.Code, Is.EqualTo(EnglishLocaleCode));
 
-            Assert.That(settings.DeferInitialization, Is.True);
-            Assert.That(settings.Database.AssetProvider.Selected, Is.InstanceOf<AddressablesProvider>());
-            string expectedProviderId = typeof(AddressablesProvider).FullName;
+            Assert.That(LocalizationSettings.InitializeSynchronously, Is.False);
+            Assert.That(LocalizationSettings.PreloadBehavior, Is.EqualTo(PreloadBehavior.NoPreloading));
 
-            string[] requiredCollections = { UiStringsTableName, UiAssetsTableName };
-            for (int i = 0; i < requiredCollections.Length; i++)
-            {
-                string collectionName = requiredCollections[i];
-                ResourceTableCollection collection = LocalizationEditorSettings.GetCollection(collectionName);
-                Assert.That(collection, Is.Not.Null, $"Missing ResourceTableCollection '{collectionName}'.");
-                Assert.That(collection.ProviderId, Is.EqualTo(expectedProviderId));
-                Assert.That(collection.GetTable(new LocaleIdentifier(EnglishLocaleCode)), Is.Not.Null);
-                Assert.That(collection.GetTable(new LocaleIdentifier(KoreanLocaleCode)), Is.Not.Null);
-            }
+            StringTableCollection uiStrings = UnityEditor.Localization.LocalizationEditorSettings.GetStringTableCollection(UiStringsTableName);
+            AssetTableCollection uiAssets = UnityEditor.Localization.LocalizationEditorSettings.GetAssetTableCollection(UiAssetsTableName);
+            Assert.That(uiStrings, Is.Not.Null, $"Missing StringTableCollection '{UiStringsTableName}'.");
+            Assert.That(uiAssets, Is.Not.Null, $"Missing AssetTableCollection '{UiAssetsTableName}'.");
+            Assert.That(uiStrings.IsPreloadTableFlagSet(), Is.False);
+            Assert.That(uiAssets.IsPreloadTableFlagSet(), Is.False);
+            PreloadAssetTableMetadata assetPreloadMetadata =
+                uiAssets.SharedData.Metadata.GetMetadata<PreloadAssetTableMetadata>();
+            Assert.That(assetPreloadMetadata, Is.Not.Null);
+            Assert.That(
+                assetPreloadMetadata.Behaviour,
+                Is.EqualTo(PreloadAssetTableMetadata.PreloadBehaviour.NoPreload));
+
+            StringTable englishStrings = uiStrings.GetTable(new LocaleIdentifier(EnglishLocaleCode)) as StringTable;
+            StringTable koreanStrings = uiStrings.GetTable(new LocaleIdentifier(KoreanLocaleCode)) as StringTable;
+            Assert.That(englishStrings, Is.Not.Null);
+            Assert.That(koreanStrings, Is.Not.Null);
+            Assert.That(uiAssets.GetTable(new LocaleIdentifier(EnglishLocaleCode)) as AssetTable, Is.Not.Null);
+            Assert.That(uiAssets.GetTable(new LocaleIdentifier(KoreanLocaleCode)) as AssetTable, Is.Not.Null);
 
             var requiredUiStringEntries = new (string Key, string English, string Korean)[]
             {
@@ -301,21 +324,19 @@ namespace UnityWorld.Tests
                 ("Common.Off", "OFF", "꺼짐"),
                 ("Language.Title", "Language", "언어"),
                 ("Language.CurrentName", "English", "한국어"),
+                ("Title.TouchToStart", "Touch to Start", "터치하여 시작"),
                 ("Boot.FatalError", "Unable to start the app. Please restart.", "앱을 시작할 수 없습니다. 다시 실행해 주세요.")
             };
 
-            ResourceTableCollection uiStrings = LocalizationEditorSettings.GetCollection(UiStringsTableName);
-            ResourceTable englishStrings = uiStrings.GetTable(new LocaleIdentifier(EnglishLocaleCode));
-            ResourceTable koreanStrings = uiStrings.GetTable(new LocaleIdentifier(KoreanLocaleCode));
             for (int i = 0; i < requiredUiStringEntries.Length; i++)
             {
                 (string key, string expectedEnglish, string expectedKorean) = requiredUiStringEntries[i];
                 Assert.That(
-                    englishStrings.GetEntry<StringEntry>(key)?.Value,
+                    englishStrings.GetEntry(key)?.Value,
                     Is.EqualTo(expectedEnglish),
                     $"Unexpected English '{UiStringsTableName}' value for '{key}'.");
                 Assert.That(
-                    koreanStrings.GetEntry<StringEntry>(key)?.Value,
+                    koreanStrings.GetEntry(key)?.Value,
                     Is.EqualTo(expectedKorean),
                     $"Unexpected Korean '{UiStringsTableName}' value for '{key}'.");
             }
@@ -324,31 +345,35 @@ namespace UnityWorld.Tests
             Assert.That(aaSettings, Is.Not.Null);
             Assert.That(aaSettings.DefaultGroup.entries.Count, Is.EqualTo(0));
 
-            Type analyzeRuleType = Type.GetType(ModuleTableAnalyzeRuleTypeName);
-            Assert.That(analyzeRuleType, Is.Not.Null, $"Could not resolve '{ModuleTableAnalyzeRuleTypeName}'.");
-            AnalyzeRule analyzeRule = (AnalyzeRule)Activator.CreateInstance(analyzeRuleType);
-            List<AnalyzeRule.AnalyzeResult> results = analyzeRule.RefreshAnalysis(aaSettings);
-
             List<string> violations = new List<string>();
-            for (int i = 0; i < results.Count; i++)
+            for (int r = 0; r < LocalizationAnalyzeRuleTypeNames.Length; r++)
             {
-                AnalyzeRule.AnalyzeResult result = results[i];
-                if (result.severity == MessageType.Error || result.severity == MessageType.Warning)
+                string ruleTypeName = LocalizationAnalyzeRuleTypeNames[r];
+                Type analyzeRuleType = Type.GetType(ruleTypeName);
+                Assert.That(analyzeRuleType, Is.Not.Null, $"Could not resolve '{ruleTypeName}'.");
+                AnalyzeRule analyzeRule = (AnalyzeRule)Activator.CreateInstance(analyzeRuleType);
+                List<AnalyzeRule.AnalyzeResult> results = analyzeRule.RefreshAnalysis(aaSettings);
+
+                for (int i = 0; i < results.Count; i++)
                 {
-                    violations.Add($"[{result.severity}] {result.resultName}");
+                    AnalyzeRule.AnalyzeResult result = results[i];
+                    if (result.severity == MessageType.Error || result.severity == MessageType.Warning)
+                    {
+                        violations.Add($"[{analyzeRule.GetType().Name}][{result.severity}] {result.resultName}");
+                    }
                 }
             }
 
             Assert.That(
                 violations,
                 Is.Empty,
-                $"Module Localization Addressables analyze violations found:\n{string.Join("\n", violations)}");
+                $"Localization Addressables analyze violations found:\n{string.Join("\n", violations)}");
         }
 
         [Test]
         public void LocalizedPrimaryFonts_UseDynamicSdfIsolatedByLocaleAndUnreferencedByBootScene()
         {
-            ResourceTableCollection uiAssets = LocalizationEditorSettings.GetCollection(UiAssetsTableName);
+            AssetTableCollection uiAssets = UnityEditor.Localization.LocalizationEditorSettings.GetAssetTableCollection(UiAssetsTableName);
             Assert.That(uiAssets, Is.Not.Null);
 
             AddressableAssetSettings aaSettings = AddressableAssetSettingsDefaultObject.Settings;
@@ -364,14 +389,14 @@ namespace UnityWorld.Tests
             for (int i = 0; i < localeCodes.Length; i++)
             {
                 string localeCode = localeCodes[i];
-                ResourceTable table = uiAssets.GetTable(new LocaleIdentifier(localeCode));
+                AssetTable table = uiAssets.GetTable(new LocaleIdentifier(localeCode)) as AssetTable;
                 Assert.That(table, Is.Not.Null, $"Missing '{UiAssetsTableName}' table for '{localeCode}'.");
 
-                AddressablesAssetEntry fontEntry = table.GetEntry<AddressablesAssetEntry>(PrimaryFontKeyName);
-                Assert.That(fontEntry, Is.Not.Null, $"Missing Addressables '{PrimaryFontKeyName}' entry for '{localeCode}'.");
-                Assert.That(fontEntry.Default, Is.Not.Empty);
+                AssetTableEntry fontEntry = table.GetEntry(PrimaryFontKeyName);
+                Assert.That(fontEntry, Is.Not.Null, $"Missing '{PrimaryFontKeyName}' entry for '{localeCode}'.");
+                Assert.That(fontEntry.Guid, Is.Not.Empty);
 
-                string fontAssetPath = AssetDatabase.GUIDToAssetPath(fontEntry.Default);
+                string fontAssetPath = AssetDatabase.GUIDToAssetPath(fontEntry.Guid);
                 Assert.That(fontAssetPath, Is.Not.Empty, $"Unresolvable GUID for '{PrimaryFontKeyName}' ({localeCode}).");
                 Assert.That(fontAssetPaths.Add(fontAssetPath), Is.True, $"'{PrimaryFontKeyName}' must use distinct assets per locale.");
 
@@ -383,7 +408,7 @@ namespace UnityWorld.Tests
                 Assert.That(fontAsset.atlasPopulationMode, Is.EqualTo(AtlasPopulationMode.Dynamic));
                 Assert.That(fontAsset.isMultiAtlasTexturesEnabled, Is.True);
 
-                AddressableAssetEntry aaEntry = aaSettings.FindAssetEntry(fontEntry.Default);
+                AddressableAssetEntry aaEntry = aaSettings.FindAssetEntry(fontEntry.Guid);
                 Assert.That(aaEntry, Is.Not.Null, $"{fontAssetPath}: Must be marked Addressable.");
                 Assert.That(aaEntry.parentGroup, Is.Not.SameAs(aaSettings.DefaultGroup));
                 Assert.That(aaEntry.parentGroup.Name, Is.Not.EqualTo(SharedAssetsGroupName));

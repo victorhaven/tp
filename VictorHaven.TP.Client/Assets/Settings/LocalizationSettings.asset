@@ -9,73 +9,194 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 19400, guid: 0000000000000000e000000000000000, type: 0}
+  m_Script: {fileID: 11500000, guid: a07b5cd0b1b829245bc8c4b6978793e8, type: 3}
   m_Name: LocalizationSettings
-  m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.LocalizationSettings
-  m_AvailableLocales:
-  - rid: 797114682596131110
-  - rid: 797114682596131111
-  m_ProjectLocaleCode: en
-  m_ResourceDatabase:
-    rid: 797114682596131107
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Settings.LocalizationSettings
   m_StartupSelectors:
-  - rid: 797114682596131112
-  - rid: 797114682596131113
-  m_PreferredLoading: 0
-  m_SmartStringsSettings: {fileID: 0}
-  m_PreloadBehavior: 1
-  m_PreloadTables:
-  - m_TableCollectionName: UI_Assets
-    m_TableCollectionNameGuid: 00000000000000000000000000000000
-  - m_TableCollectionName: UI_Strings
-    m_TableCollectionNameGuid: 00000000000000000000000000000000
-  m_DeferInitialization: 1
+  - rid: 797114702431256685
+  - rid: 797114702431256686
+  m_AvailableLocales:
+    rid: 797114702431256660
+  m_AssetDatabase:
+    rid: 797114702431256661
+  m_StringDatabase:
+    rid: 797114702431256662
+  m_Metadata:
+    m_Items: []
+  m_ProjectLocaleIdentifier:
+    m_Code: en
+  m_PreloadBehavior: 0
+  m_InitializeSynchronously: 0
   references:
     version: 2
     RefIds:
-    - rid: 797114682596131107
-      type: {class: ResourceDatabase, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
-      data:
-        m_AssetProvider:
-          m_Providers:
-          - rid: 797114682596131114
-          m_Selected:
-            rid: 797114682596131114
-    - rid: 797114682596131110
-      type: {class: Locale, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
-      data:
-        m_Code: en
-        m_LocaleName: English
-        m_FallbackCode: 
-        m_Enabled: 1
-    - rid: 797114682596131111
-      type: {class: Locale, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
-      data:
-        m_Code: ko
-        m_LocaleName: Korean
-        m_FallbackCode: en
-        m_Enabled: 1
-    - rid: 797114682596131112
-      type: {class: SystemLocaleSelector, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 797114702431256660
+      type: {class: LocalesProvider, ns: UnityEngine.Localization.Settings, asm: Unity.Localization}
       data: 
-    - rid: 797114682596131113
-      type: {class: SpecificLocaleSelector, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+    - rid: 797114702431256661
+      type: {class: LocalizedAssetDatabase, ns: UnityEngine.Localization.Settings, asm: Unity.Localization}
+      data:
+        m_DefaultTableReference:
+          m_TableCollectionName: 
+        m_CustomTableProvider:
+          rid: -2
+        m_CustomTablePostprocessor:
+          rid: -2
+        m_AsynchronousBehaviour: 0
+        m_UseFallback: 0
+    - rid: 797114702431256662
+      type: {class: LocalizedStringDatabase, ns: UnityEngine.Localization.Settings, asm: Unity.Localization}
+      data:
+        m_DefaultTableReference:
+          m_TableCollectionName: 
+        m_CustomTableProvider:
+          rid: -2
+        m_CustomTablePostprocessor:
+          rid: -2
+        m_AsynchronousBehaviour: 0
+        m_UseFallback: 0
+        m_MissingTranslationState: 1
+        m_NoTranslationFoundMessage: No translation found for '{key}' in {table.TableCollectionName}
+        m_SmartFormat:
+          rid: 797114702431256663
+    - rid: 797114702431256663
+      type: {class: SmartFormatter, ns: UnityEngine.Localization.SmartFormat, asm: Unity.Localization}
+      data:
+        m_Settings:
+          rid: 797114702431256664
+        m_Parser:
+          rid: 797114702431256665
+        m_Sources:
+        - rid: 797114702431256666
+        - rid: 797114702431256667
+        - rid: 797114702431256668
+        - rid: 797114702431256669
+        - rid: 797114702431256670
+        - rid: 797114702431256671
+        - rid: 797114702431256672
+        m_Formatters:
+        - rid: 797114702431256666
+        - rid: 797114702431256673
+        - rid: 797114702431256674
+        - rid: 797114702431256675
+        - rid: 797114702431256676
+        - rid: 797114702431256677
+        - rid: 797114702431256678
+        - rid: 797114702431256679
+        - rid: 797114702431256680
+    - rid: 797114702431256664
+      type: {class: SmartSettings, ns: UnityEngine.Localization.SmartFormat.Core.Settings, asm: Unity.Localization}
+      data:
+        m_FormatErrorAction: 0
+        m_ParseErrorAction: 0
+        m_CaseSensitivity: 0
+        m_ConvertCharacterStringLiterals: 1
+    - rid: 797114702431256665
+      type: {class: Parser, ns: UnityEngine.Localization.SmartFormat.Core.Parsing, asm: Unity.Localization}
+      data:
+        m_OpeningBrace: 123
+        m_ClosingBrace: 125
+        m_Settings:
+          rid: 797114702431256664
+        m_AlphanumericSelectors: 1
+        m_AllowedSelectorChars: _-
+        m_Operators: '[]().,'
+        m_AlternativeEscaping: 0
+        m_AlternativeEscapeChar: 92
+    - rid: 797114702431256666
+      type: {class: ListFormatter, ns: UnityEngine.Localization.SmartFormat.Extensions, asm: Unity.Localization}
+      data:
+        m_Names:
+        - list
+        - l
+        - 
+        m_SmartSettings:
+          rid: 797114702431256664
+    - rid: 797114702431256667
+      type: {class: PersistentVariablesSource, ns: UnityEngine.Localization.SmartFormat.Extensions, asm: Unity.Localization}
+      data:
+        m_Groups: []
+    - rid: 797114702431256668
+      type: {class: DictionarySource, ns: UnityEngine.Localization.SmartFormat.Extensions, asm: Unity.Localization}
+      data: 
+    - rid: 797114702431256669
+      type: {class: ValueTupleSource, ns: UnityEngine.Localization.SmartFormat.Extensions, asm: Unity.Localization}
+      data: 
+    - rid: 797114702431256670
+      type: {class: XmlSource, ns: UnityEngine.Localization.SmartFormat.Extensions, asm: Unity.Localization}
+      data: 
+    - rid: 797114702431256671
+      type: {class: ReflectionSource, ns: UnityEngine.Localization.SmartFormat.Extensions, asm: Unity.Localization}
+      data: 
+    - rid: 797114702431256672
+      type: {class: DefaultSource, ns: UnityEngine.Localization.SmartFormat.Extensions, asm: Unity.Localization}
+      data: 
+    - rid: 797114702431256673
+      type: {class: PluralLocalizationFormatter, ns: UnityEngine.Localization.SmartFormat.Extensions, asm: Unity.Localization}
+      data:
+        m_Names:
+        - plural
+        - p
+        - 
+        m_DefaultTwoLetterISOLanguageName: en
+    - rid: 797114702431256674
+      type: {class: ConditionalFormatter, ns: UnityEngine.Localization.SmartFormat.Extensions, asm: Unity.Localization}
+      data:
+        m_Names:
+        - conditional
+        - cond
+        - 
+    - rid: 797114702431256675
+      type: {class: TimeFormatter, ns: UnityEngine.Localization.SmartFormat.Extensions, asm: Unity.Localization}
+      data:
+        m_Names:
+        - timespan
+        - time
+        - t
+        - 
+        m_DefaultFormatOptions: 4646
+    - rid: 797114702431256676
+      type: {class: XElementFormatter, ns: UnityEngine.Localization.SmartFormat.Extensions, asm: Unity.Localization}
+      data:
+        m_Names:
+        - xelement
+        - xml
+        - x
+        - 
+    - rid: 797114702431256677
+      type: {class: ChooseFormatter, ns: UnityEngine.Localization.SmartFormat.Extensions, asm: Unity.Localization}
+      data:
+        m_Names:
+        - choose
+        - c
+        m_SplitChar: 124
+    - rid: 797114702431256678
+      type: {class: SubStringFormatter, ns: UnityEngine.Localization.SmartFormat.Extensions, asm: Unity.Localization}
+      data:
+        m_Names:
+        - substr
+        m_ParameterDelimiter: 44
+        m_NullDisplayString: (null)
+        m_OutOfRangeBehavior: 0
+    - rid: 797114702431256679
+      type: {class: IsMatchFormatter, ns: UnityEngine.Localization.SmartFormat.Extensions, asm: Unity.Localization}
+      data:
+        m_Names:
+        - ismatch
+    - rid: 797114702431256680
+      type: {class: DefaultFormatter, ns: UnityEngine.Localization.SmartFormat.Extensions, asm: Unity.Localization}
+      data:
+        m_Names:
+        - default
+        - d
+        - 
+    - rid: 797114702431256685
+      type: {class: SystemLocaleSelector, ns: UnityEngine.Localization.Settings, asm: Unity.Localization}
+      data: 
+    - rid: 797114702431256686
+      type: {class: SpecificLocaleSelector, ns: UnityEngine.Localization.Settings, asm: Unity.Localization}
       data:
         m_LocaleId:
           m_Code: en
-    - rid: 797114682596131114
-      type: {class: AddressablesProvider, ns: UnityEngine.Localization.Addressables, asm: Unity.Localization}
-      data:
-        m_Tables:
-        - NameAddress: UI_Strings_en
-          GuidAddress: ccf5c1db9ce588e3ca48672b2b023611_en
-          AssetGuid: 51893629c429c49fd9f94b771ea3f601
-        - NameAddress: UI_Strings_ko
-          GuidAddress: ccf5c1db9ce588e3ca48672b2b023611_ko
-          AssetGuid: 97e7415ceeb2bdf449a59c209f5c3077
-        - NameAddress: UI_Assets_en
-          GuidAddress: fbd741278ac260b5c973ec4a2f6a4bbf_en
-          AssetGuid: f56359e3f2ea3a2e1a9221460aacd49f
-        - NameAddress: UI_Assets_ko
-          GuidAddress: fbd741278ac260b5c973ec4a2f6a4bbf_ko
-          AssetGuid: 1c16e50708e4678f38beb87847a742b2

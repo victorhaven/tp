@@ -1,4 +1,4 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:app="UnityWorld.UI" xmlns:loc="Unity.Localization" editor-extension-mode="False">
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:app="UnityWorld.UI" xmlns:loc="UnityEngine.Localization" editor-extension-mode="False">
     <Style src="LanguageWindow.uss" />
     <ui:VisualElement name="language-window-root" class="language-window-root" picking-mode="Ignore">
         <app:SafeAreaContainer name="safe-area" class="language-window-safe-area" picking-mode="Ignore">

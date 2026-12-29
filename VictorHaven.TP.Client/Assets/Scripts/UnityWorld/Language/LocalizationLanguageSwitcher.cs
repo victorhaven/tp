@@ -2,17 +2,25 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using Core.Language;
-using Unity.Localization;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 
 namespace UnityWorld.Language
 {
     public sealed class LocalizationLanguageSwitcher : ILanguageSwitcher, IDisposable
     {
+        private const string UiStringsTableName = "UI_Strings";
+
         private readonly Core.Logging.ILogger _logger;
+        private string _lastNotifiedLanguageCode = string.Empty;
+        private bool _isLocaleSelectionReady;
         private bool _isDisposed;
 
-        public string ActiveLanguageCode => LocalizationSettings.SelectedLocale?.Code ?? string.Empty;
+        public string ActiveLanguageCode =>
+            _isLocaleSelectionReady && LocalizationSettings.HasSettings
+                ? LocalizationSettings.SelectedLocale?.Identifier.Code ?? string.Empty
+                : string.Empty;
 
         public event Action<string> ActiveLanguageChanged;
 
@@ -30,33 +38,43 @@ namespace UnityWorld.Language
                 throw new InvalidOperationException("LocalizationSettings is not configured.");
             }
 
-            LocalizationSettings settings = LocalizationSettings.Instance;
+            await LocalizationSettings.InitializationOperation.Task;
+            cancellationToken.ThrowIfCancellationRequested();
+
             if (!string.IsNullOrWhiteSpace(savedLanguageCode))
             {
-                if (TryFindEnabledLocale(settings, savedLanguageCode, out Locale savedLocale))
+                if (TryFindAvailableLocale(savedLanguageCode, out Locale savedLocale))
                 {
-                    // Why: Assigning even when SelectedLocale already matches ProjectLocaleCode marks it as explicitly chosen so InitializeAsync skips startup selectors.
                     LocalizationSettings.SelectedLocale = savedLocale;
                 }
                 else
                 {
                     _logger.LogWarning(
                         $"Saved language '{savedLanguageCode}' is unavailable. Falling back to startup locale selection.");
-                    ApplyStartupLocaleIfAlreadyInitialized(settings);
+                    ApplyStartupLocale();
                 }
             }
             else
             {
-                ApplyStartupLocaleIfAlreadyInitialized(settings);
+                ApplyStartupLocale();
             }
 
-            await LocalizationSettings.InitializeAsync();
-            cancellationToken.ThrowIfCancellationRequested();
+            if (!LocalizationSettings.InitializationOperation.IsDone)
+            {
+                await LocalizationSettings.InitializationOperation.Task;
+                cancellationToken.ThrowIfCancellationRequested();
+            }
 
             if (LocalizationSettings.SelectedLocale == null)
             {
                 throw new InvalidOperationException("LocalizationSettings initialized without a selected locale.");
             }
+
+            await LocalizationSettings.StringDatabase.GetTableAsync(UiStringsTableName).Task;
+            cancellationToken.ThrowIfCancellationRequested();
+
+            _isLocaleSelectionReady = true;
+            _lastNotifiedLanguageCode = LocalizationSettings.SelectedLocale?.Identifier.Code ?? string.Empty;
         }
 
         public bool TrySwitchLanguage(string languageCode)
@@ -67,13 +85,37 @@ namespace UnityWorld.Language
                 return false;
             }
 
-            if (!TryFindEnabledLocale(LocalizationSettings.Instance, languageCode, out Locale targetLocale))
+            if (!TryFindAvailableLocale(languageCode, out Locale targetLocale))
             {
                 return false;
             }
 
             LocalizationSettings.SelectedLocale = targetLocale;
+            _isLocaleSelectionReady = true;
+            NotifyActiveLanguageChangedIfNeeded(targetLocale.Identifier.Code);
             return true;
+        }
+
+        public static Locale EvaluateStartupLocale(
+            IReadOnlyList<IStartupLocaleSelector> selectors,
+            ILocalesProvider availableLocales)
+        {
+            if (selectors == null || availableLocales == null)
+            {
+                return null;
+            }
+
+            for (int i = 0; i < selectors.Count; i++)
+            {
+                IStartupLocaleSelector selector = selectors[i];
+                Locale matched = selector?.GetStartupLocale(availableLocales);
+                if (matched != null)
+                {
+                    return matched;
+                }
+            }
+
+            return null;
         }
 
         public void Dispose()
@@ -89,7 +131,24 @@ namespace UnityWorld.Language
 
         private void OnSelectedLocaleChanged(Locale locale)
         {
-            ActiveLanguageChanged?.Invoke(locale?.Code ?? string.Empty);
+            if (locale != null && !ReferenceEquals(locale, LocalizationSettings.SelectedLocale))
+            {
+                return;
+            }
+
+            _isLocaleSelectionReady = true;
+            NotifyActiveLanguageChangedIfNeeded(locale?.Identifier.Code ?? string.Empty);
+        }
+
+        private void NotifyActiveLanguageChangedIfNeeded(string languageCode)
+        {
+            if (string.Equals(_lastNotifiedLanguageCode, languageCode, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _lastNotifiedLanguageCode = languageCode;
+            ActiveLanguageChanged?.Invoke(languageCode);
         }
 
         private void ThrowIfDisposed()
@@ -100,31 +159,33 @@ namespace UnityWorld.Language
             }
         }
 
-        private static void ApplyStartupLocaleIfAlreadyInitialized(LocalizationSettings settings)
+        private static void ApplyStartupLocale()
         {
-            // Why: InitializeAsync runs once per process, so warm restarts without a saved language must re-evaluate startup selectors explicitly.
-            if (!settings.IsInitialized)
-            {
-                return;
-            }
-
-            Locale startupLocale = settings.EvaluateStartupLocale();
+            // Why: InitializationOperation runs once per process, so warm restarts without a saved language must re-evaluate startup selectors explicitly.
+            Locale startupLocale = EvaluateStartupLocale(
+                LocalizationSettings.StartupLocaleSelectors,
+                LocalizationSettings.AvailableLocales);
             if (startupLocale != null)
             {
                 LocalizationSettings.SelectedLocale = startupLocale;
             }
         }
 
-        private static bool TryFindEnabledLocale(LocalizationSettings settings, string languageCode, out Locale matchedLocale)
+        private static bool TryFindAvailableLocale(string languageCode, out Locale matchedLocale)
         {
             string normalized = languageCode.Trim();
-            IReadOnlyList<Locale> availableLocales = settings.AvailableLocales;
+            List<Locale> availableLocales = LocalizationSettings.AvailableLocales?.Locales;
+            if (availableLocales == null)
+            {
+                matchedLocale = null;
+                return false;
+            }
+
             for (int i = 0; i < availableLocales.Count; i++)
             {
                 Locale candidate = availableLocales[i];
                 if (candidate != null
-                    && candidate.Enabled
-                    && string.Equals(candidate.Code, normalized, StringComparison.Ordinal))
+                    && string.Equals(candidate.Identifier.Code, normalized, StringComparison.Ordinal))
                 {
                     matchedLocale = candidate;
                     return true;

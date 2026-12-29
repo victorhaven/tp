@@ -4,6 +4,7 @@
   "references": [
     "Core",
     "Unity.Addressables",
+    "Unity.Localization",
     "Unity.ResourceManager"
   ],
   "includePlatforms": [],

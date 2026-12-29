@@ -71,13 +71,16 @@ MonoBehaviour:
   m_BuildAddressablesWithPlayerBuild: 0
   m_overridePlayerVersion: '[UnityEditor.PlayerSettings.bundleVersion]'
   m_GroupAssets:
+  - {fileID: 11400000, guid: 2af4103a031c97d2ea5ebc06878ad056, type: 2}
+  - {fileID: 11400000, guid: 5d955976532cb0080bd8fb2bec41b853, type: 2}
   - {fileID: 11400000, guid: 29b9396ea52e3e4e6be425791cb03883, type: 2}
-  - {fileID: 11400000, guid: 2a02c1f6adb20b1afb086901800572b5, type: 2}
-  - {fileID: 11400000, guid: e58236b499a20a8599b4c2626b5ddfdc, type: 2}
-  - {fileID: 11400000, guid: eb4e6bb92fecbd74898bc8cc86fbc80f, type: 2}
+  - {fileID: 11400000, guid: 13aa80758bc7ed29c803ba69131887a4, type: 2}
   - {fileID: 11400000, guid: 40a9914da1c62255a8d8c6e119d55e7c, type: 2}
-  - {fileID: 11400000, guid: c54a85068d59e367ba5ffe2cfcd37184, type: 2}
+  - {fileID: 11400000, guid: a999ffd0ad803e92880226ccdc8573d5, type: 2}
+  - {fileID: 11400000, guid: f61f8544a2e3e542ea5b866ddaf7270b, type: 2}
+  - {fileID: 11400000, guid: d31fcbcc6f3bb8285bd27df11d1324e7, type: 2}
   - {fileID: 11400000, guid: 0cb50ecf2859971abbd078f3e71a15c9, type: 2}
+  - {fileID: 11400000, guid: be339271096838ce9a1e67071c1c0fac, type: 2}
   m_BuildSettings:
     m_LogResourceManagerExceptions: 1
     m_BundleBuildPath: Temp/com.unity.addressables/AssetBundles
@@ -119,6 +122,8 @@ MonoBehaviour:
     - default
     - Locale-en
     - Locale-ko
+    - Locale
+    - Preload
   m_SchemaTemplates: []
   m_GroupTemplateObjects:
   - {fileID: 11400000, guid: ea547fe4fec7bc51bbb7aedb98e8105a, type: 2}

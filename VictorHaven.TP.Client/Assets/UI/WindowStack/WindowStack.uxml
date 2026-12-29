@@ -1,8 +1,8 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:app="UnityWorld.UI" editor-extension-mode="False">
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:loc="UnityEngine.Localization" editor-extension-mode="False">
     <Style src="WindowStack.uss" />
     <ui:VisualElement name="window-stack-root" class="window-stack-root" picking-mode="Ignore">
         <Bindings>
-            <app:LocalizedFontAsset property="style.unityFontDefinition" table="UI_Assets" entry="PrimaryFont" />
+            <loc:LocalizedTextCoreFontAsset property="style.unityFontDefinition" table="UI_Assets" entry="PrimaryFont" />
         </Bindings>
         <ui:VisualElement name="window-stack-dim" class="window-stack-dim" picking-mode="Position" />
     </ui:VisualElement>

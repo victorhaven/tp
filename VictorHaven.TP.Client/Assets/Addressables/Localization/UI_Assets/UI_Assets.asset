@@ -9,15 +9,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 19401, guid: 0000000000000000e000000000000000, type: 0}
+  m_Script: {fileID: 11500000, guid: 4db626ad063b13545924a9839ac5fa83, type: 3}
   m_Name: UI_Assets
-  m_EditorClassIdentifier: UnityEditor.LocalizationRuntimeModule.dll::Unity.Localization.Editor.ResourceTableCollection
-  m_SharedData: {fileID: 11400000, guid: 6c00194d5c1a840f6ba43f6224124cfd, type: 2}
+  m_EditorClassIdentifier: Unity.Localization.Editor::UnityEditor.Localization.AssetTableCollection
+  m_SharedTableData: {fileID: 11400000, guid: 6c00194d5c1a840f6ba43f6224124cfd, type: 2}
   m_Tables:
   - {fileID: 11400000, guid: f56359e3f2ea3a2e1a9221460aacd49f, type: 2}
   - {fileID: 11400000, guid: 1c16e50708e4678f38beb87847a742b2, type: 2}
-  m_ProviderId: UnityEngine.Localization.Addressables.AddressablesProvider
   m_Extensions: []
+  m_Group: Asset Table
   references:
     version: 2
     RefIds: []
