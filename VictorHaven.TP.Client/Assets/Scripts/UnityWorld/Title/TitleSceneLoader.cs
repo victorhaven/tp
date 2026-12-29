@@ -31,9 +31,21 @@ namespace UnityWorld.Title
         private MenuWindowOpener _menuWindowOpener;
         private UiSfxHandler _titleUiSfxHandler;
         private UiSfxHandler _windowStackUiSfxHandler;
+        private bool _isInitialized;
+        private bool _isDisposed;
 
         public override void Initialize(SessionContext sessionContext)
         {
+            if (_isDisposed)
+            {
+                throw new ObjectDisposedException(nameof(TitleSceneLoader));
+            }
+
+            if (_isInitialized)
+            {
+                throw new InvalidOperationException("TitleSceneLoader has already been initialized.");
+            }
+
             if (sessionContext == null)
             {
                 throw new ArgumentNullException(nameof(sessionContext));
@@ -83,10 +95,18 @@ namespace UnityWorld.Title
                 _languageWindowOpener);
             _presenter = new TitlePresenter(_titleView, _menuWindowOpener, sessionContext.AppVersion);
             _presenter.Enter();
+            _isInitialized = true;
         }
 
-        private void OnDestroy()
+        public override void Dispose()
         {
+            if (_isDisposed)
+            {
+                return;
+            }
+
+            _isDisposed = true;
+
             if (_gameSettings != null)
             {
                 if (_bgmPlayer != null)
@@ -106,6 +126,21 @@ namespace UnityWorld.Title
             _windowStack?.CloseAll();
             _windowStackUiSfxHandler?.Dispose();
             _titleUiSfxHandler?.Dispose();
+
+            _gameSettings = null;
+            _bgmPlayer = null;
+            _sfxPlayer = null;
+            _windowStack = null;
+            _presenter = null;
+            _languageWindowOpener = null;
+            _menuWindowOpener = null;
+            _titleUiSfxHandler = null;
+            _windowStackUiSfxHandler = null;
+        }
+
+        private void OnDestroy()
+        {
+            Dispose();
         }
     }
 }

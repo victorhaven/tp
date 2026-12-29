@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityWorld.Resources;
 
 namespace UnityWorld.Bootstrap
@@ -11,9 +12,11 @@ namespace UnityWorld.Bootstrap
         [SerializeField] private AssetReferenceScene _titleScene;
 
         private Bootstrapper _bootstrapper;
+        private Scene _hostScene;
 
         private void Awake()
         {
+            _hostScene = gameObject.scene;
             DontDestroyOnLoad(gameObject);
         }
 
@@ -22,6 +25,7 @@ namespace UnityWorld.Bootstrap
             _bootstrapper = new Bootstrapper(
                 _transitionCover,
                 _fallbackCamera,
+                _hostScene,
                 _titleScene,
                 Application.version,
                 Application.persistentDataPath);

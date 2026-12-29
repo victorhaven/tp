@@ -14,6 +14,7 @@
 ## 2. Packaging & Asset Isolation
 
 * **Folder-Aligned Groups**: Place non-scene Addressable assets under `Assets/Addressables/<Group>/` and register group folders directly while keeping `Default Local Group` empty.
+* **Scene-Exclusive vs. Shared Addressables Grouping**: Keep scene-exclusive assets bound strictly to their owning scene or a scene-scoped Addressables group, keep `Boot.unity` isolated from feature-scene assets and `PanelSettings`, and promote assets shared across multiple scenes into a dedicated shared Addressables group to prevent duplicate bundle dependencies while allowing Addressables reference counting to unload them at ref-count `0`.
 * **Third-Party Internalization**: Leave imported third-party vendor packages unmodified, duplicate production-used sprites, animations, and materials into the owning project folder (built-in Boot or owning Addressables group folder), pack 2D sprites into owning `SpriteAtlas` assets, and strip vendor demo scripts.
 * **UI Toolkit `SpriteAtlas` Packing**: Configure UI `SpriteAtlas` assets (`SpriteAtlasV2` via `SpriteAtlasImporter`) with `includeInBuild = true`, `enableRotation = false`, and `enableTightPacking = false` to prevent UI quad distortion or edge bleed; keep 9-slice sprite borders strictly within texture bounds (`left + right < width`, `top + bottom < height`); and keep `PanelSettings` Dynamic Atlas sizes at defaults for sprites already packed into build-time `SpriteAtlas` assets.
 
@@ -22,4 +23,5 @@
 ## 3. Scene Registration & Transitions
 
 * **Minimal Built-in Scenes**: Keep only the boot entry scene (and bridge scene if needed to isolate unload/load memory peaks) in `EditorBuildSettings.asset`, loading all feature scenes through Addressables (`PackSeparately`).
+* **Unload-Before-Load Transition Pipeline**: Because `Starter` moves into `DontDestroyOnLoad`, `Boot.unity` serves as an empty host scene isolating unload/load memory peaks. On transition under the blind cover, synchronously call `SceneLoader.Dispose()`, restore the active scene to the host scene, unload the outgoing scene via `Addressables.UnloadSceneAsync(..., UnloadSceneOptions.UnloadAllEmbeddedSceneObjects, autoReleaseHandle: false)` and release the unload handle explicitly, wait one frame for Unity to finalize destroyed scene objects and UI Toolkit panels, invoke `Resources.UnloadUnusedAssets()`, and only then load and initialize the target scene.
 * **Blind Cover**: Keep a transition cover active across outgoing scene teardown, target scene loading, and post-load initialization before revealing the target scene, displaying a Safe-Area-constrained bottom-right frame-animated loading indicator while active and hiding it during fatal error notices.

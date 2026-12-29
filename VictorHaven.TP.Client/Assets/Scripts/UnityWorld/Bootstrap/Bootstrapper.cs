@@ -7,6 +7,7 @@ using UnityEngine.AddressableAssets;
 using UnityEngine.AddressableAssets.ResourceLocators;
 using UnityEngine.Localization.Settings;
 using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.SceneManagement;
 using UnityWorld.Language;
 using UnityWorld.Logging;
 using UnityWorld.Resources;
@@ -31,6 +32,7 @@ namespace UnityWorld.Bootstrap
         public Bootstrapper(
             TransitionCoverView transitionCover,
             Camera fallbackCamera,
+            Scene hostScene,
             AssetReferenceScene titleScene,
             string appVersion,
             string persistentDataPath)
@@ -43,6 +45,11 @@ namespace UnityWorld.Bootstrap
             if (fallbackCamera == null)
             {
                 throw new ArgumentNullException(nameof(fallbackCamera));
+            }
+
+            if (!hostScene.IsValid() || !hostScene.isLoaded)
+            {
+                throw new ArgumentException("Host scene must be valid and loaded.", nameof(hostScene));
             }
 
             _transitionCover = transitionCover;
@@ -65,7 +72,7 @@ namespace UnityWorld.Bootstrap
             GameSettings gameSettings = GameSettings.Load(gameSettingsRepository);
             _languageSwitcher = new LocalizationLanguageSwitcher(_logger);
             _sessionContext = new SessionContext(appVersion, gameSettings, _languageSwitcher);
-            _sceneTransitioner = new SceneTransitioner(_transitionCover, fallbackCamera);
+            _sceneTransitioner = new SceneTransitioner(_transitionCover, fallbackCamera, hostScene);
         }
 
         public async Awaitable RunAsync(CancellationToken cancellationToken)

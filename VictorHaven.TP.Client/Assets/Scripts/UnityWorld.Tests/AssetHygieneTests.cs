@@ -19,6 +19,7 @@ using UnityEngine.TextCore.Text;
 using UnityEngine.U2D;
 using UnityEngine.UIElements;
 using UnityWorld.Bootstrap;
+using UnityWorld.Scenes;
 
 namespace UnityWorld.Tests
 {
@@ -28,6 +29,10 @@ namespace UnityWorld.Tests
         private const string BootScenePath = "Assets/Scenes/Boot.unity";
         private const string ScenesRoot = "Assets/Scenes";
         private const string AddressableScenesRoot = "Assets/Addressables/Scenes";
+        private const string BootUiRootPrefix = "Assets/UI/Boot/";
+        private const string UiAssetRootPrefix = "Assets/UI/";
+        private const string AudioRootPrefix = "Assets/Audio/";
+        private const string AddressableScenesRootPrefix = "Assets/Addressables/Scenes/";
         private const string ScenesGroupName = "Scenes";
         private const string UiAssetRoot = "Assets/UI";
         private const string AudioRoot = "Assets/Audio";
@@ -418,6 +423,91 @@ namespace UnityWorld.Tests
                 Assert.That(bootDependencySet.Contains(fontAssetPath), Is.False, $"{BootScenePath} must not directly depend on '{fontAssetPath}'.");
                 Assert.That(bootDependencySet.Contains(sourceFontPath), Is.False, $"{BootScenePath} must not directly depend on '{sourceFontPath}'.");
             }
+        }
+
+        [Test]
+        public void BootScene_IsIsolatedFromFeatureSceneResourcesAndPanelSettings()
+        {
+            List<string> violations = new List<string>();
+            string[] bootDependencies = AssetDatabase.GetDependencies(BootScenePath, recursive: true);
+
+            for (int i = 0; i < bootDependencies.Length; i++)
+            {
+                string dependencyPath = bootDependencies[i];
+                bool isAddressableScene = dependencyPath.StartsWith(AddressableScenesRootPrefix, StringComparison.OrdinalIgnoreCase);
+                bool isAudio = dependencyPath.StartsWith(AudioRootPrefix, StringComparison.OrdinalIgnoreCase);
+                bool isNonBootUi = dependencyPath.StartsWith(UiAssetRootPrefix, StringComparison.OrdinalIgnoreCase)
+                    && !dependencyPath.StartsWith(BootUiRootPrefix, StringComparison.OrdinalIgnoreCase);
+
+                if (isAddressableScene || isAudio || isNonBootUi)
+                {
+                    violations.Add($"{BootScenePath}: Must not depend on feature resource '{dependencyPath}'.");
+                }
+            }
+
+            HashSet<PanelSettings> bootPanelSettings = new HashSet<PanelSettings>();
+            WithLoadedScene(BootScenePath, bootScene =>
+            {
+                List<UIDocument> documents = FindComponentsInScene<UIDocument>(bootScene);
+                for (int i = 0; i < documents.Count; i++)
+                {
+                    if (documents[i].panelSettings != null)
+                    {
+                        bootPanelSettings.Add(documents[i].panelSettings);
+                    }
+                }
+            });
+
+            List<string> featureScenePaths = FindAssetPaths("t:Scene", AddressableScenesRoot);
+            Assert.That(featureScenePaths, Is.Not.Empty, $"Expected at least one scene under '{AddressableScenesRoot}'.");
+
+            for (int i = 0; i < featureScenePaths.Count; i++)
+            {
+                string scenePath = featureScenePaths[i];
+                WithLoadedScene(scenePath, openedScene =>
+                {
+                    List<UIDocument> documents = FindComponentsInScene<UIDocument>(openedScene);
+                    for (int j = 0; j < documents.Count; j++)
+                    {
+                        PanelSettings panelSettings = documents[j].panelSettings;
+                        if (panelSettings != null && bootPanelSettings.Contains(panelSettings))
+                        {
+                            violations.Add($"{scenePath} ({documents[j].name}): Must not share PanelSettings '{AssetDatabase.GetAssetPath(panelSettings)}' with '{BootScenePath}'.");
+                        }
+                    }
+                });
+            }
+
+            Assert.That(
+                violations,
+                Is.Empty,
+                $"Boot/feature scene isolation violations found:\n{string.Join("\n", violations)}");
+        }
+
+        [Test]
+        public void FeatureScenes_ContainExactlyOneSceneLoader()
+        {
+            List<string> featureScenePaths = FindAssetPaths("t:Scene", AddressableScenesRoot);
+            Assert.That(featureScenePaths, Is.Not.Empty, $"Expected at least one scene under '{AddressableScenesRoot}'.");
+
+            List<string> violations = new List<string>();
+            for (int i = 0; i < featureScenePaths.Count; i++)
+            {
+                string scenePath = featureScenePaths[i];
+                WithLoadedScene(scenePath, openedScene =>
+                {
+                    int loaderCount = FindComponentsInScene<SceneLoader>(openedScene).Count;
+                    if (loaderCount != 1)
+                    {
+                        violations.Add($"{scenePath}: Expected exactly one SceneLoader component (found {loaderCount}).");
+                    }
+                });
+            }
+
+            Assert.That(
+                violations,
+                Is.Empty,
+                $"Feature scene SceneLoader violations found:\n{string.Join("\n", violations)}");
         }
 
         private static List<SpriteAtlas> CollectAndValidateSpriteAtlases(List<string> violations)
