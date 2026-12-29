@@ -96,7 +96,7 @@ namespace UnityWorld.Title
                 _languageWindowAsset,
                 _gameSettings,
                 sessionContext.LanguageSwitcher);
-            _menuWindowOpener = new MenuWindowOpener(
+            _menuWindowOpener = MenuWindowOpener.CreateWithLanguageOption(
                 _windowStack,
                 _menuWindowAsset,
                 _gameSettings,

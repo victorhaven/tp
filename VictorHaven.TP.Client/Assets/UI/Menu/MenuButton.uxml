@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="MenuButton.uss" />
+    <ui:Button name="menu-button" class="menu-button" text="">
+        <ui:VisualElement name="menu-button-icon" class="menu-button-icon" picking-mode="Ignore" />
+    </ui:Button>
+</ui:UXML>

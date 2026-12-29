@@ -49,50 +49,6 @@
     align-items: stretch;
 }
 
-.title-menu-button {
-    align-self: flex-end;
-    width: 86px;
-    height: 87px;
-    margin: 0;
-    margin-top: 32px;
-    margin-right: 32px;
-    padding: 0;
-    border-width: 0;
-    border-radius: 0;
-    background-color: rgba(0, 0, 0, 0);
-    border-color: rgba(0, 0, 0, 0);
-    background-image: url("Sprites/Button_02_White_Bg.png");
-    -unity-background-image-tint-color: #2C2521;
-    justify-content: center;
-    align-items: center;
-}
-
-.title-menu-button:hover {
-    background-color: rgba(0, 0, 0, 0);
-    border-color: rgba(0, 0, 0, 0);
-    -unity-background-image-tint-color: #3A312C;
-}
-
-.title-menu-button:active {
-    background-color: rgba(0, 0, 0, 0);
-    border-color: rgba(0, 0, 0, 0);
-    -unity-background-image-tint-color: #221C19;
-    scale: 0.96 0.96;
-}
-
-.title-menu-button:focus {
-    background-color: rgba(0, 0, 0, 0);
-    border-color: rgba(0, 0, 0, 0);
-}
-
-.title-menu-button-icon {
-    width: 48px;
-    height: 46px;
-    background-image: url("Sprites/Icon_Menu.png");
-    -unity-background-image-tint-color: #D3CFCE;
-    -unity-background-scale-mode: scale-to-fit;
-}
-
 .title-bottom-area {
     width: 100%;
     flex-direction: column;

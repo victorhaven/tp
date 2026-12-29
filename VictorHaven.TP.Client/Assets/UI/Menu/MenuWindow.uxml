@@ -55,7 +55,7 @@
                                 </ui:Label>
                             </ui:Toggle>
                         </ui:VisualElement>
-                        <ui:VisualElement name="language-row" class="menu-row menu-row--last" picking-mode="Ignore">
+                        <ui:VisualElement name="language-row" class="menu-row menu-row--last menu-language-row" picking-mode="Ignore">
                             <ui:VisualElement name="language-icon" class="menu-row-icon menu-row-icon--language" picking-mode="Ignore" />
                             <ui:Label name="language-label" class="menu-row-label" text="Language" picking-mode="Ignore">
                                 <Bindings>
@@ -69,6 +69,18 @@
                                 <ui:Label name="language-button-label" class="menu-language-button-label" text="English" picking-mode="Ignore">
                                     <Bindings>
                                         <loc:LocalizedString property="text" table="UI_Strings" entry="Language.CurrentName" />
+                                    </Bindings>
+                                </ui:Label>
+                            </ui:Button>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="go-to-title-button-row" class="menu-row menu-row--last menu-go-to-title-button-row" picking-mode="Ignore">
+                            <ui:Button name="go-to-title-button" class="menu-go-to-title-button" text="">
+                                <ui:VisualElement name="go-to-title-button-bg" class="menu-go-to-title-button-bg" picking-mode="Ignore" />
+                                <ui:VisualElement name="go-to-title-button-light" class="menu-go-to-title-button-light" picking-mode="Ignore" />
+                                <ui:VisualElement name="go-to-title-button-highlight" class="menu-go-to-title-button-highlight" picking-mode="Ignore" />
+                                <ui:Label name="go-to-title-button-label" class="menu-go-to-title-button-label" text="Go to Title" picking-mode="Ignore">
+                                    <Bindings>
+                                        <loc:LocalizedString property="text" table="UI_Strings" entry="Menu.GoToTitle" />
                                     </Bindings>
                                 </ui:Label>
                             </ui:Button>

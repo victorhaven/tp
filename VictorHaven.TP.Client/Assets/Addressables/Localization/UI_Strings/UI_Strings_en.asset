@@ -58,6 +58,10 @@ MonoBehaviour:
     m_Localized: Unable to start the app. Please restart.
     m_Metadata:
       m_Items: []
+  - m_Id: 33071692509184
+    m_Localized: Go to Title
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -1,0 +1,12 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:app="UnityWorld.UI" xmlns:loc="UnityEngine.Localization" editor-extension-mode="False">
+    <ui:Template name="MenuButton" src="../Menu/MenuButton.uxml" />
+    <Style src="HomeScreen.uss" />
+    <ui:VisualElement name="home-root" class="home-root" picking-mode="Ignore">
+        <Bindings>
+            <loc:LocalizedTextCoreFontAsset property="style.unityFontDefinition" table="UI_Assets" entry="PrimaryFont" />
+        </Bindings>
+        <app:SafeAreaContainer name="safe-area" class="home-safe-area" picking-mode="Ignore">
+            <ui:Instance template="MenuButton" name="menu-button-instance" picking-mode="Ignore" />
+        </app:SafeAreaContainer>
+    </ui:VisualElement>
+</ui:UXML>

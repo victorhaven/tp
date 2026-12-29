@@ -1,4 +1,5 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:app="UnityWorld.UI" xmlns:loc="UnityEngine.Localization" editor-extension-mode="False">
+    <ui:Template name="MenuButton" src="../Menu/MenuButton.uxml" />
     <Style src="TitleScreen.uss" />
     <ui:VisualElement name="title-root" class="title-root">
         <Bindings>
@@ -6,9 +7,7 @@
         </Bindings>
         <ui:Button name="start-button" class="title-start-button ui-sfx-none" text="" />
         <app:SafeAreaContainer name="safe-area" class="title-safe-area" picking-mode="Ignore">
-            <ui:Button name="menu-button" class="title-menu-button" text="">
-                <ui:VisualElement name="menu-button-icon" class="title-menu-button-icon" picking-mode="Ignore" />
-            </ui:Button>
+            <ui:Instance template="MenuButton" name="menu-button-instance" picking-mode="Ignore" />
             <ui:VisualElement name="bottom-area" class="title-bottom-area" picking-mode="Ignore">
                 <ui:Label name="start-prompt-label" class="title-start-prompt-label" text="Touch to Start" picking-mode="Ignore">
                     <Bindings>

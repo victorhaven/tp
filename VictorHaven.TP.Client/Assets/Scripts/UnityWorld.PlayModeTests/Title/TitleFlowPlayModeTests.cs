@@ -143,6 +143,12 @@ namespace UnityWorld.PlayModeTests.Title
 
                 VisualElement menuWindowRoot = windowStackRoot.Q<VisualElement>("menu-window-root");
                 Assert.That(menuWindowRoot, Is.Not.Null);
+                VisualElement languageRow = menuWindowRoot.Q<VisualElement>("language-row");
+                VisualElement goToTitleButtonRow = menuWindowRoot.Q<VisualElement>("go-to-title-button-row");
+                Assert.That(languageRow, Is.Not.Null);
+                Assert.That(goToTitleButtonRow, Is.Not.Null);
+                Assert.That(languageRow.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+                Assert.That(goToTitleButtonRow.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
                 Button closeButton = menuWindowRoot.Q<Button>("close-button");
                 Assert.That(closeButton, Is.Not.Null);
                 Assert.That(dimBackdrop.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));

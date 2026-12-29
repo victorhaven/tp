@@ -30,6 +30,7 @@
 | Specification | Scope & When to Read |
 | :--- | :--- |
 | [docs/specs/title-screen.md](./docs/specs/title-screen.md) | **Title Screen Specification**: Read when changing the Boot-to-Title entry flow, transparent full-screen Start button, blinking localized Start prompt, top-right Menu button, Menu button click SFX, Safe Area placement, bottom-right app version display, or Title BGM playback. |
+| [docs/specs/home-screen.md](./docs/specs/home-screen.md) | **Home Screen Specification**: Read when changing the `Home` scene overlay, top-right Menu button, Home-scene-scoped `WindowStack` and SFX handling, or deferred `Home` scope. |
 | [docs/specs/menu-window.md](./docs/specs/menu-window.md) | **Menu Window Specification**: Read when changing `MenuWindow` layout, controls, open/close behavior, or deferred scope. |
 | [docs/specs/language-window.md](./docs/specs/language-window.md) | **Language Window Specification**: Read when changing `LanguageWindow` layout, initial language options, selection styling, open/close behavior, or deferred runtime scope. |
 

@@ -325,6 +325,7 @@ namespace UnityWorld.Tests
                 ("Menu.Bgm", "BGM", "배경음"),
                 ("Menu.Sfx", "SFX", "효과음"),
                 ("Menu.Language", "Language", "언어"),
+                ("Menu.GoToTitle", "Go to Title", "타이틀로 이동"),
                 ("Common.On", "ON", "켜짐"),
                 ("Common.Off", "OFF", "꺼짐"),
                 ("Language.Title", "Language", "언어"),

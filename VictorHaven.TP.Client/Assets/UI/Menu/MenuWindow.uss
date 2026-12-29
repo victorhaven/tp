@@ -311,6 +311,93 @@
     -unity-text-align: middle-center;
 }
 
+.menu-window--language-hidden .menu-language-row {
+    display: none;
+}
+
+.menu-window--go-to-title-button-hidden .menu-go-to-title-button-row {
+    display: none;
+}
+
+.menu-go-to-title-button-row {
+    justify-content: center;
+}
+
+.menu-go-to-title-button {
+    position: relative;
+    width: 400px;
+    height: 94px;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-color: rgba(0, 0, 0, 0);
+    justify-content: center;
+    align-items: center;
+}
+
+.menu-go-to-title-button:hover,
+.menu-go-to-title-button:focus {
+    background-color: rgba(0, 0, 0, 0);
+    border-color: rgba(0, 0, 0, 0);
+}
+
+.menu-go-to-title-button:hover > .menu-go-to-title-button-bg {
+    -unity-background-image-tint-color: #383738;
+}
+
+.menu-go-to-title-button:active {
+    background-color: rgba(0, 0, 0, 0);
+    border-color: rgba(0, 0, 0, 0);
+    scale: 0.97 0.97;
+}
+
+.menu-go-to-title-button:active > .menu-go-to-title-button-bg {
+    -unity-background-image-tint-color: #232223;
+}
+
+.menu-go-to-title-button-bg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-image: url("Sprites/Button_02_White_Bg.png");
+    -unity-background-image-tint-color: #2D2C2D;
+}
+
+.menu-go-to-title-button-light {
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    right: 4px;
+    bottom: 8px;
+    background-image: url("Sprites/Button_02_White_Light.png");
+    -unity-background-image-tint-color: #393C39;
+}
+
+.menu-go-to-title-button-highlight {
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    width: 12px;
+    height: 11px;
+    background-image: url("Sprites/Button_02_White_HighLight.png");
+    -unity-background-image-tint-color: #4F504F;
+}
+
+.menu-go-to-title-button-label {
+    margin: 0;
+    margin-bottom: 5px;
+    padding: 0;
+    font-size: 41px;
+    -unity-font-style: bold;
+    color: #E1E0E1;
+    -unity-text-align: middle-center;
+}
+
 .menu-close-button {
     position: relative;
     width: 103px;

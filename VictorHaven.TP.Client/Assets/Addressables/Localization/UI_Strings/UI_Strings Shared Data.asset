@@ -55,6 +55,10 @@ MonoBehaviour:
     m_Key: Boot.FatalError
     m_Metadata:
       m_Items: []
+  - m_Id: 33071692509184
+    m_Key: Menu.GoToTitle
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
