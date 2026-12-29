@@ -6,8 +6,8 @@
 | :--- | :--- | :--- |
 | **`Core` 도메인 동작 (`Model`, `Presenter`)** | EditMode TDD (`Core.Tests`) | 상태 전이, 강화·성장 계산 및 유스케이스 흐름은 동작 단위 테스트를 먼저 작성하며, 실제 `Model`과 최소 View 대역을 연결하고 입력 변형은 `[TestCase]`로 통합한다. |
 | **`Core` 단순 데이터 (DTO, 상수)** | 제외 | 도메인 로직이나 분기가 없는 순수 데이터 구조는 테스트를 생략한다. |
-| **`UnityWorld` 엔진 어댑터 및 에셋** | EditMode (`UnityWorld.Tests`) | 결정론적 어댑터(세이브 마이그레이션·원자적 쓰기, 데이터 로드)와 저장소 에셋 무결성을 검증하며, `[TearDown]`에서 임시 Unity 객체(`DestroyImmediate`)와 임시 파일을 정리한다. |
-| **소비자 흐름 (화면, 조작, 오디오)** | PlayMode (`UnityWorld.PlayModeTests`) | 플레이어 대면 기능의 실제 런타임 UI Toolkit 가시성, 버튼·컨트롤 상호작용, SFX/BGM 트리거, 모달 흐름 및 콘솔 오류 0건을 검증한다. |
+| **`UnityWorld` 엔진 어댑터 및 에셋** | EditMode (`UnityWorld.Tests`) | 결정론적 어댑터(세이브 마이그레이션·원자적 쓰기, 데이터 로드)와 **재사용 가능한 전역 에셋 위생 불변식**(`AssetHygieneTests`)을 검증하며, `[TearDown]`에서 임시 Unity 객체(`DestroyImmediate`)와 임시 파일을 정리한다. 화면별 에셋, UXML, 픽셀 치수, 스프라이트명 또는 임포트 설정을 미러링하는 테스트는 생략한다. |
+| **소비자 흐름 (화면, 조작, 오디오)** | PlayMode (`UnityWorld.PlayModeTests`) | 실제 런타임 UI Toolkit 가시성, 주요 사용자 상호작용, SFX/BGM 트리거, 모달·정리 흐름 및 콘솔 오류 0건을 검증하는 간결한 스모크 테스트를 유지한다. 하드코딩된 픽셀 치수, 스프라이트 파일명, 씬 오브젝트 자식 개수 및 저수준 포인터 이벤트의 망라적 순열 테스트는 생략한다. |
 | **시각 전용 UI 및 레이아웃 에셋 (C# 동작 없음)** | 제외 | 런타임 C# 동작이 없는 시각 전용 UXML/USS 또는 레이아웃 작업에는 화면별 C# 테스트를 작성하지 않으며, 기존 전역 위생 게이트, 모바일 세로(`9:16`) Game View / UI Builder 시각 확인 및 콘솔 오류 0건으로 검증한다. |
 
 ---
@@ -26,6 +26,8 @@
 | **6** | **유사 사례 전수 일관성** | 리팩터링·수정한 패턴이 코드베이스 내 모든 동등한 위치에 빠짐없이 일관되게 적용되어 부분 잔존이 없다. |
 | **7** | **아키텍처·사양·위생 일치** | [architecture.md](./architecture.md), [implementation.md](./implementation.md), 현행 [docs/specs/**](./README.md) 및 작업 트리·에셋 위생을 모두 준수한다. |
 
+* **Blocker vs. Non-Blocking**: 위 7개 기준은 모두 **Blocker**로 강제된다. 특히 이름이 동작과 모순되거나 부수효과를 숨기는 경우, 본문을 읽지 않으면 책임이나 동작을 알 수 없는 불투명·범용 용어를 쓴 경우, 하나의 타입·메서드·불리언 플래그에 숨겨진 복합 책임을 묶은 경우의 자기 문서화 위반은 협상 불가능한 Blocker다. 이미 명확한 코드에 대한 단순 유의어 취향, 불필요한 과잉 분할, 추측성 추가 가드는 비차단(non-blocking)이며 수렴 재반복을 유발하지 않는다.
+
 ---
 
 ## 3. 검증 파이프라인 및 완료 기준
@@ -34,13 +36,13 @@
 
 | 단계 | 대상 | 방법 / 명령 | 완료 기준 |
 | :--- | :--- | :--- | :--- |
-| **1. 컴파일** | 모든 C# 어셈블리 | `unity recompile VictorHaven.TP.Client --strict --format json` | `success: true`, 오류 `0`건, 경고 `0`건 (`.editorconfig` 강제) |
-| **2. 자동화 테스트** | EditMode 및 PlayMode 테스트 | `unity test VictorHaven.TP.Client --mode EditMode --format json` 및 `--mode PlayMode --format json` (설치 시) | `success: true`, 실패 테스트 `0`건 |
-| **3. 런타임 및 시각 확인** | 수정된 씬, UI 및 게임플레이 | PlayMode 실행, 모바일 세로(`9:16`) Game View 캡처 확인, 조작·오디오·예외 흐름 테스트 및 Unity 콘솔 확인 | 가시적·잘림 없는 레이아웃, 기대 조작·결과 일치, 콘솔 오류·경고 `0`건 |
+| **1. 컴파일** | 모든 C# 어셈블리 | `unity recompile --project-path VictorHaven.TP.Client --strict --format json` | `success: true`, 오류 `0`건, 경고 `0`건 (`.editorconfig` 강제) |
+| **2. 자동화 테스트** | EditMode 및 PlayMode 스위트 | 전체 `EditMode`(`unity test VictorHaven.TP.Client --mode EditMode --format json -o /tmp/tp-editmode.xml`, 또는 에디터가 열려 있을 때 `unity cmd test run --mode editor`); `PlayMode`는 내부 반복, 감사 수정, 국소 단일 기능 변경 시 영향받는 픽스처·테스트에 대상 `--filter`를 사용하고, 공용 인프라 변경(`Starter`, `Bootstrapper`, `SceneTransitioner`, `WindowStack`, `UiSfxHandler`, `Localization`, 영속성)이나 커밋·마일스톤 전에는 최종 감사 후 게이트로 전체 `PlayMode` 스위트(`--mode PlayMode -o /tmp/tp-playmode.xml`, 또는 `unity cmd test run --mode playmode --async-tests true`)를 1회 실행 | `success: true`, 실패 테스트 `0`건 (저장소에 잔류 리포트 파일 없음) |
+| **3. 런타임 및 시각 확인** | 수정된 씬, UI 및 게임플레이 | 콘솔 오류·경고 `0`건 및 런타임 상태 어설션(`ActiveScene`, 카메라·커버·리스너 상태) 확인; 시각 UI, 레이아웃(UXML/USS), 폰트, 스프라이트, 셰이더 또는 카메라 프레젠테이션이 변경된 경우에만 모바일 세로(`9:16`) Game View 스크린샷 캡처(로직·배선 전용 변경이나 UI가 없는 빈 플레이스홀더 씬은 캡처 생략) | 시각 변경 시 가시적·잘림 없는 레이아웃, 기대 컨트롤·결과 일치, 콘솔 오류·경고 `0`건 |
 | **4. 외부 데이터 검증** | 수정된 `GameData` 테이블 | 현행 정적 검증 스크립트 실행([game-data.md](./game-data.md)) | 종료 코드 `0`, 형식·참조·불변식 오류 `0`건 |
-| **5. 코드 품질·자기 문서화 점검** | 수정된 C# 및 유사 파일 | 전체 `git diff`와 관련 파일을 2절 기준표와 대조 점검 | 7개 기준 전반 미해소 위반 `0`건 |
-| **6. 문서 및 번역 동기화** | `AGENTS.md`, `README.md`, `docs/**`, `docs/ko/**` | [ai-principles.md](./ai-principles.md) 기준 점검 | 대화·작업 중 변경 사항 전부 반영, `README.md` 색인 동기화, `docs/ko/**` 파일·구조 엄격한 1:1 일치 |
-| **7. 작업 트리 및 에셋 위생** | `git status`, `git diff`, `.meta`/GUID, 벤더 격리, 금지 패턴, `docs/ko/**` 패리티 | `python3 scripts/verify-hygiene.py` 실행 및 `git status` / `git diff` 점검 | 종료 코드 `0`, 위생·`.meta`/GUID·벤더 격리·금지 패턴·`docs/ko/**` 구조 패리티 오류 `0`건 |
+| **5. 코드 품질·자기 문서화 감사** | 수정된 코드·UI·문서·스크립트 파일(및 영향받는 형제 파일) | 코드·문서 전용 diff(`git diff -- '*.cs' '*.uxml' '*.uss' '*.md' '*.py'`)를 2절 Blocker 기준과 대조 감사하고, 교차 파일 계약에 영향이 있을 때 형제 파일을 선택적으로 점검 | 7개 기준 전반 미해소 Blocker 위반 `0`건 |
+| **6. 문서 동기화** | `AGENTS.md`, `README.md`, `docs/**` | [ai-principles.md](./ai-principles.md) 기준 점검 | 대화·작업 중 변경 사항이 영문 기본 문서 및 `README.md` 색인에 전부 반영됨(`docs/ko/**`는 명시적 요청 시에만 갱신) |
+| **7. 작업 트리 및 에셋 위생** | `git status`, `git diff`, `.meta`/GUID, 벤더 격리, 금지 패턴, `README.md` 링크 | `python3 scripts/verify-hygiene.py` 실행(`docs/ko/**` 명시적 동기화 시에만 `--check-ko-parity` 추가) 및 `git status` / `git diff` 점검 | 종료 코드 `0`, 위생·`.meta`/GUID·벤더 격리·금지 패턴·링크 오류 `0`건 |
 
 ---
 

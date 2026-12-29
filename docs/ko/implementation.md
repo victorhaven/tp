@@ -31,6 +31,7 @@
 * **공식 표준 및 분석기 강제**: 공식 Microsoft C# 코딩 규칙, .NET Framework Design Guidelines, `VictorHaven.TP.Client/.editorconfig`를 준수합니다.
 * **자기 문서화 코드**: 숨겨진 부작용 없이 명확한 이름, 단일 책임의 작은 메서드, 명시적 타입, 명명된 인수를 통해 의도, 도메인 어휘, 전체 관찰 가능 동작을 표현합니다.
 * **일관된 도메인 어휘**: 맥락 없는 약어 없이 코드베이스 전반에서 도메인 개념당 하나의 일관된 용어를 사용하며, 모든 최상위 타입 이름을 파일 이름과 1:1로 일치시킵니다.
+* **통합 C# 어셈블리 배치 (.NET 표준)**: `Assets/Scripts/`를 단일 C# 어셈블리 루트로 취급하고(각 `.asmdef` 이름 및 `rootNamespace`와 일치하는 `<AssemblyName>/`), 프로덕션·에디터·테스트 어셈블리 전반에서 각 어셈블리의 네임스페이스 계층을 내부 하위 폴더와 1:1로 미러링합니다. 엔진 제약이 필요한 경우에만 Unity 관례를 적용합니다.
 * **예상 실패 vs. 상위 불변식**: 예상되는 조회나 검증 실패에는 예외를 던지지 않고 `bool`(`Try*`)이나 전용 결과 타입을 반환하며, 검증된 상위 저장소가 이미 보장하는 불변식을 재검증하지 않습니다.
 * **데이터 모델 분리**: 영속 데이터 및 외부 데이터 레코드에는 UI 정렬이나 프레젠테이션 정책을 포함하지 않습니다.
 
@@ -43,7 +44,7 @@
 
 ## 5. UI Toolkit, 오디오 및 모바일 세로 UX
 
-* **표준 컨트롤 및 루트 레벨 UI SFX**: 커스텀 컨트롤별 SFX 서브클래스 대신 표준 UI Toolkit 컨트롤(`ui:Button`, `ui:Toggle`)로 상호작용 UXML 버튼, 토글, 탭 영역을 작성합니다. UI SFX 도입 시 UXML에 `AudioClip`을 직접 바인딩하지 않고 `UIDocument.rootVisualElement`의 trickle-down 단계에서 `PointerCaptureEvent`를 처리해 캡처된 버튼을 추적하고 확정된 `PointerUpEvent`(`Button.clicked` 실행 전 trickle-down)에서 기본 사운드를 재생하며, `NavigationSubmitEvent`는 `UIDocument.rootVisualElement`의 trickle-down 단계에서 직접 처리해 USS 클래스 또는 사운드 키 오버라이드를 적용합니다. 캡처된 `PointerUpEvent`는 버튼으로 직접 디스패치되고 창을 닫거나 분리하는 버튼은 이후 `ClickEvent`를 억제하기 때문입니다.
+* **표준 컨트롤 및 루트 레벨 UI SFX**: 커스텀 컨트롤별 SFX 서브클래스 대신 표준 UI Toolkit 컨트롤(`ui:Button`, `ui:Toggle`)로 상호작용 UXML 버튼, 토글, 탭 영역을 작성합니다. UXML에 `AudioClip`을 직접 바인딩하지 않고 `UIDocument.rootVisualElement`의 trickle-down 단계에서 `PointerCaptureEvent`를 처리해 캡처된 버튼을 추적하고 확정된 `PointerUpEvent`(`Button.clicked` 실행 전 trickle-down)에서 기본 사운드를 재생하며, `NavigationSubmitEvent`는 `UIDocument.rootVisualElement`의 trickle-down 단계에서 직접 처리하고, `Toggle` 컨트롤은 bubble-up `ChangeEvent<bool>`을 처리해(UI 클릭 SFX가 `SfxPlayer`를 평가하기 전에 토글 핸들러가 `GameSettings`를 갱신하도록) USS 클래스 또는 사운드 키 오버라이드를 적용합니다. 캡처된 `PointerUpEvent`는 버튼으로 직접 디스패치되고 창을 닫거나 분리하는 버튼은 이후 `ClickEvent`를 억제하기 때문입니다.
 * **무음 프로그래밍 동기화**: 초기화와 상태 동기화가 사용자 콜백이나 SFX를 트리거하지 않도록 `SetValueWithoutNotify`를 통해 상태 기반 UI 컨트롤을 프로그래밍 방식으로 갱신합니다.
 * **모바일 세로 Safe Area**: 노치, 둥근 모서리, 홈 인디케이터가 컨트롤을 잘라내거나 가리지 않도록 상호작용 HUD와 핵심 콘텐츠를 `Screen.safeArea` 내로 제한합니다.
 * **모바일 터치 영역 및 뒤로 가기 내비게이션**: 한 손 세로 플레이에 적합하도록 상호작용 터치 영역을 넉넉히 구성하고, Android Back 입력을 활성 `WindowStack` 또는 씬 핸들러로 일관되게 라우팅합니다.

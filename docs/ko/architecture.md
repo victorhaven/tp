@@ -1,6 +1,6 @@
 # 프로젝트 아키텍처
 
-> **상태 메모**: 어셈블리 정의(`Core`, `UnityWorld`), 단방향 부트스트랩(`Starter`, `Bootstrapper`, `TitleSceneLoader`), 씬 범위 오디오 및 모달 서비스(`UnityWorld.Audio` 하위 `BgmPlayer` 및 `SfxPlayer`, `UnityWorld.UI` 하위 `UiSfxHandler` 및 `WindowStack`, `Assets/UI/WindowStack/`, 각 `*SceneLoader` 소유)가 `VictorHaven.TP.Client/Assets/Scripts/` 아래에서 활성화되어 있습니다. 라이브 서비스 세이브 영속성은 **채택된 원칙(도입 시 적용)** 상태를 유지합니다.
+> **상태 메모**: 어셈블리 정의(`Core`, `Core.Tests`, `UnityWorld`, `UnityWorld.Tests`, `UnityWorld.PlayModeTests`), 단방향 부트스트랩(`Starter`, `Bootstrapper`, `TitleSceneLoader`, `HomeSceneLoader`), 통합 기기 설정 영속성(`Core.Settings`의 `GameSettings`·`IGameSettingsRepository`, `UnityWorld.Settings`의 `JsonGameSettingsRepository`) 및 씬 범위 오디오·모달 서비스(`UnityWorld.Audio` 하위 `BgmPlayer` 및 `SfxPlayer`, `UnityWorld.UI` 하위 `UiSfxHandler` 및 `WindowStack`, `Assets/UI/WindowStack/`, 각 `*SceneLoader` 소유)가 `VictorHaven.TP.Client/Assets/Scripts/` 아래에서 활성화되어 있습니다. 게임플레이 세이브 데이터 영속성 및 마이그레이션은 **도입 시 확정 원칙 (Apply Upon Introduction)** 상태를 유지합니다.
 
 ## 1. 개요
 
@@ -29,14 +29,14 @@
 * **도메인 비의존 View 계약**: View 인터페이스에는 범용 UI 기본 타입과 시각 값만 노출하고(이벤트 왕복용 불투명 `Id` 토큰만 허용), 도메인 모델이나 암묵적 컬렉션 인덱스 가정을 누출하지 않습니다.
 * **사실 보고형 View 이벤트**: View 이벤트는 `Core`의 비즈니스 의도를 단정하지 않고 구체적인 UI 상호작용 또는 수명주기 사실(예: `EnhanceButtonClicked`, `Destroyed`)을 기준으로 명명합니다.
 * **증분 View 변경**: 증분 상태 변경 시 전체 목록을 다시 구성하거나 요소를 재생성하지 않고 개별 항목 또는 속성 업데이트 메서드를 View 인터페이스에 노출합니다.
-* **View 소유 오디오 재생**: `AudioClip` 에셋 바인딩과 `SfxPlayer` 또는 `BgmPlayer` 재생 트리거는 `UnityWorld` View 및 루트 레벨 UI 핸들러 내부에서만 수행하고, `Core`는 사용자 오디오 환경설정만 관리합니다.
+* **View 소유 오디오 재생**: `AudioClip` 에셋 바인딩과 `SfxPlayer` 또는 `BgmPlayer` 재생 트리거는 `UnityWorld` View 및 루트 레벨 UI 핸들러 내부에서만 수행하고, `Core`는 사용자 설정(`GameSettings`)만 관리합니다.
 * **단일 윈도우 스택 및 모달 격리**: 모달 스택 관리와 단일 공용 단색 딤/터치 차단 배경(텍스처 이미지 없음)은 `WindowStack` 내부에서만 관리하며, 열린 창이 하나 이상일 때 활성화하고 남은 창이 없을 때 비활성화합니다. 개별 창은 딤 배경, 직접 동료 창 참조, 도메인 콜백을 소유하지 않으며 전용 윈도우 오프너를 통해 동료 창이나 자식 창을 엽니다.
 
 ---
 
 ## 4. 단방향 부트스트랩 및 컴포지션
 
-* **단계별 컴포지션 루트**: `Starter`는 전환에 필수적인 영속 컴포넌트(`TransitionCover`, `BootFallbackCamera`)만 유지하고 `Bootstrapper`를 실행하며, `Bootstrapper`는 최소한의 세션 수준 상태와 `SceneTransitioner`를 연결하고, 각 `*SceneLoader`는 모든 씬 범위 서비스(`WindowStack`, 오디오 플레이어, UI SFX 핸들러, `Core` Presenter, `View` 그래프)를 조립하고 해제합니다.
+* **단계별 컴포지션 루트**: `Starter`는 전환에 필수적인 영속 컴포넌트(`TransitionCover`, `BootFallbackCamera`)만 유지하고 `Bootstrapper`를 실행하며, `Bootstrapper`는 최소한의 세션 수준 상태와 `SceneTransitioner`를 연결하고, 각 `*SceneLoader`는 모든 씬 범위 서비스(`WindowStack`, 오디오 플레이어, UI SFX 핸들러, `Core` Presenter, `View` 그래프)를 조립하고 해제합니다(`SceneLoader`는 `IDisposable`을 구현해 `SceneTransitioner`가 씬 언로드 및 미사용 에셋 정리 전에 나가는 컴포지션 루트를 동기 해제하며, `OnDestroy`는 멱등 폴백으로 동작합니다).
 * **최소 `DontDestroyOnLoad` 및 완전한 씬 리소스 격리**: `DontDestroyOnLoad`는 씬 전환 간 반드시 유지되어야 하는 오브젝트(`TransitionCover`, `BootFallbackCamera`, 부트스트랩/전환 오케스트레이션)로 엄격히 제한합니다. 씬 수준 UI 스택, `AudioSource`, `AudioClip`, 기능 에셋은 절대로 두지 않아 씬 전환 시 언로드되는 이전 씬의 모든 리소스가 메모리에서 완전히 해제되고 다음 씬이 필요한 리소스만 로드하도록 합니다.
 * **로더 vs. 씬 프레젠테이션**: 씬 프레젠테이션 동작(씬 진입, 씬 BGM 시작)은 `*SceneLoader`가 아닌 씬 Presenter와 View 내부에 둡니다.
 * **소프트 리부트 금지**: 전체 세션 `Reboot()` 사이클 없이 세션 부트스트랩을 엄격히 단방향으로 유지합니다. 런타임 언어 변경은 공식 Unity Localization([localization.md](./localization.md))을 통해 실시간으로 적용합니다.
